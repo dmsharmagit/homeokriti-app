@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="hk-bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#eef7f0" />
+      <stop offset="55%" stop-color="#fafaf9" />
+      <stop offset="100%" stop-color="#f8f7ee" />
+    </linearGradient>
+    <linearGradient id="hk-gold" x1="0" y1="0" x2="800" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#918438" />
+      <stop offset="50%" stop-color="#c7bd78" />
+      <stop offset="100%" stop-color="#918438" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#hk-bg)" />
+  <rect width="800" height="6" fill="url(#hk-gold)" />
+  <circle cx="400" cy="240" r="144" stroke="#236432" stroke-opacity="0.14" stroke-width="1.5" stroke-dasharray="6 8" />
+  <circle cx="400" cy="240" r="102" stroke="#756d2e" stroke-opacity="0.2" stroke-width="1.5" />
+  <path d="M402 152C440 152 466 176 466 210C466 235 448 256 420 262C402 265 385 260 373 250C368 221 377 177 402 152Z" fill="#236432" fill-opacity="0.18" stroke="#236432" stroke-width="2" />
+  <path d="M382 248C398 228 416 210 438 192" stroke="#236432" stroke-width="1.75" stroke-linecap="round" />
+  <circle cx="364" cy="208" r="11" fill="#756d2e" fill-opacity="0.25" stroke="#756d2e" stroke-width="1.5" />
+  <circle cx="344" cy="234" r="7.5" fill="#756d2e" fill-opacity="0.25" stroke="#756d2e" stroke-width="1.5" />
+  <path d="M336 268H464C461 300 434 322 400 322C366 322 339 300 336 268Z" stroke="#236432" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M372 322H428" stroke="#236432" stroke-width="2.2" stroke-linecap="round" />
+  <text x="400" y="380" text-anchor="middle" fill="#163e20" font-family="Roboto, system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="0.02em">Homeokriti Clinical Care</text>
+  <text x="400" y="408" text-anchor="middle" fill="#57534e" font-family="Roboto, system-ui, sans-serif" font-size="14">Classical Constitutional &amp; Integrative Homeopathy</text>
+</svg>

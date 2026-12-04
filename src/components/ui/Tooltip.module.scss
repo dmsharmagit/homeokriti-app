@@ -1,0 +1,90 @@
+// =============================================================================
+// Homeokriti UI — Tooltip Component Styles
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+@use "../../styles/motion" as *;
+
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.bubble {
+  position: absolute;
+  z-index: 50;
+  max-width: 16rem;
+  width: max-content;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-tooltip);
+  color: var(--text-tooltip);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--font-weight-medium);
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-fast) var(--easing-smooth),
+    transform var(--duration-fast) var(--easing-smooth),
+    visibility var(--duration-fast) var(--easing-smooth);
+
+  @include reduced-motion {
+    transition: opacity var(--duration-fast) var(--easing-standard);
+  }
+}
+
+.root:hover .bubble,
+.root:focus-within .bubble {
+  opacity: 1;
+  visibility: visible;
+}
+
+.top {
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
+  transform: translateX(-50%) translateY(var(--space-1));
+}
+
+.root:hover .top,
+.root:focus-within .top {
+  transform: translateX(-50%) translateY(0);
+}
+
+.bottom {
+  top: calc(100% + var(--space-2));
+  left: 50%;
+  transform: translateX(-50%) translateY(calc(var(--space-1) * -1));
+}
+
+.root:hover .bottom,
+.root:focus-within .bottom {
+  transform: translateX(-50%) translateY(0);
+}
+
+.left {
+  right: calc(100% + var(--space-2));
+  top: 50%;
+  transform: translateY(-50%) translateX(var(--space-1));
+}
+
+.root:hover .left,
+.root:focus-within .left {
+  transform: translateY(-50%) translateX(0);
+}
+
+.right {
+  left: calc(100% + var(--space-2));
+  top: 50%;
+  transform: translateY(-50%) translateX(calc(var(--space-1) * -1));
+}
+
+.root:hover .right,
+.root:focus-within .right {
+  transform: translateY(-50%) translateX(0);
+}

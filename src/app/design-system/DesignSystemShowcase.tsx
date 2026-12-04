@@ -1,0 +1,1849 @@
+/**
+ * Homeokriti Design System Showcase — Interactive Client View
+ * Author: Mohit Sharma
+ * Date: 2026-12-03
+ */
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  ActivityIcon,
+  AlertCircleIcon,
+  ArrowRightIcon,
+  BookOpenIcon,
+  CalendarIcon,
+  CheckCircleIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  CloseIcon,
+  ExternalLinkIcon,
+  FilterIcon,
+  InfoIcon,
+  LeafIcon,
+  LockIcon,
+  MapPinIcon,
+  MenuIcon,
+  MoonIcon,
+  PhoneIcon,
+  SearchIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  StarIcon,
+  StethoscopeIcon,
+  SunIcon,
+  VideoIcon,
+  WhatsAppIcon,
+} from "@/components/icons";
+import {
+  AboutDoctorSection,
+  ConsultationModal,
+  ConversionCTASection,
+  DiseaseTestimonialsSection,
+  Footer,
+  HealingStorySection,
+  HeroSection,
+  HomeokritiMethodSection,
+  MobileStickyBar,
+  Navbar,
+  SupportiveCareShowcaseSection,
+} from "@/components/sections";
+import {
+  ALL_FILTER_VALUE,
+  ALL_PILLAR_VALUE,
+  Accordion,
+  AlertBanner,
+  AlphabetFilter,
+  Badge,
+  BotanicalBackdrop,
+  BrandLogo,
+  Breadcrumbs,
+  Button,
+  ButtonLink,
+  Card,
+  Input,
+  Modal,
+  PillarFilter,
+  PrivacyAvatar,
+  RatingStars,
+  Reveal,
+  Select,
+  Skeleton,
+  Stepper,
+  Tabs,
+  Textarea,
+  ThemeToggle,
+  Tooltip,
+  type AccordionItem,
+  type BotanicalBackdropIntensity,
+  type SelectOption,
+  type StepperStep,
+  type TabItem,
+} from "@/components/ui";
+import {
+  CLINICAL_IMAGE_FALLBACK,
+  MEDIA_ASSET_LIST,
+  PATIENT_AVATARS,
+} from "@/data/mediaAssets";
+import { cn } from "@/lib/cn";
+import styles from "./page.module.scss";
+
+type ShowcaseTabId = "tokens" | "atoms" | "storytelling" | "organisms";
+
+const SAMPLE_CUSTOM_LOGO_PATH = "/images/demo-logo-mark.svg";
+
+const COLOR_GROUPS = [
+  {
+    title: "Brand & Interactive Roles",
+    swatches: [
+      { name: "Primary Default", token: "--action-primary-default", cls: styles.swatchPrimary },
+      { name: "Primary Hover", token: "--action-primary-hover", cls: styles.swatchPrimaryHover },
+      { name: "Secondary Accent", token: "--action-secondary-default", cls: styles.swatchSecondary },
+      { name: "Brand Subtle", token: "--bg-brand-subtle", cls: styles.swatchBrandSubtle },
+      { name: "Accent Subtle", token: "--bg-accent-subtle", cls: styles.swatchAccentSubtle },
+    ],
+  },
+  {
+    title: "Surfaces & Typography",
+    swatches: [
+      { name: "App Canvas", token: "--bg-app", cls: styles.swatchBgApp },
+      { name: "Surface Default", token: "--bg-surface-default", cls: styles.swatchBgSurface },
+      { name: "Surface Subtle", token: "--bg-surface-subtle", cls: styles.swatchBgSubtle },
+      { name: "Text Primary", token: "--text-primary", cls: styles.swatchTextPrimary },
+      { name: "Text Secondary", token: "--text-secondary", cls: styles.swatchTextSecondary },
+    ],
+  },
+  {
+    title: "Clinical Status Semantics",
+    swatches: [
+      { name: "Success", token: "--status-success", cls: styles.swatchSuccess },
+      { name: "Success Surface", token: "--status-success-bg", cls: styles.swatchSuccessBg },
+      { name: "Warning", token: "--status-warning", cls: styles.swatchWarning },
+      { name: "Error", token: "--status-error", cls: styles.swatchError },
+      { name: "Info", token: "--status-info", cls: styles.swatchInfo },
+    ],
+  },
+  {
+    title: "Signature Inverse Surfaces & Gradients",
+    swatches: [
+      { name: "Inverse Deep", token: "--bg-inverse-deep", cls: styles.swatchInverseDeep },
+      { name: "Text on Inverse", token: "--text-on-inverse", cls: styles.swatchTextOnInverse },
+      { name: "Muted on Inverse", token: "--text-on-inverse-muted", cls: styles.swatchTextOnInverseMuted },
+      { name: "Hero Mesh", token: "--gradient-hero-mesh", cls: styles.swatchHeroMesh },
+      { name: "Inverse Rich", token: "--gradient-inverse-rich", cls: styles.swatchInverseRich },
+      { name: "Gold Sheen", token: "--gradient-gold-sheen", cls: styles.swatchGoldSheen },
+    ],
+  },
+] as const;
+
+const BOTANICAL_BACKDROP_SHOWCASE = [
+  {
+    variant: "hero-aura" as const,
+    title: "hero-aura",
+    surfaceLabel: "Rendered on --gradient-hero-mesh",
+    description:
+      "Asymmetric medicinal leaf spray, concentric apothecary rings, and floating globules framing editorial hero headlines.",
+    cardCls: styles.backdropHeroSurface,
+    tone: "brand" as const,
+  },
+  {
+    variant: "botanical-watermark" as const,
+    title: "botanical-watermark",
+    surfaceLabel: "Rendered on --bg-surface-default",
+    description:
+      "Archival classical mortar silhouette and staggered veined leaves anchored delicately in section corners.",
+    cardCls: "",
+    tone: "brand" as const,
+  },
+  {
+    variant: "globule-orbit" as const,
+    title: "globule-orbit",
+    surfaceLabel: "Rendered on --bg-brand-subtle",
+    description:
+      "Harmonic centesimal potency dilution orbits paired with orbiting micro-globules and a central leaf crest.",
+    cardCls: styles.backdropSageSurface,
+    tone: "brand" as const,
+  },
+  {
+    variant: "inverse-filigree" as const,
+    title: "inverse-filigree",
+    surfaceLabel: "Rendered on --gradient-inverse-rich",
+    description:
+      "Architectural double-hairline botanical filigree in sage-mist and heritage gold for deep forest-emerald canvases.",
+    cardCls: styles.backdropInverseSurface,
+    tone: "inverse" as const,
+  },
+] as const;
+
+const ROBOTO_WEIGHTS = [
+  { weight: "300", label: "Light", cls: styles.weight300 },
+  { weight: "400", label: "Regular", cls: styles.weight400 },
+  { weight: "500", label: "Medium", cls: styles.weight500 },
+  { weight: "700", label: "Bold", cls: styles.weight700 },
+] as const;
+
+const TYPE_SCALE = [
+  { token: "--text-4xl", spec: "36px / 1.222", sample: "Constitutional Homeopathy", cls: styles.type4xl },
+  { token: "--text-3xl", spec: "30px / 1.267", sample: "Gentle Root-Cause Care", cls: styles.type3xl },
+  { token: "--text-2xl", spec: "24px / 1.333", sample: "Clinical Case Evaluation", cls: styles.type2xl },
+  { token: "--text-xl", spec: "20px / 1.400", sample: "Individualized Remedy Plan", cls: styles.typeXl },
+  { token: "--text-lg", spec: "18px / 1.556", sample: "Book in-clinic or video consultation", cls: styles.typeLg },
+  { token: "--text-base", spec: "16px / 1.500", sample: "Evidence-guided classical homeopathy tailored for families.", cls: styles.typeBase },
+  { token: "--text-sm", spec: "14px / 1.429", sample: "Follow-up notes, potency schedule, and lifestyle guidance.", cls: styles.typeSm },
+  { token: "--text-xs", spec: "12px / 1.333", sample: "CLINICAL METADATA · 4PX GRID ALIGNED · SELF-HOSTED ROBOTO", cls: styles.typeXs },
+] as const;
+
+const SPACING_TOKENS = [
+  { token: "--space-1", px: "4px", cls: styles.spaceBar1 },
+  { token: "--space-2", px: "8px", cls: styles.spaceBar2 },
+  { token: "--space-3", px: "12px", cls: styles.spaceBar3 },
+  { token: "--space-4", px: "16px", cls: styles.spaceBar4 },
+  { token: "--space-6", px: "24px", cls: styles.spaceBar6 },
+  { token: "--space-8", px: "32px", cls: styles.spaceBar8 },
+  { token: "--space-12", px: "48px", cls: styles.spaceBar12 },
+  { token: "--space-16", px: "64px", cls: styles.spaceBar16 },
+  { token: "--space-24", px: "96px", cls: styles.spaceBar24 },
+] as const;
+
+const RADIUS_TOKENS = [
+  { token: "--radius-none", px: "0px", cls: styles.radiusNone },
+  { token: "--radius-sm", px: "4px", cls: styles.radiusSm },
+  { token: "--radius-md", px: "8px", cls: styles.radiusMd },
+  { token: "--radius-lg", px: "12px", cls: styles.radiusLg },
+  { token: "--radius-xl", px: "16px", cls: styles.radiusXl },
+  { token: "--radius-2xl", px: "24px", cls: styles.radius2xl },
+  { token: "--radius-full", px: "9999px", cls: styles.radiusFull },
+] as const;
+
+const ICON_ENTRIES = [
+  { name: "LeafIcon", Icon: LeafIcon },
+  { name: "StethoscopeIcon", Icon: StethoscopeIcon },
+  { name: "CalendarIcon", Icon: CalendarIcon },
+  { name: "VideoIcon", Icon: VideoIcon },
+  { name: "ShieldCheckIcon", Icon: ShieldCheckIcon },
+  { name: "SearchIcon", Icon: SearchIcon },
+  { name: "ClockIcon", Icon: ClockIcon },
+  { name: "MapPinIcon", Icon: MapPinIcon },
+  { name: "PhoneIcon", Icon: PhoneIcon },
+  { name: "WhatsAppIcon", Icon: WhatsAppIcon },
+  { name: "SunIcon", Icon: SunIcon },
+  { name: "MoonIcon", Icon: MoonIcon },
+  { name: "ArrowRightIcon", Icon: ArrowRightIcon },
+  { name: "CheckCircleIcon", Icon: CheckCircleIcon },
+  { name: "AlertCircleIcon", Icon: AlertCircleIcon },
+  { name: "ChevronDownIcon", Icon: ChevronDownIcon },
+  { name: "ChevronRightIcon", Icon: ChevronRightIcon },
+  { name: "MenuIcon", Icon: MenuIcon },
+  { name: "CloseIcon", Icon: CloseIcon },
+  { name: "SparklesIcon", Icon: SparklesIcon },
+  { name: "LockIcon", Icon: LockIcon },
+  { name: "StarIcon", Icon: StarIcon },
+  { name: "InfoIcon", Icon: InfoIcon },
+  { name: "ActivityIcon", Icon: ActivityIcon },
+  { name: "FilterIcon", Icon: FilterIcon },
+  { name: "BookOpenIcon", Icon: BookOpenIcon },
+  { name: "ExternalLinkIcon", Icon: ExternalLinkIcon },
+] as const;
+
+const CONSULTATION_OPTIONS: readonly SelectOption[] = [
+  {
+    value: "constitutional-first",
+    label: "Constitutional First Consultation (45 min)",
+    description: "Complete case history, triggers, and personalized remedy plan",
+  },
+  {
+    value: "video-followup",
+    label: "Online Video Follow-Up (20 min)",
+    description: "Potency review and progress evaluation from home",
+  },
+  {
+    value: "acute-care",
+    label: "Acute Care & Seasonal Support (15 min)",
+    description: "Prompt relief guidance for fever, cough, or allergy flares",
+  },
+  {
+    value: "unavailable",
+    label: "Home Visit (Currently Waitlisted)",
+    disabled: true,
+  },
+];
+
+const LOCATION_OPTIONS: readonly SelectOption[] = [
+  { value: "in-clinic", label: "Homeokriti Clinic — Main Center" },
+  { value: "telehealth", label: "Secure Video Teleconsultation" },
+];
+
+const ACCORDION_ITEMS: readonly AccordionItem[] = [
+  {
+    id: "case-taking",
+    title: "What happens during a classical constitutional consultation?",
+    subtitle: "Initial intake · 45 minutes",
+    badge: (
+      <Badge variant="brand" size="sm">
+        Core Process
+      </Badge>
+    ),
+    content:
+      "Your physician evaluates physical symptoms alongside sleep patterns, thermal preferences, emotional stressors, and family history to match a singular individualized remedy rather than suppressing isolated complaints.",
+  },
+  {
+    id: "globule-protocol",
+    title: "Clinical guidelines for storing and taking homeopathic globules",
+    subtitle: "Dosage & storage notes",
+    badge: (
+      <Badge variant="info" size="sm">
+        Patient Guide
+      </Badge>
+    ),
+    content:
+      "Allow globules to dissolve cleanly under the tongue at least 20 minutes away from coffee, mint, or strong spices. Store vials upright away from direct sunlight and strong aromatic oils.",
+  },
+  {
+    id: "video-consult",
+    title: "Are online video consultations as effective as in-clinic visits?",
+    subtitle: "Telehealth standard",
+    badge: (
+      <Badge variant="success" size="sm">
+        Telehealth Ready
+      </Badge>
+    ),
+    content:
+      "Yes. Homeopathic prescribing relies primarily on detailed symptom narrative, modalities, and historical records, which are captured thoroughly over encrypted video visits with sealed remedies couriered to your door.",
+  },
+];
+
+const CLINICAL_CONDITIONS = [
+  { name: "Allergic Rhinitis", category: "Respiratory" },
+  { name: "Alopecia Areata", category: "Hair & Scalp" },
+  { name: "Asthma (Bronchial)", category: "Respiratory" },
+  { name: "Bronchitis (Chronic)", category: "Respiratory" },
+  { name: "Cervical Spondylosis", category: "Musculoskeletal" },
+  { name: "Dermatitis & Eczema", category: "Dermatology" },
+  { name: "Endometriosis Support", category: "Women's Health" },
+  { name: "Fibromyalgia", category: "Pain Care" },
+  { name: "Gastritis & Acid Reflux", category: "Digestive" },
+  { name: "Hypothyroidism Support", category: "Endocrine" },
+  { name: "Irritable Bowel Syndrome", category: "Digestive" },
+  { name: "Joint Pain & Gout", category: "Musculoskeletal" },
+  { name: "Kidney Stones (Recurrent)", category: "Urology" },
+  { name: "Lichen Planus", category: "Dermatology" },
+  { name: "Migraine & Cluster Headaches", category: "Neurology" },
+  { name: "Nasal Polyps", category: "ENT Care" },
+  { name: "Osteoarthritis", category: "Musculoskeletal" },
+  { name: "PCOS & Hormonal Balance", category: "Women's Health" },
+  { name: "Psoriasis", category: "Dermatology" },
+  { name: "Rheumatoid Arthritis", category: "Autoimmune" },
+  { name: "Sinusitis", category: "ENT Care" },
+  { name: "Tonsillitis (Recurrent)", category: "Pediatric & ENT" },
+  { name: "Urticaria (Hives)", category: "Dermatology" },
+  { name: "Vertigo", category: "Neurology" },
+  { name: "Warts & Molluscum", category: "Dermatology" },
+  { name: "Youth Acne Care", category: "Dermatology" },
+] as const;
+
+const TREATMENT_STEPS: readonly StepperStep[] = [
+  { id: "intake", title: "Case Intake", description: "45-min evaluation" },
+  { id: "remedy", title: "Remedy Match", description: "Steroid-free globules" },
+  { id: "review", title: "Follow-Up", description: "Every 3–4 weeks" },
+  { id: "taper", title: "Taper & Sustain", description: "Long-term balance" },
+];
+
+const DEMO_UNDERLINE_TABS: readonly TabItem[] = [
+  {
+    id: "symptoms",
+    label: "Symptoms & Triggers",
+    icon: <StethoscopeIcon size={16} />,
+    content: (
+      <div className={styles.tabPreviewBox}>
+        Maps thermal modalities, sleep patterns, stress triggers, and flare timing
+        to establish your constitutional portrait.
+      </div>
+    ),
+  },
+  {
+    id: "dosage",
+    label: "Dosage Protocol",
+    icon: <LeafIcon size={16} />,
+    content: (
+      <div className={styles.tabPreviewBox}>
+        4 sweet globules dissolved under the tongue morning and evening, 20
+        minutes away from meals or coffee.
+      </div>
+    ),
+  },
+  {
+    id: "care-notes",
+    label: "Diet Guidelines",
+    icon: <InfoIcon size={16} />,
+    content: (
+      <div className={styles.tabPreviewBox}>
+        Avoid raw onion, strong camphor balms, and peppermint toothpaste right
+        before sublingual dosing for optimal absorption.
+      </div>
+    ),
+  },
+];
+
+export function DesignSystemShowcase() {
+  const [activeTab, setActiveTab] = useState<ShowcaseTabId>("tokens");
+  const [showAllSections, setShowAllSections] = useState(false);
+
+  const [useCustomLogo, setUseCustomLogo] = useState(false);
+  const [isButtonLoading, setIsButtonLoading] = useState(false);
+  const [patientName, setPatientName] = useState("Dr. Ananya Sharma");
+  const [floatingPhone, setFloatingPhone] = useState("");
+  const [consultationType, setConsultationType] = useState(
+    "constitutional-first",
+  );
+  const [locationType, setLocationType] = useState("in-clinic");
+  const [selectedLetter, setSelectedLetter] = useState<string>(ALL_FILTER_VALUE);
+  const [selectedPillar, setSelectedPillar] = useState<string>(ALL_PILLAR_VALUE);
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isConsultationOpen, setIsConsultationOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [showDismissibleAlert, setShowDismissibleAlert] = useState(true);
+  const [backdropIntensity, setBackdropIntensity] =
+    useState<BotanicalBackdropIntensity>("default");
+  const [testimonialsInversePreview, setTestimonialsInversePreview] =
+    useState(true);
+
+  const availableLetters = useMemo(() => {
+    const letters = new Set<string>();
+    for (const item of CLINICAL_CONDITIONS) {
+      letters.add(item.name.charAt(0).toUpperCase());
+    }
+    return Array.from(letters);
+  }, []);
+
+  const letterCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of CLINICAL_CONDITIONS) {
+      const initial = item.name.charAt(0).toUpperCase();
+      counts[initial] = (counts[initial] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const filteredConditions = useMemo(() => {
+    if (selectedLetter === ALL_FILTER_VALUE) return CLINICAL_CONDITIONS;
+    return CLINICAL_CONDITIONS.filter(
+      (item) => item.name.charAt(0).toUpperCase() === selectedLetter,
+    );
+  }, [selectedLetter]);
+
+  const handleLoadingDemo = () => {
+    setIsButtonLoading(true);
+    window.setTimeout(() => {
+      setIsButtonLoading(false);
+    }, 1500);
+  };
+
+  const renderTokensAndMotion = () => (
+    <div className={styles.tabContentStack}>
+      {/* Swappable BrandLogo */}
+      <Reveal>
+        <section id="brand" className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>01 · Brand Identity</p>
+              <h2 className={styles.sectionTitle}>Swappable BrandLogo</h2>
+              <p className={styles.sectionDescription}>
+                Built-in leaf + globule/mortar SVG lockup that swaps cleanly to{" "}
+                <code className={styles.codePill}>
+                  logoSrc=&quot;/images/logo.png&quot;
+                </code>{" "}
+                with zero cumulative layout shift.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setUseCustomLogo((prev) => !prev)}
+            >
+              {useCustomLogo
+                ? "Restore Default SVG Mark"
+                : "Simulate Custom logoSrc Swap"}
+            </Button>
+          </div>
+
+          <div className={styles.logoShowcaseGrid}>
+            <div className={styles.logoStage}>
+              <div className={styles.logoRow}>
+                <BrandLogo
+                  size="sm"
+                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                />
+                <BrandLogo
+                  size="md"
+                  tagline="Holistic Homeopathy"
+                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                />
+                <BrandLogo
+                  size="lg"
+                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                />
+              </div>
+              <div className={styles.logoMeta}>
+                <BrandLogo
+                  size="md"
+                  showWordmark={false}
+                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                />
+                <code className={styles.codePill}>
+                  {useCustomLogo
+                    ? '<BrandLogo logoSrc="/images/logo.png" />'
+                    : "<BrandLogo /> (default SVG)"}
+                </code>
+              </div>
+            </div>
+
+            <div className={cn(styles.logoStage, styles.logoStageInverse)}>
+              <div className={styles.logoRow}>
+                <BrandLogo
+                  size="md"
+                  variant="inverse"
+                  tagline="Clinic & Telehealth"
+                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                />
+                <BrandLogo
+                  size="lg"
+                  variant="inverse"
+                  showWordmark={false}
+                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                />
+              </div>
+              <div className={styles.logoMeta}>
+                <span>Inverse Footer / Brand Header Variant</span>
+                <code className={styles.inverseCodePill}>
+                  variant=&quot;inverse&quot;
+                </code>
+              </div>
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      {/* Semantic Color Palette */}
+      <Reveal>
+        <section id="tokens" className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>02 · Theme Semantics</p>
+              <h2 className={styles.sectionTitle}>
+                Semantic Color Palette (Light &amp; Dark)
+              </h2>
+              <p className={styles.sectionDescription}>
+                Every token resolves dynamically from{" "}
+                <code className={styles.codePill}>_semantic.scss</code> onto{" "}
+                <code className={styles.codePill}>:root</code> and{" "}
+                <code className={styles.codePill}>
+                  [data-theme=&quot;dark&quot;]
+                </code>
+                .
+              </p>
+            </div>
+            <ThemeToggle />
+          </div>
+
+          <div className={styles.surfacePanel}>
+            <div className={styles.swatchGroupGrid}>
+              {COLOR_GROUPS.map((group) => (
+                <div key={group.title}>
+                  <p className={styles.groupLabel}>{group.title}</p>
+                  <div className={styles.swatchGrid}>
+                    {group.swatches.map((swatch) => (
+                      <div key={swatch.token} className={styles.swatchCard}>
+                        <div
+                          className={cn(styles.swatchPreview, swatch.cls)}
+                          aria-hidden="true"
+                        />
+                        <p className={styles.swatchName}>{swatch.name}</p>
+                        <p className={styles.swatchToken}>{swatch.token}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.gradientCanvasGrid}>
+              <div
+                className={cn(
+                  styles.gradientCanvasCard,
+                  styles.gradientHeroMeshCard,
+                )}
+              >
+                <div className={styles.gradientCardMeta}>
+                  <Badge variant="brand" size="sm">
+                    --gradient-hero-mesh
+                  </Badge>
+                  <p className={styles.swatchName}>
+                    Hero Ambient Sage-Cream-Gold Mesh
+                  </p>
+                  <p className={styles.gradientCardDarkMuted}>
+                    Multi-stop radial mesh combining $primary-50, $neutral-50,
+                    and $secondary-50 in Light mode (deep forest-slate in Dark
+                    mode).
+                  </p>
+                </div>
+                <code className={styles.codePill}>
+                  background: var(--gradient-hero-mesh)
+                </code>
+              </div>
+
+              <div
+                className={cn(
+                  styles.gradientCanvasCard,
+                  styles.gradientInverseRichCard,
+                )}
+              >
+                <div className={styles.gradientCardMeta}>
+                  <span className={styles.inverseCodePill}>
+                    --gradient-inverse-rich
+                  </span>
+                  <p className={styles.backdropDemoTitle}>
+                    Signature Inverse Rich Luxury (135deg)
+                  </p>
+                  <p className={styles.gradientCardMuted}>
+                    Diagonal forest-emerald luxury gradient ($primary-900 via
+                    $primary-800 to $secondary-900) paired with --text-on-inverse
+                    and --text-on-inverse-muted.
+                  </p>
+                </div>
+                <span className={styles.inverseCodePill}>
+                  --text-on-inverse / --text-on-inverse-muted
+                </span>
+              </div>
+
+              <div
+                className={cn(
+                  styles.gradientCanvasCard,
+                  styles.bgInverseDeepCard,
+                )}
+              >
+                <div className={styles.gradientCardMeta}>
+                  <span className={styles.inverseCodePill}>
+                    --bg-inverse-deep
+                  </span>
+                  <p className={styles.backdropDemoTitle}>
+                    Deep Forest-Emerald Surface (Light &amp; Dark Inverse)
+                  </p>
+                  <p className={styles.gradientCardMuted}>
+                    Grounded architectural inverse canvas anchoring patient
+                    stories and high-contrast trust callouts in Light and Dark
+                    modes.
+                  </p>
+                </div>
+                <span className={styles.inverseCodePill}>
+                  background-color: var(--bg-inverse-deep)
+                </span>
+              </div>
+
+              <div
+                className={cn(
+                  styles.gradientCanvasCard,
+                  styles.gradientGoldSheenCard,
+                )}
+              >
+                <div className={styles.gradientCardMeta}>
+                  <span className={styles.inverseCodePill}>
+                    --gradient-gold-sheen
+                  </span>
+                  <p className={styles.backdropDemoTitle}>
+                    Heritage Olive-Gold Accent Sheen
+                  </p>
+                  <p className={styles.gradientCardMuted}>
+                    Luminous olive-gold accent strip ($secondary-500 via
+                    $secondary-300) used for editorial hairlines, gold borders,
+                    and pillar highlights.
+                  </p>
+                </div>
+                <div className={styles.gradientSheenBar} aria-hidden="true" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      {/* Self-hosted Roboto Typography Scale */}
+      <Reveal>
+        <section className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>03 · Self-Hosted Typography</p>
+              <h2 className={styles.sectionTitle}>
+                Roboto Type Scale &amp; Weights
+              </h2>
+              <p className={styles.sectionDescription}>
+                Bundled at build time via{" "}
+                <code className={styles.codePill}>next/font/google</code> bound
+                to <code className={styles.codePill}>--font-roboto</code>{" "}
+                (weights 300, 400, 500, 700).
+              </p>
+            </div>
+          </div>
+
+          <div className={styles.surfacePanel}>
+            <div className={styles.weightGrid}>
+              {ROBOTO_WEIGHTS.map((item) => (
+                <div key={item.weight} className={styles.weightCard}>
+                  <span className={cn(styles.weightSample, item.cls)}>Aa</span>
+                  <p className={styles.swatchName}>
+                    Roboto {item.label} ({item.weight})
+                  </p>
+                  <p className={styles.swatchToken}>weight: {item.weight}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.typeScaleList}>
+              {TYPE_SCALE.map((entry) => (
+                <div key={entry.token} className={styles.typeScaleRow}>
+                  <p className={entry.cls}>{entry.sample}</p>
+                  <div className={styles.typeScaleMeta}>
+                    <span>{entry.token}</span>
+                    <span>{entry.spec}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      {/* 4px Spacing, Radii & Motion Engine */}
+      <Reveal>
+        <section className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>
+                04 · Baseline Geometry &amp; Motion Engine
+              </p>
+              <h2 className={styles.sectionTitle}>
+                4px Spacing, Border-Radius &amp; Micro-Animations
+              </h2>
+            </div>
+          </div>
+
+          <div className={styles.tokensSplit}>
+            <div className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>4px Spacing Scale</p>
+              <div className={styles.spacingList}>
+                {SPACING_TOKENS.map((item) => (
+                  <div key={item.token} className={styles.spacingRow}>
+                    <span className={styles.spacingToken}>{item.token}</span>
+                    <span className={styles.spacingPx}>{item.px}</span>
+                    <div
+                      className={cn(styles.spacingBar, item.cls)}
+                      aria-hidden="true"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>4px-Multiple Radii</p>
+              <div className={styles.radiusGrid}>
+                {RADIUS_TOKENS.map((item) => (
+                  <div key={item.token} className={styles.radiusCard}>
+                    <div
+                      className={cn(styles.radiusBox, item.cls)}
+                      aria-hidden="true"
+                    />
+                    <span className={styles.swatchName}>{item.px}</span>
+                    <span className={styles.swatchToken}>{item.token}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.motionGrid}>
+            <div className={styles.motionDemoCard}>
+              <Badge variant="brand" size="sm">
+                @include card-hover-lift
+              </Badge>
+              <p className={styles.swatchName}>Smooth Elevation &amp; Lift</p>
+              <p className={styles.sectionDescription}>
+                Hover this surface to test{" "}
+                <code className={styles.codePill}>--easing-smooth</code>{" "}
+                (250ms) and reduced-motion safety.
+              </p>
+            </div>
+
+            <div className={styles.motionDemoCard}>
+              <Badge variant="success" size="sm">
+                @include healing-pulse-ring
+              </Badge>
+              <div className={styles.pulseNodeWrap}>
+                <span className={styles.pulseNode}>01</span>
+                <div>
+                  <p className={styles.swatchName}>Healing Pulse Ring</p>
+                  <p className={styles.sectionDescription}>
+                    Active stage &amp; booking step beacon.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.motionDemoCard}>
+              <Badge variant="accent" size="sm">
+                &lt;Reveal /&gt; + Shimmer
+              </Badge>
+              <p className={styles.swatchName}>
+                Duration Tokens (150–600ms)
+              </p>
+              <Skeleton variant="text" lines={2} />
+            </div>
+          </div>
+        </section>
+      </Reveal>
+    </div>
+  );
+
+  const renderCoreUIAtoms = () => (
+    <div className={styles.tabContentStack}>
+      {/* Icon Grid */}
+      <Reveal>
+        <section id="icons" className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>05 · Iconography</p>
+              <h2 className={styles.sectionTitle}>
+                Unified SVG Icon Library ({ICON_ENTRIES.length} Icons)
+              </h2>
+              <p className={styles.sectionDescription}>
+                24&times;24 viewBox,{" "}
+                <code className={styles.codePill}>
+                  strokeWidth=&quot;1.75&quot;
+                </code>
+                , round caps &amp; joins, inheriting{" "}
+                <code className={styles.codePill}>currentColor</code>.
+              </p>
+            </div>
+          </div>
+
+          <div className={styles.iconGrid}>
+            {ICON_ENTRIES.map(({ name, Icon }) => (
+              <div key={name} className={styles.iconTile}>
+                <Icon size={24} />
+                <span className={styles.iconName}>{name}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
+      {/* Curated Photography Cards */}
+      <Reveal>
+        <section id="media" className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>06 · Media Assets &amp; Fallback</p>
+              <h2 className={styles.sectionTitle}>
+                Curated Clinical Photography ({MEDIA_ASSET_LIST.length} Assets + SVG Fallback)
+              </h2>
+              <p className={styles.sectionDescription}>
+                Royalty-free Unsplash &amp; Pexels clinical assets rendered via{" "}
+                <code className={styles.codePill}>ClinicalImage</code> with automatic
+                fallback to{" "}
+                <code className={styles.codePill}>{CLINICAL_IMAGE_FALLBACK}</code>.
+              </p>
+            </div>
+          </div>
+
+          <div className={styles.mediaGrid}>
+            <Card
+              hoverable
+              elevation="md"
+              image={{
+                src: CLINICAL_IMAGE_FALLBACK,
+                alt: "Homeokriti Clinical Care botanical SVG fallback frame",
+                aspectRatio: "16/9",
+                overlayBadge: (
+                  <Badge variant="gold" size="sm">
+                    Local SVG Fallback
+                  </Badge>
+                ),
+              }}
+              eyebrow="Resilient Fallback"
+              title="ClinicalImage Fallback Guard"
+              footer={
+                <span className={styles.mediaFooterLabel}>
+                  <span>Zero Broken Image States</span>
+                  <ShieldCheckIcon size={16} />
+                </span>
+              }
+            >
+              <p>
+                Automatically swaps to the local Homeokriti botanical SVG frame
+                if an external image request fails or renders offline.
+              </p>
+            </Card>
+            {MEDIA_ASSET_LIST.slice(0, 8).map((asset) => (
+              <Card
+                key={asset.id}
+                hoverable
+                elevation="md"
+                image={{
+                  src: asset.src,
+                  alt: asset.alt,
+                  aspectRatio: asset.aspectRatio,
+                  overlayBadge: (
+                    <Badge variant="brand" size="sm">
+                      {asset.category}
+                    </Badge>
+                  ),
+                }}
+                eyebrow={asset.category}
+                title={asset.title}
+                footer={
+                  <span className={styles.mediaFooterLabel}>
+                    <span>
+                      {asset.width}&times;{asset.height}px
+                    </span>
+                    <ArrowRightIcon size={16} />
+                  </span>
+                }
+              >
+                <p>{asset.caption}</p>
+              </Card>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
+      {/* BotanicalBackdrop — 4 Custom Line-Art Variants */}
+      <Reveal>
+        <section id="botanical-backdrops" className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>
+                06B · Bespoke Botanical &amp; Globule Art
+              </p>
+              <h2 className={styles.sectionTitle}>
+                BotanicalBackdrop Component (4 Variants)
+              </h2>
+              <p className={styles.sectionDescription}>
+                Ultra-subtle inline SVG medicinal leaves, mortar contours, and
+                globule orbits rendered with{" "}
+                <code className={styles.codePill}>pointer-events: none</code>{" "}
+                within calibrated{" "}
+                <code className={styles.codePill}>0.05–0.12</code> opacity.
+              </p>
+            </div>
+
+            <div
+              role="group"
+              aria-label="BotanicalBackdrop opacity intensity"
+              className={styles.intensitySwitch}
+            >
+              {(["subtle", "default", "balanced"] as const).map((level) => (
+                <Button
+                  key={level}
+                  variant={backdropIntensity === level ? "primary" : "outline"}
+                  size="sm"
+                  onClick={() => setBackdropIntensity(level)}
+                >
+                  {level}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.backdropGrid}>
+            {BOTANICAL_BACKDROP_SHOWCASE.map((item) => (
+              <div
+                key={item.variant}
+                className={cn(styles.backdropDemoCard, item.cardCls)}
+              >
+                <BotanicalBackdrop
+                  variant={item.variant}
+                  tone={item.tone}
+                  intensity={backdropIntensity}
+                />
+                <div className={styles.backdropDemoContent}>
+                  <code
+                    className={
+                      item.tone === "inverse"
+                        ? styles.inverseCodePill
+                        : styles.codePill
+                    }
+                  >
+                    variant=&quot;{item.variant}&quot;
+                  </code>
+                  <h3 className={styles.backdropDemoTitle}>{item.title}</h3>
+                  <p className={styles.backdropDemoNote}>{item.description}</p>
+                </div>
+                <div className={styles.backdropDemoContent}>
+                  <span className={styles.backdropDemoNote}>
+                    {item.surfaceLabel}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
+      {/* Buttons, Badges & Form Controls */}
+      <Reveal>
+        <section id="controls" className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>07 · Form &amp; Action Atoms</p>
+              <h2 className={styles.sectionTitle}>
+                Buttons, Badges &amp; Form Controls
+              </h2>
+            </div>
+          </div>
+
+          <div className={styles.controlStack}>
+            <div className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>
+                Button Variants, Sizes, Icons &amp; States
+              </p>
+              <div className={styles.controlStack}>
+                <div className={styles.controlRow}>
+                  <Button variant="primary">Primary</Button>
+                  <Button variant="secondary">Secondary</Button>
+                  <Button variant="outline">Outline</Button>
+                  <Button variant="ghost">Ghost</Button>
+                  <Button variant="primary" disabled>
+                    Disabled
+                  </Button>
+                  <Button
+                    variant="primary"
+                    isLoading={isButtonLoading}
+                    leadingIcon={<CalendarIcon size={16} />}
+                    onClick={handleLoadingDemo}
+                  >
+                    {isButtonLoading ? "Booking..." : "Test Loading State"}
+                  </Button>
+                </div>
+
+                <div className={styles.controlRow}>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    leadingIcon={<PhoneIcon size={14} />}
+                  >
+                    Small Action
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="md"
+                    leadingIcon={<VideoIcon size={16} />}
+                  >
+                    Medium Video Visit
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    leadingIcon={<WhatsAppIcon size={18} />}
+                    trailingIcon={<ArrowRightIcon size={18} />}
+                  >
+                    Large Clinic CTA
+                  </Button>
+                  <ButtonLink
+                    href="/treatments"
+                    variant="outline"
+                    size="md"
+                    leadingIcon={<BookOpenIcon size={16} />}
+                    trailingIcon={<ArrowRightIcon size={16} />}
+                  >
+                    ButtonLink Route CTA
+                  </ButtonLink>
+                  <ButtonLink
+                    href="https://wa.me/919876543210"
+                    external
+                    variant="ghost"
+                    size="sm"
+                    leadingIcon={<WhatsAppIcon size={14} />}
+                    trailingIcon={<ExternalLinkIcon size={14} />}
+                  >
+                    External ButtonLink
+                  </ButtonLink>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>Clinical Badges</p>
+              <div className={styles.controlRow}>
+                <Badge variant="brand" icon={<LeafIcon size={14} />}>
+                  Brand · Constitutional
+                </Badge>
+                <Badge variant="accent" icon={<SparklesIcon size={14} />}>
+                  Accent · Holistic Plan
+                </Badge>
+                <Badge variant="gold" icon={<ShieldCheckIcon size={14} />}>
+                  Gold · Integrative Supportive Care
+                </Badge>
+                <Badge variant="success" dot>
+                  Success · Active Protocol
+                </Badge>
+                <Badge variant="warning" icon={<ClockIcon size={14} />}>
+                  Warning · Follow-Up Due
+                </Badge>
+                <Badge variant="error" icon={<AlertCircleIcon size={14} />}>
+                  Error · Contraindication
+                </Badge>
+                <Badge variant="info" icon={<ShieldCheckIcon size={14} />}>
+                  Info · Verified Clinic
+                </Badge>
+                <Badge variant="brand" size="sm" dot>
+                  Compact Small
+                </Badge>
+              </div>
+            </div>
+
+            <div className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>
+                Input, Textarea &amp; Custom Select (All States)
+              </p>
+              <div className={styles.formGrid}>
+                <Input
+                  label="Default & Focusable Input"
+                  placeholder="Search chronic conditions or remedies..."
+                  leadingIcon={<SearchIcon size={18} />}
+                  helperText="Hover or focus to inspect border and focus-ring tokens."
+                />
+
+                <Input
+                  label="Filled & Verified State"
+                  value={patientName}
+                  onChange={(event) => setPatientName(event.target.value)}
+                  filled
+                  leadingIcon={<StethoscopeIcon size={18} />}
+                  trailingIcon={<CheckCircleIcon size={18} />}
+                  helperText="Live controlled input showing filled surface treatment."
+                />
+
+                <Input
+                  label="Error Validation State"
+                  required
+                  defaultValue="patient@invalid"
+                  leadingIcon={<AlertCircleIcon size={18} />}
+                  error="Please enter a valid patient email address."
+                />
+
+                <Input
+                  label="Floating Label (Phone Number)"
+                  labelVariant="floating"
+                  type="tel"
+                  value={floatingPhone}
+                  onChange={(event) => setFloatingPhone(event.target.value)}
+                  placeholder="+91 98765 43210"
+                  leadingIcon={<PhoneIcon size={18} />}
+                  helperText="Click or type to animate the floating label."
+                />
+
+                <Input
+                  label="Disabled Input State"
+                  disabled
+                  defaultValue="Clinic Code · HK-DEL-04"
+                  leadingIcon={<MapPinIcon size={18} />}
+                />
+
+                <Select
+                  label="Accessible Custom Select"
+                  required
+                  options={CONSULTATION_OPTIONS}
+                  value={consultationType}
+                  onChange={setConsultationType}
+                  leadingIcon={<StethoscopeIcon size={18} />}
+                  helperText="Supports keyboard arrows, Home/End, Escape, and typeahead."
+                />
+
+                <Select
+                  label="Select Error State"
+                  options={LOCATION_OPTIONS}
+                  value=""
+                  onChange={() => {}}
+                  placeholder="Choose clinic or video mode"
+                  error="Please select a consultation mode to continue."
+                />
+
+                <Select
+                  label="Select Disabled State"
+                  options={LOCATION_OPTIONS}
+                  value={locationType}
+                  onChange={setLocationType}
+                  disabled
+                  leadingIcon={<MapPinIcon size={18} />}
+                />
+
+                <Textarea
+                  label="Patient Chief Complaint (Top Label + Count)"
+                  placeholder="Describe primary symptoms, thermal modalities, and duration..."
+                  showCount
+                  maxLength={240}
+                  helperText="Used in digital case-taking intake forms."
+                />
+
+                <Textarea
+                  label="Clinical Notes (Floating Label + Error)"
+                  labelVariant="floating"
+                  defaultValue="Sensitivity to cold drafts since 2 weeks"
+                  error="Please attach potency history before saving chart notes."
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      {/* Remaining Core Molecules: Modal, Tabs, Breadcrumbs, PrivacyAvatar, RatingStars, AlertBanner, Stepper, Tooltip, Skeleton */}
+      <Reveal>
+        <section className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>
+                08 · Clinical Feedback &amp; Navigation Molecules
+              </p>
+              <h2 className={styles.sectionTitle}>
+                Modal, Drawer, Tabs, PrivacyAvatar, Stepper, Tooltips &amp;
+                Skeletons
+              </h2>
+            </div>
+          </div>
+
+          <div className={styles.moleculesGrid}>
+            {/* Modal & Slide-Over Drawer */}
+            <div className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>
+                Modal Dialog &amp; Slide-Over Drawer
+              </p>
+              <div className={styles.controlRow}>
+                <Button
+                  variant="primary"
+                  leadingIcon={<CalendarIcon size={16} />}
+                  onClick={() => setIsDialogOpen(true)}
+                >
+                  Open Booking Dialog
+                </Button>
+                <Button
+                  variant="outline"
+                  leadingIcon={<MenuIcon size={16} />}
+                  onClick={() => setIsDrawerOpen(true)}
+                >
+                  Open Slide-Over Drawer
+                </Button>
+              </div>
+            </div>
+
+            {/* Breadcrumbs & RatingStars */}
+            <div className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>
+                SEO Breadcrumbs &amp; Verified RatingStars
+              </p>
+              <div className={styles.controlStack}>
+                <Breadcrumbs
+                  items={[
+                    { label: "Home", href: "/" },
+                    { label: "A–Z Treatments", href: "/treatments" },
+                    { label: "Skin & Psoriasis Care" },
+                  ]}
+                />
+                <div className={styles.controlRow}>
+                  <RatingStars rating={5} size="md" showValue verified />
+                  <RatingStars
+                    rating={4}
+                    size="sm"
+                    showValue
+                    verified
+                    verifiedLabel="Verified Outcome"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* PrivacyAvatar */}
+            <div className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>
+                PrivacyAvatar (Blurred Frosted Protection vs. Unblurred &amp;
+                Initials)
+              </p>
+              <div className={styles.avatarRow}>
+                <div className={styles.avatarCaption}>
+                  <PrivacyAvatar
+                    src={PATIENT_AVATARS.femaleYoung.src}
+                    alt={PATIENT_AVATARS.femaleYoung.alt}
+                    blurred
+                    size="xl"
+                  />
+                  <span className={styles.swatchToken}>blurred (xl)</span>
+                </div>
+                <div className={styles.avatarCaption}>
+                  <PrivacyAvatar
+                    src={PATIENT_AVATARS.maleAdult.src}
+                    alt={PATIENT_AVATARS.maleAdult.alt}
+                    blurred
+                    size="lg"
+                  />
+                  <span className={styles.swatchToken}>blurred (lg)</span>
+                </div>
+                <div className={styles.avatarCaption}>
+                  <PrivacyAvatar
+                    src={PATIENT_AVATARS.femaleProfessional.src}
+                    alt="Unblurred practitioner preview"
+                    blurred={false}
+                    size="lg"
+                  />
+                  <span className={styles.swatchToken}>unblurred</span>
+                </div>
+                <div className={styles.avatarCaption}>
+                  <PrivacyAvatar
+                    alt="Initials fallback avatar"
+                    initials="SK"
+                    blurred={false}
+                    size="md"
+                  />
+                  <span className={styles.swatchToken}>initials</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Tooltips */}
+            <div className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>
+                Accessible Hover &amp; Focus Tooltips
+              </p>
+              <div className={styles.controlRow}>
+                <Tooltip
+                  placement="top"
+                  content="100% steroid-free constitutional prescribing"
+                >
+                  <Button variant="outline" size="sm">
+                    Hover / Focus Top
+                  </Button>
+                </Tooltip>
+                <Tooltip
+                  placement="bottom"
+                  content="Available for clinic & video follow-ups"
+                >
+                  <Button variant="ghost" size="sm">
+                    Hover Bottom
+                  </Button>
+                </Tooltip>
+                <Tooltip
+                  placement="right"
+                  content="Confidential encrypted case notes"
+                >
+                  <Badge variant="info" icon={<LockIcon size={12} />}>
+                    Privacy Tip
+                  </Badge>
+                </Tooltip>
+              </div>
+            </div>
+          </div>
+
+          {/* Animated Underline Tabs */}
+          <div className={styles.surfacePanel}>
+            <p className={styles.groupLabel}>
+              Animated Underline Tabs (with Keyboard Arrows)
+            </p>
+            <Tabs
+              items={DEMO_UNDERLINE_TABS}
+              variant="underline"
+              ariaLabel="Clinical protocol tabs"
+            />
+          </div>
+
+          {/* Stepper */}
+          <div className={styles.surfacePanel}>
+            <div className={styles.sectionHeader}>
+              <div>
+                <p className={styles.groupLabel}>
+                  Multi-Step Progress Stepper (Interactive)
+                </p>
+              </div>
+              <div className={styles.controlRow}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={currentStep === 0}
+                  onClick={() => setCurrentStep((prev) => Math.max(0, prev - 1))}
+                >
+                  Prev Step
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={currentStep === TREATMENT_STEPS.length - 1}
+                  onClick={() =>
+                    setCurrentStep((prev) =>
+                      Math.min(TREATMENT_STEPS.length - 1, prev + 1),
+                    )
+                  }
+                >
+                  Next Step
+                </Button>
+              </div>
+            </div>
+
+            <Stepper
+              steps={TREATMENT_STEPS}
+              currentStep={currentStep}
+              onStepClick={setCurrentStep}
+            />
+          </div>
+
+          {/* AlertBanners */}
+          <div className={styles.surfacePanel}>
+            <p className={styles.groupLabel}>Clinical AlertBanners</p>
+            <div className={styles.controlStack}>
+              <AlertBanner variant="brand" title="Constitutional Intake Note">
+                Bring prior lab reports or dermatology prescriptions so your
+                remedy tapering schedule is calibrated accurately.
+              </AlertBanner>
+              <AlertBanner variant="info" title="Diet & Remedy Storage">
+                Keep vials away from direct sunlight, camphor, and menthol
+                aromatics to maintain full bio-energetic potency.
+              </AlertBanner>
+              <AlertBanner variant="success" title="Remedy Kit Dispatched">
+                Your 30-day constitutional protocol has cleared quality review
+                and is scheduled for courier delivery tomorrow.
+              </AlertBanner>
+              {showDismissibleAlert ? (
+                <AlertBanner
+                  variant="warning"
+                  title="Avoid Antidoting Substances"
+                  dismissible
+                  onDismiss={() => setShowDismissibleAlert(false)}
+                >
+                  Maintain a 20-minute gap before and after taking sweet globules
+                  from coffee, mint, or spiced meals.
+                </AlertBanner>
+              ) : (
+                <div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowDismissibleAlert(true)}
+                  >
+                    Restore Dismissible Warning Banner
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Skeleton Shimmers */}
+          <div className={styles.surfacePanel}>
+            <p className={styles.groupLabel}>
+              Loading Shimmer Skeletons (Semantic Surface Tokens)
+            </p>
+            <div className={styles.skeletonGrid}>
+              <Skeleton variant="card" />
+              <div className={styles.controlStack}>
+                <Skeleton variant="text" lines={4} />
+                <Skeleton variant="rectangular" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      {/* Accordions & A-Z Alphabet Filter */}
+      <Reveal>
+        <section id="patterns" className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>09 · FAQ &amp; Filtering</p>
+              <h2 className={styles.sectionTitle}>
+                Semantic Accordions &amp; A&ndash;Z Disease Filter
+              </h2>
+            </div>
+          </div>
+
+          <div className={styles.controlStack}>
+            <Accordion
+              items={ACCORDION_ITEMS}
+              defaultOpenIds={["case-taking"]}
+            />
+
+            <div className={styles.surfacePanel}>
+              <div className={styles.sectionHeader}>
+                <div>
+                  <p className={styles.groupLabel}>
+                    PillarFilter Chips &amp; Interactive A&ndash;Z Condition Browser
+                  </p>
+                  <p className={styles.sectionDescription}>
+                    Active Care Pillar:{" "}
+                    <strong>{selectedPillar}</strong>. Letters without matching
+                    clinical guides in this mini preview render disabled. Showing{" "}
+                    <strong>{filteredConditions.length}</strong>{" "}
+                    {filteredConditions.length === 1
+                      ? "condition"
+                      : "conditions"}
+                    {selectedLetter !== ALL_FILTER_VALUE
+                      ? ` starting with "${selectedLetter}"`
+                      : ""}
+                    .
+                  </p>
+                </div>
+              </div>
+
+              <PillarFilter
+                selected={selectedPillar}
+                onSelect={setSelectedPillar}
+                counts={{
+                  [ALL_PILLAR_VALUE]: 73,
+                  "Critical & Supportive Care": 10,
+                  "Growth, Weight & Sports": 5,
+                  "Chronic Care": 32,
+                  "Skin & Hair": 14,
+                  "Women & Child": 12,
+                }}
+              />
+
+              <AlphabetFilter
+                selected={selectedLetter}
+                onSelect={setSelectedLetter}
+                availableLetters={availableLetters}
+                counts={letterCounts}
+              />
+
+              <div className={styles.conditionList}>
+                {filteredConditions.map((condition) => (
+                  <div key={condition.name} className={styles.conditionCard}>
+                    <div>
+                      <p className={styles.conditionTitle}>{condition.name}</p>
+                      <p className={styles.conditionCategory}>
+                        {condition.category}
+                      </p>
+                    </div>
+                    <Badge variant="brand" size="sm">
+                      Guide
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </Reveal>
+    </div>
+  );
+
+  const renderAnimatedStorytelling = () => (
+    <div className={styles.tabContentStack}>
+      <HealingStorySection />
+    </div>
+  );
+
+  const renderSectionOrganisms = () => (
+    <div className={styles.tabContentStack}>
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>09B · Global Navigation &amp; Booking</p>
+            <h2 className={styles.sectionTitle}>Navbar &amp; ConsultationModal</h2>
+            <p className={styles.sectionDescription}>
+              Responsive sticky header organism with swappable BrandLogo,
+              A&ndash;Z navigation links, ThemeToggle, and mobile menu drawer,
+              paired with the multi-step ConsultationModal booking flow.
+            </p>
+          </div>
+          <Button
+            variant="primary"
+            size="sm"
+            leadingIcon={<CalendarIcon size={16} />}
+            onClick={() => setIsConsultationOpen(true)}
+          >
+            Launch ConsultationModal
+          </Button>
+        </div>
+        <Navbar
+          preview
+          logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+          onBookConsultation={() => setIsConsultationOpen(true)}
+        />
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>09C · Signature Hero</p>
+            <h2 className={styles.sectionTitle}>
+              HeroSection (Mesh, BotanicalAura &amp; Editorial Trust Card)
+            </h2>
+            <p className={styles.sectionDescription}>
+              Asymmetric editorial hero framed on{" "}
+              <code className={styles.codePill}>--gradient-hero-mesh</code> with{" "}
+              <code className={styles.codePill}>BotanicalBackdrop</code> and the
+              floating clinical trust card.
+            </p>
+          </div>
+        </div>
+        <HeroSection
+          onBookConsultation={() => setIsConsultationOpen(true)}
+        />
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>
+              09D · Signature Inverse Showcase
+            </p>
+            <h2 className={styles.sectionTitle}>
+              HomeokritiMethodSection (4-Pillar Editorial Canvas)
+            </h2>
+            <p className={styles.sectionDescription}>
+              Rich inverse forest-emerald organism styled on{" "}
+              <code className={styles.codePill}>--gradient-inverse-rich</code>{" "}
+              with{" "}
+              <code className={styles.codePill}>
+                BotanicalBackdrop variant=&quot;inverse-filigree&quot;
+              </code>{" "}
+              and heritage gold sheen accents.
+            </p>
+          </div>
+        </div>
+        <HomeokritiMethodSection />
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>
+              09E · Privacy-First Testimonials Surface Modes
+            </p>
+            <h2 className={styles.sectionTitle}>
+              DiseaseTestimonialsSection (Default vs. --bg-inverse-deep)
+            </h2>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              setTestimonialsInversePreview((prev) => !prev)
+            }
+          >
+            {testimonialsInversePreview
+              ? "Preview Default Cream Surface"
+              : "Preview Inverse Forest Surface"}
+          </Button>
+        </div>
+        <DiseaseTestimonialsSection
+          surface={testimonialsInversePreview ? "inverse" : "default"}
+        />
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>
+              09F · Critical &amp; Growth Showcase
+            </p>
+            <h2 className={styles.sectionTitle}>
+              SupportiveCareShowcaseSection (Inverse Forest &amp; Gold Badges)
+            </h2>
+            <p className={styles.sectionDescription}>
+              Inverse deep-forest organism highlighting Oncology Supportive Care,
+              Diabetes, Hypertension, Weight Management, Height Growth, and Dope-Free
+              Sports Recovery.
+            </p>
+          </div>
+        </div>
+        <SupportiveCareShowcaseSection />
+      </section>
+
+      <AboutDoctorSection />
+      <ConversionCTASection
+        onBookConsultation={() => setIsConsultationOpen(true)}
+      />
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>10 · Mobile Conversion</p>
+            <h2 className={styles.sectionTitle}>MobileStickyBar Preview</h2>
+            <p className={styles.sectionDescription}>
+              Automatically pins to the bottom of viewports under 768px for
+              instant booking and WhatsApp outreach.
+            </p>
+          </div>
+        </div>
+        <MobileStickyBar
+          preview
+          onBookClick={() => setIsConsultationOpen(true)}
+        />
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>11 · Enterprise Footer</p>
+            <h2 className={styles.sectionTitle}>Footer Organism Preview</h2>
+            <p className={styles.sectionDescription}>
+              Four-column clinic footer with A&ndash;Z quick links, clinic
+              hours, directions modal, and medical disclaimer.
+            </p>
+          </div>
+        </div>
+        <div className={styles.organismPreviewBox}>
+          <Footer
+            logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+          />
+        </div>
+      </section>
+    </div>
+  );
+
+  const showcaseTabs: readonly TabItem[] = [
+    {
+      id: "tokens",
+      label: "1. Tokens & Motion",
+      content: renderTokensAndMotion(),
+    },
+    {
+      id: "atoms",
+      label: "2. Core UI Atoms",
+      content: renderCoreUIAtoms(),
+    },
+    {
+      id: "storytelling",
+      label: "3. Animated Storytelling",
+      content: renderAnimatedStorytelling(),
+    },
+    {
+      id: "organisms",
+      label: "4. Section Organisms",
+      content: renderSectionOrganisms(),
+    },
+  ];
+
+  return (
+    <div className={styles.page}>
+      <main className={styles.main}>
+        {/* Hero */}
+        <section className={styles.hero}>
+          <div className={styles.heroTopRow}>
+            <Badge variant="brand" icon={<LeafIcon size={14} />}>
+              Enterprise Design System v2.6
+            </Badge>
+            <Badge variant="accent" icon={<SparklesIcon size={14} />}>
+              Signature Gradients &bull; BotanicalBackdrop &bull; Inverse Organisms
+            </Badge>
+          </div>
+          <h1 className={styles.heroTitle}>
+            Homeokriti Design System &amp; Component Library
+          </h1>
+          <p className={styles.heroLead}>
+            Explore every design token, micro-animation primitive, clinical UI
+            atom, animated root-cause storytelling module, blurred patient
+            testimonial card, and conversion organism in Light and Dark themes.
+          </p>
+        </section>
+
+        {/* Tab Switcher + Expand All */}
+        <div className={styles.tabToolbar}>
+          <div className={styles.tabToolbarMain}>
+            <div className={styles.controlRow}>
+              <Button
+                variant={showAllSections ? "primary" : "outline"}
+                size="sm"
+                onClick={() => setShowAllSections((prev) => !prev)}
+              >
+                {showAllSections
+                  ? "Switch to Tabbed View"
+                  : "Expand All 4 Sections"}
+              </Button>
+            </div>
+          </div>
+          <ThemeToggle size="sm" />
+        </div>
+
+        {!showAllSections ? (
+          <Tabs
+            items={showcaseTabs}
+            variant="pill"
+            activeId={activeTab}
+            onChange={(id) => setActiveTab(id as ShowcaseTabId)}
+            ariaLabel="Design system categories"
+          />
+        ) : (
+          <div className={styles.tabContentStack}>
+            {renderTokensAndMotion()}
+            {renderCoreUIAtoms()}
+            {renderAnimatedStorytelling()}
+            {renderSectionOrganisms()}
+          </div>
+        )}
+      </main>
+
+      <ConsultationModal
+        isOpen={isConsultationOpen}
+        onClose={() => setIsConsultationOpen(false)}
+      />
+
+      {/* Preview Modals for Tab 2 & MobileStickyBar */}
+      <Modal
+        isOpen={isDialogOpen}
+        onClose={() => setIsDialogOpen(false)}
+        title="Homeokriti Modal Dialog"
+        subtitle="Backdrop blur, Escape close, focus restoration & smooth scale entrance."
+        mode="dialog"
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setIsDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={() => setIsDialogOpen(false)}>
+              Confirm Preview
+            </Button>
+          </>
+        }
+      >
+        <AlertBanner variant="brand" title="Booking Wizard Ready">
+          This reusable Modal shell powers appointment scheduling, directions,
+          and remedy detail previews across the site.
+        </AlertBanner>
+        <Input
+          label="Patient Name"
+          placeholder="Enter full name"
+          leadingIcon={<StethoscopeIcon size={18} />}
+        />
+      </Modal>
+
+      <Modal
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        title="Clinical Case Summary Drawer"
+        subtitle="Slide-over drawer variant for mobile filters and patient checklists."
+        mode="drawer"
+        size="sm"
+        footer={
+          <Button
+            variant="primary"
+            fullWidth
+            onClick={() => setIsDrawerOpen(false)}
+          >
+            Apply &amp; Close Drawer
+          </Button>
+        }
+      >
+        <p>
+          Drawers inherit identical semantic surface tokens, blurred backdrop,
+          and keyboard Escape handling while sliding smoothly from the edge.
+        </p>
+        <Select
+          label="Filter Specialty"
+          options={CONSULTATION_OPTIONS}
+          value={consultationType}
+          onChange={setConsultationType}
+        />
+      </Modal>
+    </div>
+  );
+}
+
+export default DesignSystemShowcase;

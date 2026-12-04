@@ -1,0 +1,333 @@
+// =============================================================================
+// Homeokriti Sections — Critical, Integrative & Growth Showcase Styles
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+@use "../../styles/motion" as *;
+
+.section {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background-color: var(--bg-inverse-deep);
+  color: var(--text-on-inverse);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-gold-sheen);
+    z-index: 2;
+  }
+}
+
+.contained {
+  padding: var(--space-6);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-on-inverse-gold);
+  box-shadow: var(--shadow-lg);
+
+  @include md {
+    padding: var(--space-10);
+  }
+}
+
+.fullBleed {
+  padding-block: var(--space-12);
+  border-top: 1px solid var(--border-on-inverse-gold);
+  border-bottom: 1px solid var(--border-on-inverse-gold);
+
+  @include md {
+    padding-block: var(--space-16);
+  }
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.fullBleedInner {
+  @include container;
+}
+
+.headerRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  @include lg {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 46rem;
+}
+
+.eyebrowRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--font-weight-light);
+  color: var(--text-on-inverse);
+  letter-spacing: -0.02em;
+
+  @include md {
+    font-size: var(--text-3xl);
+    line-height: var(--leading-3xl);
+  }
+}
+
+.titleAccent {
+  font-weight: var(--font-weight-bold);
+  color: var(--text-on-inverse-accent);
+}
+
+.subtitle {
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  color: var(--text-on-inverse-muted);
+
+  @include md {
+    font-size: var(--text-base);
+  }
+}
+
+.headerActionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-on-inverse-gold);
+  background: var(--gradient-inverse-rich);
+  color: var(--text-on-inverse);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-spring);
+
+  &:hover {
+    color: var(--text-on-inverse-accent);
+    transform: translateY(calc(var(--space-1) * -0.5));
+  }
+
+  @include lg {
+    align-self: auto;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Group Sections
+// -----------------------------------------------------------------------------
+.groupBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.groupHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-on-inverse);
+}
+
+.groupTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-on-inverse);
+}
+
+.groupCaption {
+  font-size: var(--text-xs);
+  color: var(--text-on-inverse-muted);
+}
+
+.criticalGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+
+  @include md {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.growthGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include xl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Inverse Forest-Green Cards with Gold Badges
+// -----------------------------------------------------------------------------
+.cardLink {
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  border-radius: var(--radius-xl);
+}
+
+.inverseCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--gradient-inverse-rich);
+  border: 1px solid var(--border-on-inverse-gold);
+  box-shadow: var(--shadow-md);
+  transition:
+    transform var(--duration-normal) var(--easing-smooth),
+    box-shadow var(--duration-normal) var(--easing-smooth),
+    border-color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    transform: translateY(calc(var(--space-1) * -1));
+    box-shadow: var(--shadow-lg);
+
+    .cardMediaImg {
+      transform: scale(1.03);
+    }
+  }
+
+  @include reduced-motion {
+    transition: box-shadow var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.cardMedia {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--bg-inverse-deep);
+  border-bottom: 1px solid var(--border-on-inverse);
+}
+
+.cardMediaImg {
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--easing-standard);
+}
+
+.cardMediaBadge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 2;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.cardTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-on-inverse);
+}
+
+.cardSummary {
+  font-size: var(--text-xs);
+  line-height: var(--leading-base);
+  color: var(--text-on-inverse-muted);
+}
+
+.cardProtocolNote {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-inverse-card);
+  border-left: 2px solid var(--text-on-inverse-accent);
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
+  color: var(--text-on-inverse);
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-on-inverse);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-on-inverse-accent);
+}
+
+.ethicsBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-inverse-card);
+  border: 1px solid var(--border-on-inverse-gold);
+  font-size: var(--text-xs);
+  line-height: var(--leading-base);
+  color: var(--text-on-inverse-muted);
+
+  @include md {
+    font-size: var(--text-sm);
+  }
+}
+
+.ethicsIcon {
+  color: var(--text-on-inverse-accent);
+  flex-shrink: 0;
+  margin-top: 2px;
+}

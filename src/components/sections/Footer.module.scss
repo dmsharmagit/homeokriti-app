@@ -1,0 +1,170 @@
+// =============================================================================
+// Homeokriti Sections — Multi-Column Enterprise Footer Styles
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+
+.footer {
+  width: 100%;
+  background-color: var(--bg-surface-default);
+  border-top: 1px solid var(--border-default);
+  color: var(--text-secondary);
+}
+
+.inner {
+  @include container;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-24);
+
+  @include md {
+    padding-block: var(--space-12);
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+
+  @include sm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include lg {
+    grid-template-columns: 1.35fr 0.95fr 1fr 1fr;
+  }
+}
+
+.brandCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mission {
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  color: var(--text-secondary);
+  max-width: 22rem;
+}
+
+.trustBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.colHeading {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  margin-bottom: var(--space-3);
+}
+
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    color: var(--text-brand);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.hoursCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-default);
+}
+
+.hoursRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
+  color: var(--text-secondary);
+}
+
+.hoursIcon {
+  color: var(--text-brand);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.hoursLabel {
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.addressBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.contactRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-secondary);
+}
+
+.contactIcon {
+  color: var(--text-brand);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.bottomArea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.disclaimer {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--text-xs);
+  line-height: var(--leading-base);
+  color: var(--text-muted);
+}
+
+.copyrightRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}

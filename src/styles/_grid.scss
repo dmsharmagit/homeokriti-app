@@ -1,0 +1,199 @@
+// =============================================================================
+// Homeokriti Design System — 4px Grid, Radii, Responsive Mixins & 12-Col Grid
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+// Pure SCSS tokens and mixins. Safe to @use inside *.module.scss without
+// emitting duplicate global CSS; call @include emit-grid-system once in
+// globals.scss to expose global .container and .grid-12 layout primitives.
+// =============================================================================
+
+@use "sass:map";
+
+// -----------------------------------------------------------------------------
+// Strict 4px Baseline Spacing Scale ($space-1: 0.25rem -> $space-32: 8rem)
+// -----------------------------------------------------------------------------
+$space-0: 0;
+$space-1: 0.25rem;   // 4px
+$space-2: 0.5rem;    // 8px
+$space-3: 0.75rem;   // 12px
+$space-4: 1rem;      // 16px
+$space-5: 1.25rem;   // 20px
+$space-6: 1.5rem;    // 24px
+$space-7: 1.75rem;   // 28px
+$space-8: 2rem;      // 32px
+$space-9: 2.25rem;   // 36px
+$space-10: 2.5rem;   // 40px
+$space-11: 2.75rem;  // 44px
+$space-12: 3rem;     // 48px
+$space-14: 3.5rem;   // 56px
+$space-16: 4rem;     // 64px
+$space-20: 5rem;     // 80px
+$space-24: 6rem;     // 96px
+$space-28: 7rem;     // 112px
+$space-32: 8rem;     // 128px
+
+$spacing-scale: (
+  0: $space-0,
+  1: $space-1,
+  2: $space-2,
+  3: $space-3,
+  4: $space-4,
+  5: $space-5,
+  6: $space-6,
+  7: $space-7,
+  8: $space-8,
+  9: $space-9,
+  10: $space-10,
+  11: $space-11,
+  12: $space-12,
+  14: $space-14,
+  16: $space-16,
+  20: $space-20,
+  24: $space-24,
+  28: $space-28,
+  32: $space-32,
+);
+
+// -----------------------------------------------------------------------------
+// Border-Radius Tokens (Strict 4px multiples)
+// -----------------------------------------------------------------------------
+$radius-none: 0;
+$radius-sm: 0.25rem;   // 4px
+$radius-md: 0.5rem;    // 8px
+$radius-lg: 0.75rem;   // 12px
+$radius-xl: 1rem;      // 16px
+$radius-2xl: 1.5rem;   // 24px
+$radius-full: 9999px;
+
+$radius-scale: (
+  "none": $radius-none,
+  "sm": $radius-sm,
+  "md": $radius-md,
+  "lg": $radius-lg,
+  "xl": $radius-xl,
+  "2xl": $radius-2xl,
+  "full": $radius-full,
+);
+
+// -----------------------------------------------------------------------------
+// Mobile-First Breakpoints & Responsive Mixins (sm, md, lg, xl)
+// -----------------------------------------------------------------------------
+$breakpoints: (
+  "sm": 640px,
+  "md": 768px,
+  "lg": 1024px,
+  "xl": 1280px,
+);
+
+$grid-columns: 12;
+$container-max-width: map.get($breakpoints, "xl");
+
+/// Mobile-first media query helper for named breakpoints.
+/// @param {String} $breakpoint - One of "sm", "md", "lg", "xl"
+@mixin respond-to($breakpoint) {
+  $min-width: map.get($breakpoints, $breakpoint);
+  @if not $min-width {
+    @error "Unknown breakpoint `#{$breakpoint}`. Expected one of: #{map.keys($breakpoints)}.";
+  }
+
+  @media (min-width: $min-width) {
+    @content;
+  }
+}
+
+/// Small screens and up (>= 640px)
+@mixin sm {
+  @include respond-to("sm") {
+    @content;
+  }
+}
+
+/// Medium screens / tablets and up (>= 768px)
+@mixin md {
+  @include respond-to("md") {
+    @content;
+  }
+}
+
+/// Large screens / laptops and up (>= 1024px)
+@mixin lg {
+  @include respond-to("lg") {
+    @content;
+  }
+}
+
+/// Extra-large screens / desktops and up (>= 1280px)
+@mixin xl {
+  @include respond-to("xl") {
+    @content;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 12-Column Container Grid Mixins
+// -----------------------------------------------------------------------------
+
+/// Centered responsive container aligned to the 4px spacing grid.
+@mixin container($max-width: $container-max-width) {
+  width: 100%;
+  max-width: $max-width;
+  margin-inline: auto;
+  padding-inline: $space-4;
+
+  @include md {
+    padding-inline: $space-6;
+  }
+
+  @include lg {
+    padding-inline: $space-8;
+  }
+}
+
+/// 12-column CSS Grid container with mobile-first 4px-aligned gutter.
+@mixin grid-12($gap: $space-4) {
+  display: grid;
+  grid-template-columns: repeat($grid-columns, minmax(0, 1fr));
+  gap: $gap;
+}
+
+/// Span N columns inside a 12-column grid.
+/// @param {Number} $span - Number of columns (1..12)
+@mixin col-span($span) {
+  @if $span < 1 or $span > $grid-columns {
+    @error "Column span `#{$span}` must be between 1 and #{$grid-columns}.";
+  }
+
+  grid-column: span #{$span} / span #{$span};
+}
+
+/// Emit global .container, .grid-12, and responsive .col-* classes once in globals.scss.
+@mixin emit-grid-system {
+  .container {
+    @include container;
+  }
+
+  .grid-12 {
+    @include grid-12($space-4);
+
+    @include md {
+      gap: $space-6;
+    }
+  }
+
+  @for $i from 1 through $grid-columns {
+    .col-#{$i} {
+      @include col-span($i);
+    }
+  }
+
+  @each $bp-name, $bp-value in $breakpoints {
+    @include respond-to($bp-name) {
+      @for $i from 1 through $grid-columns {
+        .col-#{$bp-name}-#{$i} {
+          @include col-span($i);
+        }
+      }
+    }
+  }
+}

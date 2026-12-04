@@ -1,0 +1,159 @@
+// =============================================================================
+// Homeokriti UI — Swappable BrandLogo Component Styles
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.sm {
+  gap: var(--space-2);
+
+  .markFrame {
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-md);
+  }
+
+  .wordmark {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .tagline {
+    font-size: var(--text-xs);
+  }
+}
+
+.md {
+  gap: var(--space-3);
+
+  .markFrame {
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-lg);
+  }
+
+  .wordmark {
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
+  }
+
+  .tagline {
+    font-size: var(--text-xs);
+  }
+}
+
+.lg {
+  gap: var(--space-4);
+
+  .markFrame {
+    width: var(--space-12);
+    height: var(--space-12);
+    border-radius: var(--radius-xl);
+  }
+
+  .wordmark {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
+  }
+
+  .tagline {
+    font-size: var(--text-sm);
+  }
+}
+
+.markFrame {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: var(--bg-brand-subtle);
+  border: 1px solid var(--border-brand);
+  box-shadow: var(--shadow-sm);
+}
+
+.markSvg {
+  width: 100%;
+  height: 100%;
+}
+
+.markLeaf {
+  fill: var(--action-primary-default);
+}
+
+.markLeafVein {
+  stroke: var(--action-primary-text);
+}
+
+.markMortar {
+  fill: none;
+  stroke: var(--action-primary-default);
+}
+
+.markGlobule {
+  fill: var(--action-secondary-default);
+}
+
+.logoImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.textGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wordmark {
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.wordmarkAccent {
+  color: var(--text-brand);
+}
+
+.tagline {
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+.inverse {
+  color: var(--text-inverse);
+
+  .markFrame {
+    background-color: var(--bg-surface-default);
+    border-color: var(--border-strong);
+  }
+
+  .wordmark,
+  .wordmarkAccent {
+    color: var(--text-inverse);
+  }
+
+  .tagline {
+    color: var(--text-inverse);
+    opacity: 0.8;
+  }
+}

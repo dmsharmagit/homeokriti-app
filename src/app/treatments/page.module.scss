@@ -1,0 +1,245 @@
+// =============================================================================
+// Homeokriti A-Z Treatments Directory — Styles (4px Baseline Grid)
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+@use "../../styles/motion" as *;
+
+.main {
+  width: 100%;
+  background-color: var(--bg-app);
+  padding-block: var(--space-6) var(--space-12);
+
+  @include md {
+    padding-block: var(--space-10) var(--space-16);
+  }
+}
+
+.pageStack {
+  @include container;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+
+  @include md {
+    gap: var(--space-10);
+  }
+}
+
+.heroCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-sm);
+
+  @include md {
+    padding: var(--space-8);
+  }
+}
+
+.heroBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pageTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+
+  @include md {
+    font-size: var(--text-4xl);
+    line-height: var(--leading-4xl);
+  }
+}
+
+.pageLead {
+  max-width: 46rem;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--text-secondary);
+}
+
+// -----------------------------------------------------------------------------
+// Filter Controls Surface
+// -----------------------------------------------------------------------------
+.filterPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-sm);
+
+  @include md {
+    padding: var(--space-6);
+  }
+}
+
+.controlsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+
+  @include md {
+    grid-template-columns: 1.35fr 0.65fr;
+    align-items: start;
+  }
+}
+
+.statusBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.countText {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.countNumber {
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+// -----------------------------------------------------------------------------
+// Grouped Alphabet Sections & Condition Cards
+// -----------------------------------------------------------------------------
+.groupsStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.letterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.letterHeadingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.letterPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-9);
+  height: var(--space-9);
+  border-radius: var(--radius-md);
+  background-color: var(--action-primary-default);
+  color: var(--action-primary-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.letterMeta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include lg {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.cardLink {
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  border-radius: var(--radius-xl);
+}
+
+.conditionCard {
+  height: 100%;
+}
+
+.cardSummary {
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  color: var(--text-secondary);
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-brand);
+}
+
+.cardFooterMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+  padding: var(--space-10) var(--space-6);
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2xl);
+}
+
+.emptyTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.emptyText {
+  max-width: 30rem;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.skeletonFallback {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+
+  @include md {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

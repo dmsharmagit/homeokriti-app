@@ -1,0 +1,38 @@
+# Homeokriti Holistic Homeopathy Clinic
+
+> Classical constitutional & integrative homeopathy clinic led by Dr. Aditi Sharma, MD (Hom.) — providing gentle, steroid-free constitutional treatment, co-managed critical supportive care, and metabolic, growth & dope-free sports wellness programs in New Delhi and worldwide via encrypted video consultations.
+
+Homeokriti blends Hahnemannian constitutional profiling with modern clinical monitoring so patients address root triggers safely without steroidal rebound flares or habit-forming analgesics. Serious chronic and critical conditions are strictly co-managed alongside primary oncology, endocrinology, cardiology, and neurology care.
+
+## Clinical Philosophy & The Homeokriti Method
+
+- **1. Deep Miasmatic & Constitutional Profiling**: 45-minute initial evaluations assessing physical triggers, thermal modalities, sleep quality, digestive assimilation, stress patterns, and hereditary susceptibility.
+- **2. Integrative Supportive Care Alongside Modern Medicine**: Zero chemical interference with essential prescriptions (thyroid hormones, inhalers, antihypertensives, insulin, DMARDs, or oncology therapy). Patients are never advised to abruptly stop prescribed life-saving treatment.
+- **3. Zero-Steroid Gentle Bio-Stimulation**: Sealed GMP-certified German and Indian homeopathic dilutions free of steroids, hidden painkillers, or WADA-prohibited stimulants.
+- **4. Personalized Regimen & Nutrition Harmony**: Guided sublingual dosing windows, hydration, nutrition pacing, sleep architecture, and lifestyle habits.
+
+## Consultation Modes & Clinic Hours
+
+- **In-Clinic Visits**: Homeokriti Holistic Center, Suite 204, Serenity Medical Plaza, Sector 18, New Delhi (Monday – Saturday: 10:00 AM – 2:00 PM • 4:30 PM – 7:30 PM).
+- **Online Video Consultations**: Worldwide encrypted HD video sessions (Sunday Telehealth: Pre-booked online video consultations) with tracked sealed remedy kit courier delivery.
+- **Phone / WhatsApp Care Desk**: +91 98765 43210 | care@homeokriti.com
+
+## Primary URLs
+
+- [Homeokriti Clinic Homepage](https://homeokriti.com/)
+- [A–Z Homeopathy Treatments Directory (73 Conditions across A–Z)](https://homeokriti.com/treatments)
+- [Full Structured Clinical Reference for AI Crawlers](https://homeokriti.com/llms-full.txt)
+- [XML Sitemap](https://homeokriti.com/sitemap.xml)
+- [Design System & Living Component Library](https://homeokriti.com/design-system)
+
+## Five Clinical Care Pillars (73 Conditions Across A–Z)
+
+- **Critical & Supportive Care (12 Conditions)**: Autoimmune Disorders Support, Blood Pressure & Hypertension Supportive Care, Cancer Supportive & Palliative Care, Diabetes Mellitus & Blood Sugar Metabolic Support, Epilepsy & Neurological Supportive Care, Fatty Liver & Hepatic Support, Heart & Cardiovascular Wellness Support, Liver Cirrhosis Supportive Care, Neuropathy & Diabetic Nerve Support, Post-Viral & Long-COVID Fatigue, Rheumatoid Arthritis, Ulcerative Colitis Supportive Care
+- **Growth, Weight & Sports (5 Conditions)**: Height Increase & Adolescent Natural Growth Support, Muscle Cramps & Neuromuscular Fatigue, Obesity & Weight Loss Metabolic Reset, Sports & Athletes Supportive Recovery & Dope-Free Supplements, Weight Gain & Healthy Mass/Assimilation Program
+- **Chronic Care (30 Conditions)**: Allergic Rhinitis, Asthma & Bronchial Care, Arthritis & Joint Inflammation, Anxiety & Stress Burnout, Bronchitis & Recurrent Chest Congestion, Back Pain & Lumbar Spondylosis, Cervical Spondylosis, Chronic Constipation, Depression & Emotional Fatigue, Eye Strain & Dry Eyes, Fissure & Fistula Support, Gastritis, GERD & Chronic Acidity, Gallbladder & Biliary Support, Gout & High Uric Acid, Irritable Bowel Syndrome (IBS), Insomnia & Sleep Architecture, Joint Pain & Stiffness, Kidney Stones (Renal Calculi) & Renal Supportive Care, Knee Osteoarthritis, Migraine & Chronic Headaches, Nasal Polyps, Osteoarthritis & Degenerative Joint Care, Piles (Hemorrhoids), Quinsy & Recurrent Throat Infections, Renal & Urinary Wellness, Sinusitis, Sciatica, Tinnitus & Vertigo, Varicose Veins, Zona (Herpes Zoster & Post-Herpetic Neuralgia)
+- **Skin & Hair (13 Conditions)**: Acne & Cystic Breakouts, Dermatitis & Eczema, Dandruff & Seborrheic Scalp, Eczema (Atopic & Chronic), Hair Fall & Alopecia Areata, Lipoma & Benign Growths, Psoriasis, Skin Pigmentation & Melasma, Urticaria (Hives), Vitiligo & Leucoderma, Warts & Molluscum, Xerosis (Chronic Dry & Ichthyotic Skin), Yeast & Recurrent Fungal Infections
+- **Women & Child (13 Conditions)**: Child Immunity & Recurrent Infections, Endometriosis Support, Fibroids (Uterine) Supportive Care, Hypothyroidism & Hashimoto's Support, Infertility & Reproductive Wellness Support, Juvenile Immunity & Focus, Leucorrhea & Pelvic Health, Menopause & Hormonal Transition, Osteoporosis & Bone Density, PCOD / PCOS & Hormonal Balance, Tonsillitis & Adenoids, Thyroid Imbalance, Urinary Tract Infections (Recurrent UTI)
+
+## Medical Disclaimer
+
+Information provided by Homeokriti is educational and reflects classical constitutional and integrative supportive homeopathic principles. Always seek immediate emergency hospital intervention for acute life-threatening symptoms or emergencies, and never stop essential conventional care without treating-physician guidance.

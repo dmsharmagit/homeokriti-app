@@ -1,0 +1,158 @@
+// =============================================================================
+// Homeokriti UI — Animated Tabs Component Styles
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+@use "../../styles/motion" as *;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.tablistWrap {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tablist {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.underlineWrap {
+  display: flex;
+  width: 100%;
+  border-bottom: 1px solid var(--border-default);
+
+  .tablist {
+    gap: var(--space-2);
+  }
+}
+
+.pillWrap {
+  padding: var(--space-1);
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-default);
+}
+
+.indicator {
+  position: absolute;
+  pointer-events: none;
+  transition:
+    transform var(--duration-normal) var(--easing-smooth),
+    width var(--duration-normal) var(--easing-smooth),
+    opacity var(--duration-fast) var(--easing-standard);
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+
+.indicatorUnderline {
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background-color: var(--action-primary-default);
+}
+
+.indicatorPill {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--easing-standard);
+
+  &:hover:not(:disabled):not(.tabActive) {
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-md);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.tabUnderline {
+  min-height: var(--space-11);
+  padding: var(--space-2) var(--space-3);
+}
+
+.tabPill {
+  min-height: var(--space-9);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+}
+
+.tabActive {
+  color: var(--text-brand);
+  font-weight: var(--font-weight-bold);
+}
+
+.iconSlot {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.panel {
+  outline: none;
+  animation: tabPanelReveal var(--duration-normal) var(--easing-smooth);
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes tabPanelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

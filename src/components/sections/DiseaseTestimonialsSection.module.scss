@@ -1,0 +1,188 @@
+// =============================================================================
+// Homeokriti Sections — Privacy-First Disease Testimonials Styles
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+@use "../../styles/motion" as *;
+
+.section {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.sectionInverse {
+  background-color: var(--bg-inverse-deep);
+  color: var(--text-on-inverse);
+
+  .title {
+    color: var(--text-on-inverse);
+  }
+
+  .subtitle {
+    color: var(--text-on-inverse-muted);
+  }
+}
+
+.containedInverse {
+  padding: var(--space-6);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-on-inverse-gold);
+  box-shadow: var(--shadow-lg);
+
+  @include md {
+    padding: var(--space-10);
+  }
+}
+
+.fullBleed {
+  padding-block: var(--space-12);
+  border-top: 1px solid var(--border-on-inverse-gold);
+  border-bottom: 1px solid var(--border-on-inverse-gold);
+
+  @include md {
+    padding-block: var(--space-16);
+  }
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.fullBleedInner {
+  @include container;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.eyebrowRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+
+  @include md {
+    font-size: var(--text-3xl);
+    line-height: var(--leading-3xl);
+  }
+}
+
+.subtitle {
+  max-width: 44rem;
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  color: var(--text-secondary);
+
+  @include md {
+    font-size: var(--text-base);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include lg {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.storyCard {
+  @include card-hover-lift(calc(var(--space-1) * -1));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-5);
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+
+  @include md {
+    padding: var(--space-6);
+  }
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.patientInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.patientLabel {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.quote {
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  color: var(--text-secondary);
+}
+
+.cardFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.outcomeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.outcomeText {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-brand);
+}

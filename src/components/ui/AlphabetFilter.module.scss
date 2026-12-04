@@ -1,0 +1,80 @@
+// =============================================================================
+// Homeokriti UI — A–Z Alphabet Filter Component Styles
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+
+.nav {
+  width: 100%;
+  padding: var(--space-2);
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.letterButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-9);
+  height: var(--space-9);
+  padding-inline: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  color: var(--text-secondary);
+  background-color: transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
+
+  &:hover:not(:disabled):not(.active) {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-default);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    color: var(--text-muted);
+  }
+}
+
+.allButton {
+  padding-inline: var(--space-3);
+  font-weight: var(--font-weight-medium);
+}
+
+.active {
+  background-color: var(--action-primary-default);
+  border-color: var(--action-primary-default);
+  color: var(--action-primary-text);
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-sm);
+
+  &:hover:not(:disabled) {
+    background-color: var(--action-primary-hover);
+  }
+}

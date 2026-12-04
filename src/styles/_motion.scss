@@ -1,0 +1,159 @@
+// =============================================================================
+// Homeokriti Design System — Motion & Micro-Animation Engine
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+// Pure SCSS tokens and mixins. Safe to @use inside any *.module.scss without
+// emitting duplicate CSS; motion tokens are injected onto :root once in
+// globals.scss. Includes prefers-reduced-motion accessibility fallbacks.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// Enterprise Easing Curves & Duration Tokens
+// -----------------------------------------------------------------------------
+$ease-standard: cubic-bezier(0.2, 0, 0, 1);
+$ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+$duration-fast: 150ms;
+$duration-normal: 250ms;
+$duration-slow: 400ms;
+$duration-story: 600ms;
+
+$motion-tokens: (
+  "duration-fast": $duration-fast,
+  "duration-normal": $duration-normal,
+  "duration-slow": $duration-slow,
+  "duration-story": $duration-story,
+  "easing-standard": $ease-standard,
+  "easing-smooth": $ease-smooth,
+  "easing-spring": $ease-spring,
+);
+
+// -----------------------------------------------------------------------------
+// Reduced Motion Accessibility Helper
+// -----------------------------------------------------------------------------
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Reusable Micro-Animation Mixins
+// -----------------------------------------------------------------------------
+
+/// Smooth surface card hover lift aligned to the 4px grid.
+@mixin card-hover-lift($lift: calc(var(--space-1) * -1)) {
+  transition:
+    transform var(--duration-normal) var(--easing-smooth),
+    box-shadow var(--duration-normal) var(--easing-smooth),
+    border-color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    transform: translateY($lift);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--border-strong);
+  }
+
+  @include reduced-motion {
+    transition:
+      box-shadow var(--duration-fast) var(--easing-standard),
+      border-color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+/// Tactile button active press micro-scale with spring recovery.
+@mixin button-press-scale($scale: 0.97) {
+  transition:
+    transform var(--duration-fast) var(--easing-spring),
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard);
+
+  &:active:not(:disabled) {
+    transform: scale($scale);
+  }
+
+  @include reduced-motion {
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+/// Gentle radiating healing pulse ring for active clinical stage indicators.
+@mixin healing-pulse-ring($ring-color: var(--action-primary-default)) {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--space-1) * -1);
+    border-radius: inherit;
+    border: 2px solid $ring-color;
+    opacity: 0;
+    pointer-events: none;
+    animation: hk-healing-pulse 2200ms var(--easing-smooth) infinite;
+  }
+
+  @include reduced-motion {
+    &::after {
+      animation: none;
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes hk-healing-pulse {
+    0% {
+      transform: scale(0.95);
+      opacity: 0.55;
+    }
+    70% {
+      transform: scale(1.22);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.22);
+      opacity: 0;
+    }
+  }
+}
+
+/// Theme-aware shimmer loading skeleton using semantic surface variables.
+@mixin shimmer-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-surface-subtle);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--bg-surface-hover) 50%,
+      transparent 100%
+    );
+    animation: hk-shimmer 1600ms var(--easing-smooth) infinite;
+  }
+
+  @include reduced-motion {
+    &::after {
+      animation: none;
+      display: none;
+    }
+  }
+
+  @keyframes hk-shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+}

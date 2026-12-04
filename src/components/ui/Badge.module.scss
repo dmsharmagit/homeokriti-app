@@ -1,0 +1,117 @@
+// =============================================================================
+// Homeokriti UI — Badge Component Styles
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sm {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.md {
+  padding: var(--space-1) var(--space-3);
+  min-height: var(--space-7);
+  font-size: var(--text-xs);
+}
+
+.dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.iconSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+// -----------------------------------------------------------------------------
+// Clinical & Brand Variants
+// -----------------------------------------------------------------------------
+.brand {
+  background-color: var(--bg-brand-subtle);
+  color: var(--text-brand-strong);
+  border-color: var(--border-brand);
+
+  .dot {
+    background-color: var(--action-primary-default);
+  }
+}
+
+.accent {
+  background-color: var(--bg-accent-subtle);
+  color: var(--text-accent-strong);
+  border-color: var(--border-accent);
+
+  .dot {
+    background-color: var(--action-secondary-default);
+  }
+}
+
+.gold {
+  background-color: var(--bg-inverse-deep);
+  color: var(--text-on-inverse-accent);
+  border-color: var(--border-on-inverse-gold);
+
+  .dot {
+    background: var(--gradient-gold-sheen);
+  }
+}
+
+.success {
+  background-color: var(--status-success-bg);
+  color: var(--status-success-text);
+  border-color: var(--status-success-border);
+
+  .dot {
+    background-color: var(--status-success);
+  }
+}
+
+.warning {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  border-color: var(--status-warning-border);
+
+  .dot {
+    background-color: var(--status-warning);
+  }
+}
+
+.error {
+  background-color: var(--status-error-bg);
+  color: var(--status-error-text);
+  border-color: var(--status-error-border);
+
+  .dot {
+    background-color: var(--status-error);
+  }
+}
+
+.info {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-text);
+  border-color: var(--status-info-border);
+
+  .dot {
+    background-color: var(--status-info);
+  }
+}

@@ -1,0 +1,270 @@
+// =============================================================================
+// Homeokriti Design System — Semantic Theme Tokens (Light & Dark)
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+// Maps primitive color scales to purpose-driven semantic tokens for both
+// light (:root) and dark ([data-theme='dark']) themes.
+// =============================================================================
+
+@use "sass:color";
+@use "./primitives" as *;
+
+// -----------------------------------------------------------------------------
+// Light Theme Semantic Token Map
+// -----------------------------------------------------------------------------
+$semantic-light: (
+  // Surfaces & Canvas
+  "bg-app": primitive("neutral", 50),
+  "bg-surface-default": $primitive-white,
+  "bg-surface-subtle": primitive("neutral", 100),
+  "bg-surface-raised": $primitive-white,
+  "bg-surface-hover": primitive("neutral", 100),
+  "bg-surface-active": primitive("neutral", 200),
+  "bg-brand-subtle": primitive("primary", 50),
+  "bg-accent-subtle": primitive("secondary", 50),
+  "bg-backdrop": color.change(primitive("neutral", 900), $alpha: 0.55),
+  "bg-tooltip": primitive("neutral", 900),
+  "bg-glass-privacy": color.change($primitive-white, $alpha: 0.28),
+
+  // Typography
+  "text-primary": primitive("neutral", 900),
+  "text-secondary": primitive("neutral", 600),
+  "text-muted": primitive("neutral", 500),
+  "text-inverse": $primitive-white,
+  "text-tooltip": $primitive-white,
+  "text-brand": primitive("primary", 600),
+  "text-brand-strong": primitive("primary", 800),
+  "text-accent": primitive("secondary", 600),
+  "text-accent-strong": primitive("secondary", 800),
+
+  // Borders
+  "border-default": primitive("neutral", 200),
+  "border-subtle": primitive("neutral", 100),
+  "border-strong": primitive("neutral", 300),
+  "border-focus": primitive("primary", 600),
+  "border-error": primitive("error", 600),
+  "border-brand": primitive("primary", 200),
+  "border-accent": primitive("secondary", 200),
+
+  // Actions
+  "action-primary-default": primitive("primary", 600),
+  "action-primary-hover": primitive("primary", 700),
+  "action-primary-active": primitive("primary", 800),
+  "action-primary-text": $primitive-white,
+  "action-secondary-default": primitive("secondary", 600),
+  "action-secondary-hover": primitive("secondary", 700),
+  "action-secondary-active": primitive("secondary", 800),
+  "action-secondary-text": $primitive-white,
+  "action-outline-hover-bg": primitive("primary", 50),
+  "action-ghost-hover-bg": primitive("neutral", 100),
+  "action-ghost-active-bg": primitive("neutral", 200),
+
+  // Clinical Status Tokens
+  "status-success": primitive("success", 600),
+  "status-success-bg": primitive("success", 50),
+  "status-success-text": primitive("success", 800),
+  "status-success-border": primitive("success", 200),
+
+  "status-error": primitive("error", 600),
+  "status-error-bg": primitive("error", 50),
+  "status-error-text": primitive("error", 800),
+  "status-error-border": primitive("error", 200),
+
+  "status-warning": primitive("warning", 600),
+  "status-warning-bg": primitive("warning", 50),
+  "status-warning-text": primitive("warning", 800),
+  "status-warning-border": primitive("warning", 200),
+
+  "status-info": primitive("info", 600),
+  "status-info-bg": primitive("info", 50),
+  "status-info-text": primitive("info", 800),
+  "status-info-border": primitive("info", 200),
+
+  // Inverse Surfaces & Signature Brand Gradients
+  "bg-inverse-deep": $primitive-inverse-forest-light,
+  "bg-inverse-card": color.change($primitive-white, $alpha: 0.06),
+  "bg-inverse-card-hover": color.change($primitive-white, $alpha: 0.1),
+  "text-on-inverse": primitive("neutral", 50),
+  "text-on-inverse-muted": $primitive-inverse-sage-muted,
+  "text-on-inverse-accent": primitive("secondary", 300),
+  "border-on-inverse": color.change($primitive-inverse-sage-muted, $alpha: 0.24),
+  "border-on-inverse-gold": color.change(primitive("secondary", 300), $alpha: 0.45),
+  "gradient-hero-mesh": (
+    radial-gradient(
+      ellipse 72% 62% at 10% 14%,
+      color.change(primitive("primary", 100), $alpha: 0.45) 0%,
+      primitive("primary", 50) 34%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 64% 58% at 92% 16%,
+      color.change(primitive("secondary", 100), $alpha: 0.35) 0%,
+      primitive("secondary", 50) 36%,
+      transparent 66%
+    ),
+    radial-gradient(
+      ellipse 70% 56% at 78% 88%,
+      primitive("primary", 50) 0%,
+      transparent 64%
+    ),
+    linear-gradient(
+      155deg,
+      primitive("neutral", 50) 0%,
+      primitive("primary", 50) 54%,
+      primitive("secondary", 50) 100%
+    )
+  ),
+  "gradient-inverse-rich": linear-gradient(
+    135deg,
+    primitive("primary", 900) 0%,
+    primitive("primary", 800) 52%,
+    primitive("secondary", 900) 100%
+  ),
+  "gradient-gold-sheen": linear-gradient(
+    135deg,
+    primitive("secondary", 500) 0%,
+    primitive("secondary", 300) 50%,
+    primitive("secondary", 500) 100%
+  ),
+
+  // Focus & Elevation
+  "focus-ring-shadow": 0 0 0 3px color.change(primitive("primary", 600), $alpha: 0.2),
+  "focus-ring-error-shadow": 0 0 0 3px color.change(primitive("error", 600), $alpha: 0.2),
+  "shadow-sm": 0 1px 2px color.change(primitive("neutral", 900), $alpha: 0.06),
+  "shadow-md": 0 4px 12px color.change(primitive("neutral", 900), $alpha: 0.08),
+  "shadow-lg": 0 12px 32px color.change(primitive("neutral", 900), $alpha: 0.12),
+);
+
+// -----------------------------------------------------------------------------
+// Dark Theme Semantic Token Map
+// -----------------------------------------------------------------------------
+$semantic-dark: (
+  // Surfaces & Canvas
+  "bg-app": $primitive-dark-app,
+  "bg-surface-default": primitive("neutral", 900),
+  "bg-surface-subtle": primitive("neutral", 800),
+  "bg-surface-raised": primitive("neutral", 800),
+  "bg-surface-hover": primitive("neutral", 800),
+  "bg-surface-active": primitive("neutral", 700),
+  "bg-brand-subtle": primitive("primary", 900),
+  "bg-accent-subtle": primitive("secondary", 900),
+  "bg-backdrop": color.change($primitive-black, $alpha: 0.72),
+  "bg-tooltip": primitive("neutral", 100),
+  "bg-glass-privacy": color.change(primitive("neutral", 900), $alpha: 0.36),
+
+  // Typography
+  "text-primary": primitive("neutral", 50),
+  "text-secondary": primitive("neutral", 300),
+  "text-muted": primitive("neutral", 400),
+  "text-inverse": primitive("neutral", 900),
+  "text-tooltip": primitive("neutral", 900),
+  "text-brand": primitive("primary", 300),
+  "text-brand-strong": primitive("primary", 200),
+  "text-accent": primitive("secondary", 300),
+  "text-accent-strong": primitive("secondary", 200),
+
+  // Borders
+  "border-default": primitive("neutral", 700),
+  "border-subtle": primitive("neutral", 800),
+  "border-strong": primitive("neutral", 600),
+  "border-focus": primitive("primary", 400),
+  "border-error": primitive("error", 400),
+  "border-brand": primitive("primary", 700),
+  "border-accent": primitive("secondary", 700),
+
+  // Actions
+  "action-primary-default": primitive("primary", 500),
+  "action-primary-hover": primitive("primary", 400),
+  "action-primary-active": primitive("primary", 600),
+  "action-primary-text": $primitive-white,
+  "action-secondary-default": primitive("secondary", 500),
+  "action-secondary-hover": primitive("secondary", 400),
+  "action-secondary-active": primitive("secondary", 600),
+  "action-secondary-text": $primitive-white,
+  "action-outline-hover-bg": primitive("primary", 900),
+  "action-ghost-hover-bg": primitive("neutral", 800),
+  "action-ghost-active-bg": primitive("neutral", 700),
+
+  // Clinical Status Tokens
+  "status-success": primitive("success", 400),
+  "status-success-bg": primitive("success", 900),
+  "status-success-text": primitive("success", 200),
+  "status-success-border": primitive("success", 700),
+
+  "status-error": primitive("error", 400),
+  "status-error-bg": primitive("error", 900),
+  "status-error-text": primitive("error", 200),
+  "status-error-border": primitive("error", 700),
+
+  "status-warning": primitive("warning", 400),
+  "status-warning-bg": primitive("warning", 900),
+  "status-warning-text": primitive("warning", 200),
+  "status-warning-border": primitive("warning", 700),
+
+  "status-info": primitive("info", 400),
+  "status-info-bg": primitive("info", 900),
+  "status-info-text": primitive("info", 200),
+  "status-info-border": primitive("info", 700),
+
+  // Inverse Surfaces & Signature Brand Gradients
+  "bg-inverse-deep": $primitive-inverse-forest-dark,
+  "bg-inverse-card": color.change($primitive-white, $alpha: 0.05),
+  "bg-inverse-card-hover": color.change($primitive-white, $alpha: 0.09),
+  "text-on-inverse": primitive("neutral", 50),
+  "text-on-inverse-muted": $primitive-inverse-sage-muted,
+  "text-on-inverse-accent": primitive("secondary", 300),
+  "border-on-inverse": color.change($primitive-inverse-sage-muted, $alpha: 0.2),
+  "border-on-inverse-gold": color.change(primitive("secondary", 300), $alpha: 0.38),
+  "gradient-hero-mesh": (
+    radial-gradient(
+      ellipse 72% 62% at 12% 16%,
+      color.change(primitive("primary", 800), $alpha: 0.52) 0%,
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse 64% 58% at 90% 18%,
+      color.change(primitive("secondary", 900), $alpha: 0.72) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 70% 56% at 78% 88%,
+      color.change(primitive("primary", 900), $alpha: 0.78) 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      155deg,
+      primitive("neutral", 900) 0%,
+      $primitive-inverse-forest-light 54%,
+      primitive("neutral", 900) 100%
+    )
+  ),
+  "gradient-inverse-rich": linear-gradient(
+    135deg,
+    $primitive-inverse-forest-dark 0%,
+    primitive("primary", 900) 48%,
+    primitive("primary", 800) 76%,
+    primitive("secondary", 900) 100%
+  ),
+  "gradient-gold-sheen": linear-gradient(
+    135deg,
+    primitive("secondary", 500) 0%,
+    primitive("secondary", 300) 50%,
+    primitive("secondary", 500) 100%
+  ),
+
+  // Focus & Elevation
+  "focus-ring-shadow": 0 0 0 3px color.change(primitive("primary", 400), $alpha: 0.3),
+  "focus-ring-error-shadow": 0 0 0 3px color.change(primitive("error", 400), $alpha: 0.3),
+  "shadow-sm": 0 1px 2px color.change($primitive-black, $alpha: 0.35),
+  "shadow-md": 0 4px 12px color.change($primitive-black, $alpha: 0.45),
+  "shadow-lg": 0 12px 32px color.change($primitive-black, $alpha: 0.55),
+);
+
+// -----------------------------------------------------------------------------
+// Theme Registry (consumed by globals.scss)
+// -----------------------------------------------------------------------------
+$semantic-themes: (
+  "light": $semantic-light,
+  "dark": $semantic-dark,
+);

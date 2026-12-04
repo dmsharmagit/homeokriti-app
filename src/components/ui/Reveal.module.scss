@@ -1,0 +1,47 @@
+// =============================================================================
+// Homeokriti UI — Scroll Reveal Animation Styles
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+@use "../../styles/motion" as *;
+
+.reveal {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition:
+    opacity var(--duration-story) var(--easing-smooth),
+    transform var(--duration-story) var(--easing-smooth);
+
+  @include reduced-motion {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.dirUp {
+  transform: translateY(var(--space-6));
+}
+
+.dirDown {
+  transform: translateY(calc(var(--space-6) * -1));
+}
+
+.dirLeft {
+  transform: translateX(var(--space-6));
+}
+
+.dirRight {
+  transform: translateX(calc(var(--space-6) * -1));
+}
+
+.dirNone {
+  transform: none;
+}
+
+.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}

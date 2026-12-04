@@ -1,0 +1,198 @@
+// =============================================================================
+// Homeokriti Design System — Global Entrypoint & Theme Token Injector
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+// Automatically injects :root (light theme) and [data-theme='dark'] CSS custom
+// properties (including bespoke inverse surfaces and multi-stop gradients)
+// from SCSS token maps, establishes base typography/reset rules, and emits
+// the global 12-column container grid.
+// =============================================================================
+
+@use "sass:map";
+@use "./primitives" as *;
+@use "./semantic" as *;
+@use "./grid" as *;
+@use "./motion" as *;
+
+// -----------------------------------------------------------------------------
+// Typography Scale Map (injected onto :root; motion tokens live in _motion.scss)
+// -----------------------------------------------------------------------------
+$font-tokens: (
+  "font-sans": #{var(--font-roboto), "Roboto", "Segoe UI", system-ui, -apple-system, sans-serif},
+  "font-heading": #{var(--font-roboto), "Roboto", "Segoe UI", system-ui, -apple-system, sans-serif},
+  "font-mono": #{ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace},
+  "font-weight-light": 300,
+  "font-weight-regular": 400,
+  "font-weight-medium": 500,
+  "font-weight-semibold": 600,
+  "font-weight-bold": 700,
+  "text-xs": 0.75rem,
+  "leading-xs": 1.333,
+  "text-sm": 0.875rem,
+  "leading-sm": 1.429,
+  "text-base": 1rem,
+  "leading-base": 1.5,
+  "text-lg": 1.125rem,
+  "leading-lg": 1.556,
+  "text-xl": 1.25rem,
+  "leading-xl": 1.4,
+  "text-2xl": 1.5rem,
+  "leading-2xl": 1.333,
+  "text-3xl": 1.875rem,
+  "leading-3xl": 1.267,
+  "text-4xl": 2.25rem,
+  "leading-4xl": 1.222,
+);
+
+// -----------------------------------------------------------------------------
+// Automatic CSS Custom Property Injection (:root = Light, [data-theme='dark'])
+// -----------------------------------------------------------------------------
+:root {
+  color-scheme: light;
+
+  // Primitive color scales (available for token tooling & showcase inspection)
+  @each $palette-name, $scale in $primitive-palettes {
+    @each $shade, $hex in $scale {
+      --palette-#{$palette-name}-#{$shade}: #{$hex};
+    }
+  }
+
+  // 4px baseline spacing scale
+  @each $step, $value in $spacing-scale {
+    --space-#{$step}: #{$value};
+  }
+
+  // 4px-multiple border-radius scale
+  @each $key, $value in $radius-scale {
+    --radius-#{$key}: #{$value};
+  }
+
+  // Typography & motion tokens
+  @each $token, $value in $font-tokens {
+    --#{$token}: #{$value};
+  }
+
+  @each $token, $value in $motion-tokens {
+    --#{$token}: #{$value};
+  }
+
+  // Light theme semantic tokens
+  @each $token, $value in map.get($semantic-themes, "light") {
+    --#{$token}: #{$value};
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  // Dark theme semantic tokens
+  @each $token, $value in map.get($semantic-themes, "dark") {
+    --#{$token}: #{$value};
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Base Document Reset (zero utility-framework dependency)
+// -----------------------------------------------------------------------------
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  min-height: 100%;
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: var(--font-weight-regular);
+  transition:
+    background-color var(--duration-normal) var(--easing-standard),
+    color var(--duration-normal) var(--easing-standard);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-skip-ink: auto;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-size: inherit;
+  font-weight: inherit;
+  overflow-wrap: break-word;
+}
+
+p {
+  overflow-wrap: break-word;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Global 12-Column Container Grid
+// -----------------------------------------------------------------------------
+@include emit-grid-system;

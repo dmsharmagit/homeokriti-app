@@ -1,0 +1,113 @@
+// =============================================================================
+// Homeokriti UI — Shared Form Field Mixins (Pure SCSS Partial)
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+// Pure mixins consumed by Input, Textarea, and Select CSS modules so every
+// form control shares identical semantic colors, states, and 4px grid rhythm.
+// =============================================================================
+
+@use "../../styles/grid" as *;
+
+@mixin field-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+@mixin field-top-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+@mixin field-required-mark {
+  color: var(--status-error);
+  font-weight: var(--font-weight-bold);
+}
+
+@mixin field-control-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard);
+
+  &:hover:not(.disabled):not(.error) {
+    border-color: var(--border-strong);
+  }
+
+  &:focus-within:not(.disabled):not(.error) {
+    border-color: var(--border-focus);
+    box-shadow: var(--focus-ring-shadow);
+    background-color: var(--bg-surface-default);
+  }
+}
+
+@mixin field-control-states {
+  &.filled:not(.error):not(.disabled) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-subtle);
+
+    &:focus-within {
+      background-color: var(--bg-surface-default);
+      border-color: var(--border-focus);
+    }
+  }
+
+  &.error {
+    border-color: var(--border-error);
+
+    &:focus-within {
+      border-color: var(--border-error);
+      box-shadow: var(--focus-ring-error-shadow);
+    }
+  }
+
+  &.disabled {
+    background-color: var(--bg-surface-subtle);
+    border-color: var(--border-subtle);
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}
+
+@mixin field-icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+@mixin field-messages {
+  .helperText {
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    color: var(--text-muted);
+  }
+
+  .errorText {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--status-error-text);
+  }
+}

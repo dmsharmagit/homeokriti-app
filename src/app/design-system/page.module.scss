@@ -1,0 +1,933 @@
+// =============================================================================
+// Homeokriti Design System Showcase — Page Styles
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+
+@use "../../styles/grid" as *;
+@use "../../styles/motion" as *;
+
+.page {
+  min-height: 100vh;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: var(--bg-surface-default);
+  border-bottom: 1px solid var(--border-default);
+  box-shadow: var(--shadow-sm);
+}
+
+.topBarInner {
+  @include container;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--space-16);
+  padding-block: var(--space-3);
+}
+
+.navLinks {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+
+  @include lg {
+    display: flex;
+  }
+}
+
+.navButton {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-brand);
+  }
+}
+
+.navButtonActive {
+  background-color: var(--bg-brand-subtle);
+  color: var(--text-brand-strong);
+  font-weight: var(--font-weight-bold);
+}
+
+.topBarActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface-subtle);
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    border-color: var(--border-focus);
+    color: var(--text-brand);
+  }
+}
+
+.main {
+  @include container;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-block: var(--space-8);
+
+  @include md {
+    gap: var(--space-10);
+    padding-block: var(--space-10);
+  }
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+
+  @include md {
+    padding: var(--space-10);
+  }
+}
+
+.heroTopRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.heroTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+
+  @include md {
+    font-size: var(--text-4xl);
+    line-height: var(--leading-4xl);
+  }
+}
+
+.heroLead {
+  max-width: 48rem;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--text-secondary);
+
+  @include md {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+}
+
+.tabToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.tabToolbarMain {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tabContentStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+
+  @include md {
+    gap: var(--space-12);
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  scroll-margin-top: var(--space-20);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.sectionEyebrow {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-brand);
+  margin-bottom: var(--space-1);
+}
+
+.sectionTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.sectionDescription {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-secondary);
+  margin-top: var(--space-1);
+}
+
+.surfacePanel {
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+
+  @include md {
+    padding: var(--space-6);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// BrandLogo Showcase
+// -----------------------------------------------------------------------------
+.logoShowcaseGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.logoStage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+.logoStageInverse {
+  background-color: var(--action-primary-active);
+  border-color: var(--action-primary-hover);
+  color: var(--text-inverse);
+}
+
+.logoRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.logoMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.codePill {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+}
+
+.inverseCodePill {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--action-primary-default);
+  color: var(--text-inverse);
+}
+
+// -----------------------------------------------------------------------------
+// Color Swatch Grid
+// -----------------------------------------------------------------------------
+.swatchGroupGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.groupLabel {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
+}
+
+.swatchGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @include sm {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include lg {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.swatchCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background-color: var(--bg-surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+.swatchPreview {
+  height: var(--space-14);
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+}
+
+.swatchName {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.swatchToken {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.swatchPrimary { background-color: var(--action-primary-default); }
+.swatchPrimaryHover { background-color: var(--action-primary-hover); }
+.swatchSecondary { background-color: var(--action-secondary-default); }
+.swatchBrandSubtle { background-color: var(--bg-brand-subtle); }
+.swatchAccentSubtle { background-color: var(--bg-accent-subtle); }
+.swatchBgApp { background-color: var(--bg-app); }
+.swatchBgSurface { background-color: var(--bg-surface-default); }
+.swatchBgSubtle { background-color: var(--bg-surface-subtle); }
+.swatchTextPrimary { background-color: var(--text-primary); }
+.swatchTextSecondary { background-color: var(--text-secondary); }
+.swatchSuccess { background-color: var(--status-success); }
+.swatchSuccessBg { background-color: var(--status-success-bg); }
+.swatchWarning { background-color: var(--status-warning); }
+.swatchError { background-color: var(--status-error); }
+.swatchInfo { background-color: var(--status-info); }
+.swatchInverseDeep { background-color: var(--bg-inverse-deep); }
+.swatchTextOnInverse { background-color: var(--text-on-inverse); }
+.swatchTextOnInverseMuted { background-color: var(--text-on-inverse-muted); }
+.swatchHeroMesh { background: var(--gradient-hero-mesh); }
+.swatchInverseRich { background: var(--gradient-inverse-rich); }
+.swatchGoldSheen { background: var(--gradient-gold-sheen); }
+
+// -----------------------------------------------------------------------------
+// Signature Gradient & Inverse Canvas Previews
+// -----------------------------------------------------------------------------
+.gradientCanvasGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+
+  @include lg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.gradientCanvasCard {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--space-32);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-default);
+}
+
+.gradientHeroMeshCard {
+  background: var(--gradient-hero-mesh);
+  border-color: var(--border-brand);
+  color: var(--text-primary);
+}
+
+.gradientInverseRichCard {
+  background: var(--gradient-inverse-rich);
+  border-color: var(--border-on-inverse-gold);
+  color: var(--text-on-inverse);
+}
+
+.bgInverseDeepCard {
+  background-color: var(--bg-inverse-deep);
+  border-color: var(--border-on-inverse-gold);
+  color: var(--text-on-inverse);
+}
+
+.gradientGoldSheenCard {
+  background-color: var(--bg-inverse-deep);
+  border-color: var(--border-on-inverse-gold);
+  color: var(--text-on-inverse);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--space-2);
+    background: var(--gradient-gold-sheen);
+  }
+}
+
+.gradientSheenBar {
+  height: var(--space-3);
+  width: 100%;
+  border-radius: var(--radius-full);
+  background: var(--gradient-gold-sheen);
+}
+
+.gradientCardMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.gradientCardMuted {
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
+  color: var(--text-on-inverse-muted);
+}
+
+.gradientCardDarkMuted {
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
+  color: var(--text-secondary);
+}
+
+// -----------------------------------------------------------------------------
+// BotanicalBackdrop Variant Gallery
+// -----------------------------------------------------------------------------
+.backdropGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.backdropDemoCard {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: calc(var(--space-24) * 2);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface-default);
+  box-shadow: var(--shadow-sm);
+}
+
+.backdropHeroSurface {
+  background: var(--gradient-hero-mesh);
+  border-color: var(--border-brand);
+}
+
+.backdropSageSurface {
+  background-color: var(--bg-brand-subtle);
+  border-color: var(--border-brand);
+}
+
+.backdropInverseSurface {
+  background: var(--gradient-inverse-rich);
+  border-color: var(--border-on-inverse-gold);
+  color: var(--text-on-inverse);
+}
+
+.backdropDemoContent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.backdropDemoTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+}
+
+.backdropDemoNote {
+  font-size: var(--text-xs);
+  line-height: var(--leading-base);
+  color: var(--text-secondary);
+}
+
+.backdropInverseSurface .backdropDemoNote {
+  color: var(--text-on-inverse-muted);
+}
+
+.intensitySwitch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+// -----------------------------------------------------------------------------
+// Typography Scale
+// -----------------------------------------------------------------------------
+.weightGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+
+  @include md {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.weightCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface-subtle);
+}
+
+.weightSample {
+  font-size: var(--text-3xl);
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.weight300 { font-weight: var(--font-weight-light); }
+.weight400 { font-weight: var(--font-weight-regular); }
+.weight500 { font-weight: var(--font-weight-medium); }
+.weight700 { font-weight: var(--font-weight-bold); }
+
+.typeScaleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.typeScaleRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  @include md {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}
+
+.typeScaleMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 12rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.type4xl { font-size: var(--text-4xl); line-height: var(--leading-4xl); font-weight: var(--font-weight-bold); }
+.type3xl { font-size: var(--text-3xl); line-height: var(--leading-3xl); font-weight: var(--font-weight-bold); }
+.type2xl { font-size: var(--text-2xl); line-height: var(--leading-2xl); font-weight: var(--font-weight-medium); }
+.typeXl { font-size: var(--text-xl); line-height: var(--leading-xl); font-weight: var(--font-weight-medium); }
+.typeLg { font-size: var(--text-lg); line-height: var(--leading-lg); font-weight: var(--font-weight-regular); }
+.typeBase { font-size: var(--text-base); line-height: var(--leading-base); font-weight: var(--font-weight-regular); }
+.typeSm { font-size: var(--text-sm); line-height: var(--leading-sm); font-weight: var(--font-weight-regular); }
+.typeXs { font-size: var(--text-xs); line-height: var(--leading-xs); font-weight: var(--font-weight-light); }
+
+// -----------------------------------------------------------------------------
+// Spacing, Radii & Motion Engine
+// -----------------------------------------------------------------------------
+.tokensSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+
+  @include lg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.spacingList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.spacingRow {
+  display: grid;
+  grid-template-columns: 6rem 4rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.spacingToken {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+}
+
+.spacingPx {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.spacingBar {
+  height: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--action-primary-default);
+}
+
+.spaceBar1 { width: var(--space-1); }
+.spaceBar2 { width: var(--space-2); }
+.spaceBar3 { width: var(--space-3); }
+.spaceBar4 { width: var(--space-4); }
+.spaceBar6 { width: var(--space-6); }
+.spaceBar8 { width: var(--space-8); }
+.spaceBar12 { width: var(--space-12); }
+.spaceBar16 { width: var(--space-16); }
+.spaceBar24 { width: var(--space-24); }
+
+.radiusGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @include sm {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.radiusCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.radiusBox {
+  width: var(--space-14);
+  height: var(--space-14);
+  background-color: var(--bg-brand-subtle);
+  border: 2px solid var(--action-primary-default);
+}
+
+.radiusNone { border-radius: var(--radius-none); }
+.radiusSm { border-radius: var(--radius-sm); }
+.radiusMd { border-radius: var(--radius-md); }
+.radiusLg { border-radius: var(--radius-lg); }
+.radiusXl { border-radius: var(--radius-xl); }
+.radius2xl { border-radius: var(--radius-2xl); }
+.radiusFull { border-radius: var(--radius-full); }
+
+.motionGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+
+  @include md {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.motionDemoCard {
+  @include card-hover-lift(calc(var(--space-1) * -1));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-default);
+}
+
+.pulseNodeWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.pulseNode {
+  @include healing-pulse-ring(var(--action-primary-default));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-11);
+  height: var(--space-11);
+  border-radius: var(--radius-full);
+  background-color: var(--action-primary-default);
+  color: var(--action-primary-text);
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-bold);
+}
+
+// -----------------------------------------------------------------------------
+// Icon Grid & Media Grid
+// -----------------------------------------------------------------------------
+.iconGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+
+  @include sm {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @include lg {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.iconTile {
+  @include card-hover-lift(calc(var(--space-1) * -1));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface-default);
+  color: var(--text-primary);
+
+  &:hover {
+    border-color: var(--border-focus);
+    color: var(--text-brand);
+  }
+}
+
+.iconName {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.mediaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include lg {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.mediaFooterLabel {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-brand);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+// -----------------------------------------------------------------------------
+// Controls, Form Grid & Pattern Playgrounds
+// -----------------------------------------------------------------------------
+.controlStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.controlRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.moleculesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+
+  @include lg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.conditionList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+
+  @include sm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include lg {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.conditionCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface-subtle);
+}
+
+.conditionTitle {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.conditionCategory {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.tabPreviewBox {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.avatarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.avatarCaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.organismPreviewBox {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}

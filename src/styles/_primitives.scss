@@ -1,0 +1,161 @@
+// =============================================================================
+// Homeokriti Design System — Primitive Color Scales
+// Author: Mohit Sharma
+// Date: 2026-12-03
+// =============================================================================
+// Pure primitive color scales (50–900). Never consume primitive tokens directly
+// in UI components; map them through _semantic.scss to CSS custom properties.
+// =============================================================================
+
+@use "sass:map";
+
+// Base extremes
+$primitive-white: #ffffff;
+$primitive-black: #000000;
+$primitive-dark-app: #12100e;
+$primitive-inverse-forest-light: #0c2312;
+$primitive-inverse-forest-dark: #08170c;
+$primitive-inverse-sage-muted: #b6ccbb;
+
+// -----------------------------------------------------------------------------
+// Primary — Healing Green (#236432 anchored at 600)
+// -----------------------------------------------------------------------------
+$primary-scale: (
+  50: #eef7f0,
+  100: #d6ecdb,
+  200: #aed9b8,
+  300: #7bbf8b,
+  400: #4ca160,
+  500: #2f8042,
+  600: #236432,
+  700: #1c5028,
+  800: #163e20,
+  900: #102d17,
+);
+
+// -----------------------------------------------------------------------------
+// Secondary — Olive Gold (#756d2e anchored at 600)
+// -----------------------------------------------------------------------------
+$secondary-scale: (
+  50: #f8f7ee,
+  100: #efecd5,
+  200: #ded8aa,
+  300: #c7bd78,
+  400: #ad9f4d,
+  500: #918438,
+  600: #756d2e,
+  700: #5e5725,
+  800: #47421c,
+  900: #312e14,
+);
+
+// -----------------------------------------------------------------------------
+// Neutral — Warm Neutral Slate (#fafaf9 at 50 to #1c1917 at 900)
+// -----------------------------------------------------------------------------
+$neutral-scale: (
+  50: #fafaf9,
+  100: #f5f5f4,
+  200: #e7e5e4,
+  300: #d6d3d1,
+  400: #a8a29e,
+  500: #78716c,
+  600: #57534e,
+  700: #44403c,
+  800: #292524,
+  900: #1c1917,
+);
+
+// -----------------------------------------------------------------------------
+// Clinical Status — Success (Emerald)
+// -----------------------------------------------------------------------------
+$success-scale: (
+  50: #ecfdf5,
+  100: #d1fae5,
+  200: #a7f3d0,
+  300: #6ee7b7,
+  400: #34d399,
+  500: #10b981,
+  600: #059669,
+  700: #047857,
+  800: #065f46,
+  900: #064e3b,
+);
+
+// -----------------------------------------------------------------------------
+// Clinical Status — Error (Crimson)
+// -----------------------------------------------------------------------------
+$error-scale: (
+  50: #fef2f2,
+  100: #fee2e2,
+  200: #fecaca,
+  300: #fca5a5,
+  400: #f87171,
+  500: #ef4444,
+  600: #dc2626,
+  700: #b91c1c,
+  800: #991b1b,
+  900: #7f1d1d,
+);
+
+// -----------------------------------------------------------------------------
+// Clinical Status — Warning (Amber)
+// -----------------------------------------------------------------------------
+$warning-scale: (
+  50: #fffbeb,
+  100: #fef3c7,
+  200: #fde68a,
+  300: #fcd34d,
+  400: #fbbf24,
+  500: #f59e0b,
+  600: #d97706,
+  700: #b45309,
+  800: #92400e,
+  900: #78350f,
+);
+
+// -----------------------------------------------------------------------------
+// Clinical Status — Info (Azure)
+// -----------------------------------------------------------------------------
+$info-scale: (
+  50: #eff6ff,
+  100: #dbeafe,
+  200: #bfdbfe,
+  300: #93c5fd,
+  400: #60a5fa,
+  500: #3b82f6,
+  600: #2563eb,
+  700: #1d4ed8,
+  800: #1e40af,
+  900: #1e3a8a,
+);
+
+// -----------------------------------------------------------------------------
+// Unified Primitive Palettes Registry
+// -----------------------------------------------------------------------------
+$primitive-palettes: (
+  "primary": $primary-scale,
+  "secondary": $secondary-scale,
+  "neutral": $neutral-scale,
+  "success": $success-scale,
+  "error": $error-scale,
+  "warning": $warning-scale,
+  "info": $info-scale,
+);
+
+/// Retrieve a primitive color value from a named palette and shade.
+/// @param {String} $palette - Palette key ("primary", "secondary", "neutral", etc.)
+/// @param {Number} $shade - Shade key (50..900)
+/// @return {Color} Hex color value
+@function primitive($palette, $shade) {
+  $scale: map.get($primitive-palettes, $palette);
+  @if not $scale {
+    @error "Unknown primitive palette `#{$palette}`.";
+  }
+
+  $value: map.get($scale, $shade);
+  @if not $value {
+    @error "Unknown shade `#{$shade}` in palette `#{$palette}`.";
+  }
+
+  @return $value;
+}
