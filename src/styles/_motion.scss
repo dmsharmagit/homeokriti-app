@@ -95,7 +95,7 @@ $motion-tokens: (
     position: absolute;
     inset: calc(var(--space-1) * -1);
     border-radius: inherit;
-    border: 2px solid $ring-color;
+    border: var(--border-width-medium) solid $ring-color;
     opacity: 0;
     pointer-events: none;
     animation: hk-healing-pulse 2200ms var(--easing-smooth) infinite;

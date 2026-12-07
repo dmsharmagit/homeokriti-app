@@ -1,13 +1,15 @@
 /**
  * Homeokriti UI — Input Component
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 "use client";
 
 import {
+  forwardRef,
   useId,
   useState,
+  type ChangeEvent,
   type FocusEvent,
   type InputHTMLAttributes,
   type ReactNode,
@@ -36,26 +38,29 @@ export interface InputProps
   filled?: boolean;
 }
 
-export function Input({
-  id,
-  label,
-  labelVariant = "top",
-  placeholder,
-  helperText,
-  error,
-  leadingIcon,
-  trailingIcon,
-  filled,
-  disabled = false,
-  required = false,
-  value,
-  defaultValue,
-  onChange,
-  onFocus,
-  onBlur,
-  className,
-  ...props
-}: InputProps) {
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  {
+    id,
+    label,
+    labelVariant = "top",
+    placeholder,
+    helperText,
+    error,
+    leadingIcon,
+    trailingIcon,
+    filled,
+    disabled = false,
+    required = false,
+    value,
+    defaultValue,
+    onChange,
+    onFocus,
+    onBlur,
+    className,
+    ...props
+  },
+  ref,
+) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const helperId = `${inputId}-helper`;
@@ -84,6 +89,12 @@ export function Input({
       ? helperId
       : undefined;
 
+  const valueProps = isControlled
+    ? { value: value ?? "" }
+    : defaultValue !== undefined
+      ? { defaultValue }
+      : {};
+
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
     setIsFocused(true);
     onFocus?.(event);
@@ -94,7 +105,7 @@ export function Input({
     onBlur?.(event);
   };
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (!isControlled) {
       setUncontrolledFilled(event.target.value.length > 0);
     }
@@ -149,9 +160,8 @@ export function Input({
           ) : null}
 
           <input
+            ref={ref}
             id={inputId}
-            value={value}
-            defaultValue={defaultValue}
             disabled={disabled}
             required={required}
             placeholder={
@@ -163,6 +173,7 @@ export function Input({
             onBlur={handleBlur}
             onChange={handleChange}
             className={cn(styles.input, isFloating && styles.floatingInput)}
+            {...valueProps}
             {...props}
           />
         </div>
@@ -186,6 +197,8 @@ export function Input({
       ) : null}
     </div>
   );
-}
+});
+
+Input.displayName = "Input";
 
 export default Input;

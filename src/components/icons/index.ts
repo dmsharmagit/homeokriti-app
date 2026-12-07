@@ -1,7 +1,7 @@
 /**
  * Homeokriti Design System — Icon Library Barrel Exports
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 export {
   ActivityIcon,
@@ -10,25 +10,37 @@ export {
   BookOpenIcon,
   CalendarIcon,
   CheckCircleIcon,
+  CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
+  ClipboardListIcon,
   ClockIcon,
   CloseIcon,
+  CopyIcon,
+  DownloadIcon,
+  EditIcon,
   ExternalLinkIcon,
   FilterIcon,
+  GlobeIcon,
   InfoIcon,
+  LayersIcon,
   LeafIcon,
   LockIcon,
   MapPinIcon,
   MenuIcon,
   MoonIcon,
   PhoneIcon,
+  QrCodeIcon,
+  QuoteIcon,
+  RefreshCwIcon,
   SearchIcon,
   ShieldCheckIcon,
   SparklesIcon,
   StarIcon,
   StethoscopeIcon,
   SunIcon,
+  TruckIcon,
+  UserIcon,
   VideoIcon,
   WhatsAppIcon,
   type IconProps,

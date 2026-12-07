@@ -1,17 +1,13 @@
 /**
  * Homeokriti Clinic Platform — Public Homepage
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
-import Link from "next/link";
-import {
-  ArrowRightIcon,
-  BookOpenIcon,
-  ClockIcon,
-  SparklesIcon,
-} from "@/components/icons";
+import type { Metadata } from "next";
+import { ArrowRightIcon, BookOpenIcon, SparklesIcon } from "@/components/icons";
 import {
   AboutDoctorSection,
+  AzQuickBar,
   ConversionCTASection,
   DiseaseTestimonialsSection,
   HealingStorySection,
@@ -24,19 +20,19 @@ import {
   Badge,
   BotanicalBackdrop,
   ButtonLink,
-  Card,
+  ConditionCard,
   Reveal,
   type AccordionItem,
 } from "@/components/ui";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
-import {
-  ALPHABET_LETTERS,
-  DISEASES,
-  getDiseaseBySlug,
-  getLetterCounts,
-} from "@/data/diseases";
+import { getAllDiseases, getAllTestimonials } from "@/lib/contentService";
 import { cn } from "@/lib/cn";
-import styles from "./page.module.scss";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: CLINIC_CONFIG.siteUrl,
+  },
+};
 
 const FEATURED_SLUGS = [
   "psoriasis",
@@ -128,63 +124,68 @@ const MYTHS_VS_FACTS_ITEMS: readonly AccordionItem[] = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const [allDiseases, allStories] = await Promise.all([
+    getAllDiseases(),
+    getAllTestimonials(),
+  ]);
+  const diseaseBySlug = new Map(
+    allDiseases.map((disease) => [disease.slug, disease]),
+  );
   const featuredConditions = FEATURED_SLUGS.map((slug) =>
-    getDiseaseBySlug(slug),
+    diseaseBySlug.get(slug),
   ).filter((item): item is NonNullable<typeof item> => Boolean(item));
 
-  const letterCounts = getLetterCounts();
-
   return (
-    <main className={styles.main}>
+    <main className="hk-page-main">
       {/* 1. Bespoke Asymmetric Hero Mesh & Floating Trust Card */}
-      <div className={styles.bandHero}>
-        <div className={styles.bandInner}>
-          <HeroSection />
+      <div className="hk-band-hero">
+        <div className="hk-band-inner">
+          <HeroSection diseaseCount={allDiseases.length} />
         </div>
       </div>
 
       {/* 2. Interactive Healing Storytelling (Warm Cream Band) */}
-      <div className={styles.bandCream}>
-        <div className={styles.bandInner}>
-          <section id="healing-approach" className={styles.anchorSection}>
+      <div className="hk-band-cream">
+        <div className="hk-band-inner">
+          <section id="healing-approach" className="hk-anchor-section">
             <HealingStorySection />
           </section>
         </div>
       </div>
 
       {/* 3. Signature Inverse Forest-Emerald Band: The Homeokriti Method */}
-      <section id="homeokriti-method" className={styles.anchorSection}>
+      <section id="homeokriti-method" className="hk-anchor-section">
         <HomeokritiMethodSection fullBleed />
       </section>
 
       {/* 4. Featured Chronic Conditions + A–Z Quick Bar (Botanical Cream Band) */}
-      <div className={cn(styles.bandCream, styles.bandWithBackdrop)}>
+      <div className={cn("hk-band-cream", "hk-band-with-backdrop")}>
         <BotanicalBackdrop variant="botanical-watermark" intensity="subtle" />
-        <div className={styles.bandInner}>
+        <div className="hk-band-inner">
           <Reveal>
             <section
               aria-labelledby="featured-conditions-heading"
-              className={styles.sectionBlock}
+              className="hk-section-block"
             >
-              <div className={styles.sectionHeaderRow}>
-                <div className={styles.sectionHeaderText}>
-                  <div className={styles.eyebrowRow}>
+              <div className="hk-section-header-row">
+                <div className="hk-section-header-text">
+                  <div className="hk-eyebrow-row">
                     <Badge variant="brand" icon={<BookOpenIcon size={14} />}>
                       A&ndash;Z Clinical Guides
                     </Badge>
                     <Badge variant="accent" size="sm">
-                      {DISEASES.length} Conditions Covered
+                      {allDiseases.length} Conditions Covered
                     </Badge>
                   </div>
                   <h2
                     id="featured-conditions-heading"
-                    className={styles.sectionTitle}
+                    className="hk-section-title"
                   >
                     Focused Constitutional Care Across Chronic Specialties
                   </h2>
-                  <p className={styles.sectionSubtitle}>
-                    Explore evidence-guided homeopathic perspectives, symptom
+                  <p className="hk-section-subtitle">
+                    Explore individualized homeopathic perspectives, symptom
                     patterns, realistic healing timelines, and lifestyle regimens.
                   </p>
                 </div>
@@ -195,156 +196,74 @@ export default function Home() {
                   size="md"
                   trailingIcon={<ArrowRightIcon size={16} />}
                 >
-                  View All {DISEASES.length} Conditions
+                  View All {allDiseases.length} Conditions
                 </ButtonLink>
               </div>
 
-              <div className={styles.conditionsGrid}>
+              <div className="hk-conditions-grid">
                 {featuredConditions.map((disease, index) => (
                   <Reveal key={disease.slug} delay={index * 60}>
-                    <Link
-                      href={`/treatments/${disease.slug}`}
-                      className={styles.conditionCardLink}
-                    >
-                      <Card
-                        hoverable
-                        elevation="sm"
-                        image={{
-                          src: disease.imageUrl,
-                          alt: disease.imageAlt,
-                          aspectRatio: "16/9",
-                          overlayBadge: (
-                            <Badge
-                              variant={
-                                disease.careType ===
-                                "Integrative Supportive Care"
-                                  ? "gold"
-                                  : disease.careType ===
-                                      "Metabolic & Performance Program"
-                                    ? "accent"
-                                    : "brand"
-                              }
-                              size="sm"
-                            >
-                              {disease.careType}
-                            </Badge>
-                          ),
-                        }}
-                        eyebrow={disease.pillar}
-                        title={disease.name}
-                        badge={
-                          <Badge variant="brand" size="sm">
-                            {disease.letter}
-                          </Badge>
-                        }
-                        footer={
-                          <div className={styles.conditionFooter}>
-                            <span className={styles.conditionTimeline}>
-                              <ClockIcon size={14} />
-                              <span>Read clinical guide</span>
-                            </span>
-                            <ArrowRightIcon size={16} />
-                          </div>
-                        }
-                        className={styles.conditionCard}
-                      >
-                        <p className={styles.conditionSummary}>
-                          {disease.shortSummary}
-                        </p>
-                      </Card>
-                    </Link>
+                    <ConditionCard disease={disease} />
                   </Reveal>
                 ))}
               </div>
 
-              <div className={styles.azQuickBarCard}>
-                <div className={styles.azQuickHeader}>
-                  <div>
-                    <h3 className={styles.azQuickTitle}>
-                      Browse Conditions Alphabetically (A&ndash;Z)
-                    </h3>
-                    <p className={styles.sectionSubtitle}>
-                      Jump straight to any letter in our complete{" "}
-                      {DISEASES.length}-condition homeopathy reference directory.
-                    </p>
-                  </div>
-                  <Badge variant="info" size="sm">
-                    All 26 Letters Active
-                  </Badge>
-                </div>
-
-                <nav
-                  aria-label="Quick A to Z Condition Links"
-                  className={styles.azQuickList}
-                >
-                  <Link
-                    href="/treatments"
-                    className={cn(styles.azLinkChip, styles.azAllChip)}
-                  >
-                    All A&ndash;Z
-                  </Link>
-                  {ALPHABET_LETTERS.map((letter) => (
-                    <Link
-                      key={letter}
-                      href={`/treatments?letter=${letter}`}
-                      title={`Browse ${letterCounts[letter]} condition guide${letterCounts[letter] === 1 ? "" : "s"} starting with ${letter}`}
-                      aria-label={`Browse conditions starting with ${letter} (${letterCounts[letter]})`}
-                      className={styles.azLinkChip}
-                    >
-                      {letter}
-                    </Link>
-                  ))}
-                </nav>
-              </div>
+              <AzQuickBar diseaseCount={allDiseases.length} />
             </section>
           </Reveal>
         </div>
       </div>
 
       {/* 5. Deep Forest-Emerald Inverse Band: Critical, Growth & Sports Care */}
-      <section id="supportive-care" className={styles.anchorSection}>
-        <SupportiveCareShowcaseSection fullBleed />
+      <section id="supportive-care" className="hk-anchor-section">
+        <SupportiveCareShowcaseSection fullBleed diseases={allDiseases} />
       </section>
 
-      {/* 6. Single-Doctor Personal Branding (Soft Surface Band) */}
-      <div className={styles.bandSubtleSurface}>
-        <div className={styles.bandInner}>
-          <section id="about-doctor" className={styles.anchorSection}>
-            <AboutDoctorSection />
+      {/* 6. Personal Lead Physician Branding & Why Homeokriti (Soft Surface Band) */}
+      <div className="hk-band-subtle">
+        <div className="hk-band-inner">
+          <section id="why-homeokriti" className="hk-anchor-section">
+            <div id="about-doctor" className="hk-anchor-section">
+              <AboutDoctorSection diseaseCount={allDiseases.length} />
+            </div>
           </section>
         </div>
       </div>
 
-      {/* 6. Deep Forest-Emerald Inverse Band: Privacy-First Patient Stories */}
-      <section id="patient-stories" className={styles.anchorSection}>
-        <DiseaseTestimonialsSection surface="inverse" fullBleed />
+      {/* 7. Deep Forest-Emerald Inverse Band: Privacy-First Patient Stories */}
+      <section id="patient-stories" className="hk-anchor-section">
+        <DiseaseTestimonialsSection
+          surface="inverse"
+          fullBleed
+          stories={allStories}
+        />
       </section>
 
-      {/* 7. Homeopathy Myths vs Facts FAQ (Warm Cream Band) */}
-      <div className={styles.bandCream}>
-        <div className={styles.bandInner}>
+      {/* 8. Homeopathy Myths vs Facts FAQ (Warm Cream Band) */}
+      <div className="hk-band-cream">
+        <div className="hk-band-inner">
           <Reveal>
             <section
               id="myths-facts"
               aria-labelledby="myths-facts-heading"
-              className={cn(styles.faqSurface, styles.anchorSection)}
+              className={cn("hk-faq-surface", "hk-anchor-section")}
             >
               <BotanicalBackdrop
                 variant="botanical-watermark"
                 intensity="subtle"
               />
 
-              <div className={styles.faqInner}>
-                <div className={styles.sectionHeaderText}>
-                  <div className={styles.eyebrowRow}>
+              <div className="hk-faq-inner">
+                <div className="hk-section-header-text">
+                  <div className="hk-eyebrow-row">
                     <Badge variant="brand" icon={<SparklesIcon size={14} />}>
                       Evidence &amp; Clarity
                     </Badge>
                   </div>
-                  <h2 id="myths-facts-heading" className={styles.sectionTitle}>
+                  <h2 id="myths-facts-heading" className="hk-section-title">
                     Homeopathy Myths vs. Facts
                   </h2>
-                  <p className={styles.sectionSubtitle}>
+                  <p className="hk-section-subtitle">
                     Clear, honest clinical answers on dietary rules, timelines,
                     safety across age groups, and co-management alongside
                     regular medicines.
@@ -361,9 +280,9 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 8. Rich Inverse Conversion CTA Banner */}
-      <div className={styles.bandFinalCta}>
-        <div className={styles.bandInner}>
+      {/* 9. Rich Inverse Conversion CTA Banner */}
+      <div className="hk-band-final-cta">
+        <div className="hk-band-inner">
           <ConversionCTASection whatsAppHref={CLINIC_CONFIG.whatsAppHref} />
         </div>
       </div>

@@ -1,11 +1,11 @@
 /**
  * Homeokriti Design System Showcase — Interactive Client View
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIcon,
   AlertCircleIcon,
@@ -13,32 +13,46 @@ import {
   BookOpenIcon,
   CalendarIcon,
   CheckCircleIcon,
+  CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
+  ClipboardListIcon,
   ClockIcon,
   CloseIcon,
+  CopyIcon,
+  DownloadIcon,
+  EditIcon,
   ExternalLinkIcon,
   FilterIcon,
+  GlobeIcon,
   InfoIcon,
+  LayersIcon,
   LeafIcon,
   LockIcon,
   MapPinIcon,
   MenuIcon,
   MoonIcon,
   PhoneIcon,
+  QrCodeIcon,
+  QuoteIcon,
+  RefreshCwIcon,
   SearchIcon,
   ShieldCheckIcon,
   SparklesIcon,
   StarIcon,
   StethoscopeIcon,
   SunIcon,
+  TruckIcon,
+  UserIcon,
   VideoIcon,
   WhatsAppIcon,
 } from "@/components/icons";
 import {
   AboutDoctorSection,
-  ConsultationModal,
+  AzQuickBar,
+  ConditionBookingCard,
   ConversionCTASection,
+  DiseaseJourneyView,
   DiseaseTestimonialsSection,
   Footer,
   HealingStorySection,
@@ -61,8 +75,11 @@ import {
   Button,
   ButtonLink,
   Card,
+  ConditionCard,
+  CourierAddressForm,
   Input,
   Modal,
+  PatientStoryCard,
   PillarFilter,
   PrivacyAvatar,
   RatingStars,
@@ -74,18 +91,39 @@ import {
   Textarea,
   ThemeToggle,
   Tooltip,
+  UpiQrPaymentCard,
   type AccordionItem,
   type BotanicalBackdropIntensity,
+  type CourierAddressValue,
   type SelectOption,
   type StepperStep,
   type TabItem,
 } from "@/components/ui";
+import { useOptionalBooking } from "@/context/BookingContext";
+import { CLINIC_CONFIG } from "@/data/clinicConfig";
+import {
+  DISEASES,
+  computePillarCounts,
+  type DiseaseCondition,
+} from "@/data/diseases";
 import {
   CLINICAL_IMAGE_FALLBACK,
   MEDIA_ASSET_LIST,
   PATIENT_AVATARS,
 } from "@/data/mediaAssets";
+import {
+  PATIENT_STORIES,
+  computeFeaturedTestimonialForDisease,
+  type PatientTestimonial,
+} from "@/data/testimonials";
 import { cn } from "@/lib/cn";
+import {
+  buildInternationalWhatsAppUrl,
+  buildPaymentScreenshotWhatsAppUrl,
+  getClinicUpiConfig,
+  getOnlineConsultationFee,
+  IN_CLINIC_MODE_DISPLAY,
+} from "@/lib/slots";
 import styles from "./page.module.scss";
 
 type ShowcaseTabId = "tokens" | "atoms" | "storytelling" | "organisms";
@@ -120,7 +158,9 @@ const COLOR_GROUPS = [
       { name: "Success Surface", token: "--status-success-bg", cls: styles.swatchSuccessBg },
       { name: "Warning", token: "--status-warning", cls: styles.swatchWarning },
       { name: "Error", token: "--status-error", cls: styles.swatchError },
-      { name: "Info", token: "--status-info", cls: styles.swatchInfo },
+      { name: "Info (Botanical Teal)", token: "--status-info", cls: styles.swatchInfo },
+      { name: "Info Surface", token: "--status-info-bg", cls: styles.swatchInfoBg },
+      { name: "Info Border", token: "--status-info-border", cls: styles.swatchInfoBorder },
     ],
   },
   {
@@ -243,7 +283,42 @@ const ICON_ENTRIES = [
   { name: "FilterIcon", Icon: FilterIcon },
   { name: "BookOpenIcon", Icon: BookOpenIcon },
   { name: "ExternalLinkIcon", Icon: ExternalLinkIcon },
+  { name: "UserIcon", Icon: UserIcon },
+  { name: "DownloadIcon", Icon: DownloadIcon },
+  { name: "RefreshCwIcon", Icon: RefreshCwIcon },
+  { name: "ClipboardListIcon", Icon: ClipboardListIcon },
+  { name: "CheckIcon", Icon: CheckIcon },
+  { name: "CopyIcon", Icon: CopyIcon },
+  { name: "GlobeIcon", Icon: GlobeIcon },
+  { name: "QrCodeIcon", Icon: QrCodeIcon },
+  { name: "TruckIcon", Icon: TruckIcon },
+  { name: "EditIcon", Icon: EditIcon },
+  { name: "QuoteIcon", Icon: QuoteIcon },
+  { name: "LayersIcon", Icon: LayersIcon },
 ] as const;
+
+const DESIGN_SYSTEM_UPI_CONFIG = getClinicUpiConfig();
+const DESIGN_SYSTEM_VIDEO_FEE = getOnlineConsultationFee();
+const DESIGN_SYSTEM_SCREENSHOT_WHATSAPP_URL = buildPaymentScreenshotWhatsAppUrl({
+  patientName: "Priya Nair",
+  patientPhone: "9876543210",
+  concernName: "Psoriasis & Eczema Care",
+  appointmentDate: "2026-12-10",
+  timeSlot: "11:00 AM",
+  feeInr: DESIGN_SYSTEM_VIDEO_FEE,
+  upiId: DESIGN_SYSTEM_UPI_CONFIG.upiId,
+  referenceNote: "HK-DEMO-98765",
+  deliveryAddress: "Flat 402, Lotus Residency, Sector 21C, Faridabad, Haryana - 121005",
+});
+const DESIGN_SYSTEM_INTL_WHATSAPP_URL = buildInternationalWhatsAppUrl({
+  patientName: "Priya Nair",
+  patientPhone: "9876543210",
+  concernName: "Psoriasis & Eczema Care",
+  appointmentDate: "2026-12-10",
+  timeSlot: "11:00 AM",
+  feeInr: DESIGN_SYSTEM_VIDEO_FEE,
+  referenceNote: "HK-DEMO-98765",
+});
 
 const CONSULTATION_OPTIONS: readonly SelectOption[] = [
   {
@@ -384,63 +459,22 @@ const DEMO_UNDERLINE_TABS: readonly TabItem[] = [
   },
 ];
 
-export function DesignSystemShowcase() {
-  const [activeTab, setActiveTab] = useState<ShowcaseTabId>("tokens");
-  const [showAllSections, setShowAllSections] = useState(false);
+interface TokensAndMotionSectionProps {
+  useCustomLogo: boolean;
+  resolvedLogoSrc?: string;
+  onToggleCustomLogo: () => void;
+}
 
-  const [useCustomLogo, setUseCustomLogo] = useState(false);
-  const [isButtonLoading, setIsButtonLoading] = useState(false);
-  const [patientName, setPatientName] = useState("Dr. Ananya Sharma");
-  const [floatingPhone, setFloatingPhone] = useState("");
-  const [consultationType, setConsultationType] = useState(
-    "constitutional-first",
-  );
-  const [locationType, setLocationType] = useState("in-clinic");
-  const [selectedLetter, setSelectedLetter] = useState<string>(ALL_FILTER_VALUE);
-  const [selectedPillar, setSelectedPillar] = useState<string>(ALL_PILLAR_VALUE);
+function TokensAndMotionSection({
+  useCustomLogo,
+  resolvedLogoSrc,
+  onToggleCustomLogo,
+}: TokensAndMotionSectionProps) {
+  const activeLogoSrc = useCustomLogo
+    ? SAMPLE_CUSTOM_LOGO_PATH
+    : resolvedLogoSrc;
 
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [isConsultationOpen, setIsConsultationOpen] = useState(false);
-  const [currentStep, setCurrentStep] = useState(1);
-  const [showDismissibleAlert, setShowDismissibleAlert] = useState(true);
-  const [backdropIntensity, setBackdropIntensity] =
-    useState<BotanicalBackdropIntensity>("default");
-  const [testimonialsInversePreview, setTestimonialsInversePreview] =
-    useState(true);
-
-  const availableLetters = useMemo(() => {
-    const letters = new Set<string>();
-    for (const item of CLINICAL_CONDITIONS) {
-      letters.add(item.name.charAt(0).toUpperCase());
-    }
-    return Array.from(letters);
-  }, []);
-
-  const letterCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const item of CLINICAL_CONDITIONS) {
-      const initial = item.name.charAt(0).toUpperCase();
-      counts[initial] = (counts[initial] ?? 0) + 1;
-    }
-    return counts;
-  }, []);
-
-  const filteredConditions = useMemo(() => {
-    if (selectedLetter === ALL_FILTER_VALUE) return CLINICAL_CONDITIONS;
-    return CLINICAL_CONDITIONS.filter(
-      (item) => item.name.charAt(0).toUpperCase() === selectedLetter,
-    );
-  }, [selectedLetter]);
-
-  const handleLoadingDemo = () => {
-    setIsButtonLoading(true);
-    window.setTimeout(() => {
-      setIsButtonLoading(false);
-    }, 1500);
-  };
-
-  const renderTokensAndMotion = () => (
+  return (
     <div className={styles.tabContentStack}>
       {/* Swappable BrandLogo */}
       <Reveal>
@@ -450,17 +484,20 @@ export function DesignSystemShowcase() {
               <p className={styles.sectionEyebrow}>01 · Brand Identity</p>
               <h2 className={styles.sectionTitle}>Swappable BrandLogo</h2>
               <p className={styles.sectionDescription}>
-                Built-in leaf + globule/mortar SVG lockup that swaps cleanly to{" "}
+                Built-in leaf + globule/mortar SVG lockup that automatically
+                activates{" "}
                 <code className={styles.codePill}>
-                  logoSrc=&quot;/images/logo.png&quot;
+                  /images/homeokriti-logo.png
                 </code>{" "}
-                with zero cumulative layout shift.
+                (or <code className={styles.codePill}>.jpg</code>) across
+                Navbar, Footer, and MedicalClinic JSON-LD schema with zero
+                cumulative layout shift.
               </p>
             </div>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setUseCustomLogo((prev) => !prev)}
+              onClick={onToggleCustomLogo}
             >
               {useCustomLogo
                 ? "Restore Default SVG Mark"
@@ -473,28 +510,28 @@ export function DesignSystemShowcase() {
               <div className={styles.logoRow}>
                 <BrandLogo
                   size="sm"
-                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                  logoSrc={activeLogoSrc}
                 />
                 <BrandLogo
                   size="md"
                   tagline="Holistic Homeopathy"
-                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                  logoSrc={activeLogoSrc}
                 />
                 <BrandLogo
                   size="lg"
-                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                  logoSrc={activeLogoSrc}
                 />
               </div>
               <div className={styles.logoMeta}>
                 <BrandLogo
                   size="md"
                   showWordmark={false}
-                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                  logoSrc={activeLogoSrc}
                 />
                 <code className={styles.codePill}>
-                  {useCustomLogo
-                    ? '<BrandLogo logoSrc="/images/logo.png" />'
-                    : "<BrandLogo /> (default SVG)"}
+                  {activeLogoSrc
+                    ? `<BrandLogo logoSrc="${activeLogoSrc}" />`
+                    : "<BrandLogo /> (default SVG — drop /images/homeokriti-logo.png)"}
                 </code>
               </div>
             </div>
@@ -505,13 +542,13 @@ export function DesignSystemShowcase() {
                   size="md"
                   variant="inverse"
                   tagline="Clinic & Telehealth"
-                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                  logoSrc={activeLogoSrc}
                 />
                 <BrandLogo
                   size="lg"
                   variant="inverse"
                   showWordmark={false}
-                  logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+                  logoSrc={activeLogoSrc}
                 />
               </div>
               <div className={styles.logoMeta}>
@@ -803,8 +840,78 @@ export function DesignSystemShowcase() {
       </Reveal>
     </div>
   );
+}
 
-  const renderCoreUIAtoms = () => (
+interface CoreUIAtomsSectionProps {
+  backdropIntensity: BotanicalBackdropIntensity;
+  onBackdropIntensityChange: (level: BotanicalBackdropIntensity) => void;
+  isButtonLoading: boolean;
+  onLoadingDemo: () => void;
+  patientName: string;
+  onPatientNameChange: (value: string) => void;
+  floatingPhone: string;
+  onFloatingPhoneChange: (value: string) => void;
+  utrPreview: string;
+  onUtrPreviewChange: (value: string) => void;
+  screenshotPreviewConfirmed: boolean;
+  onScreenshotPreviewConfirmedChange: (checked: boolean) => void;
+  courierPreview: CourierAddressValue;
+  onCourierPreviewChange: (next: CourierAddressValue) => void;
+  consultationType: string;
+  onConsultationTypeChange: (value: string) => void;
+  locationType: string;
+  onLocationTypeChange: (value: string) => void;
+  onOpenDialog: () => void;
+  onOpenDrawer: () => void;
+  currentStep: number;
+  onCurrentStepChange: (step: number | ((prev: number) => number)) => void;
+  showDismissibleAlert: boolean;
+  onShowDismissibleAlertChange: (show: boolean) => void;
+  selectedPillar: string;
+  onSelectedPillarChange: (pillar: string) => void;
+  pillarCounts: Partial<Record<string, number>>;
+  selectedLetter: string;
+  onSelectedLetterChange: (letter: string) => void;
+  availableLetters: string[];
+  letterCounts: Record<string, number>;
+  filteredConditions: readonly { name: string; category: string }[];
+}
+
+function CoreUIAtomsSection({
+  backdropIntensity,
+  onBackdropIntensityChange,
+  isButtonLoading,
+  onLoadingDemo,
+  patientName,
+  onPatientNameChange,
+  floatingPhone,
+  onFloatingPhoneChange,
+  utrPreview,
+  onUtrPreviewChange,
+  screenshotPreviewConfirmed,
+  onScreenshotPreviewConfirmedChange,
+  courierPreview,
+  onCourierPreviewChange,
+  consultationType,
+  onConsultationTypeChange,
+  locationType,
+  onLocationTypeChange,
+  onOpenDialog,
+  onOpenDrawer,
+  currentStep,
+  onCurrentStepChange,
+  showDismissibleAlert,
+  onShowDismissibleAlertChange,
+  selectedPillar,
+  onSelectedPillarChange,
+  pillarCounts,
+  selectedLetter,
+  onSelectedLetterChange,
+  availableLetters,
+  letterCounts,
+  filteredConditions,
+}: CoreUIAtomsSectionProps) {
+  return (
     <div className={styles.tabContentStack}>
       {/* Icon Grid */}
       <Reveal>
@@ -946,7 +1053,7 @@ export function DesignSystemShowcase() {
                   key={level}
                   variant={backdropIntensity === level ? "primary" : "outline"}
                   size="sm"
-                  onClick={() => setBackdropIntensity(level)}
+                  onClick={() => onBackdropIntensityChange(level)}
                 >
                   {level}
                 </Button>
@@ -1019,7 +1126,7 @@ export function DesignSystemShowcase() {
                     variant="primary"
                     isLoading={isButtonLoading}
                     leadingIcon={<CalendarIcon size={16} />}
-                    onClick={handleLoadingDemo}
+                    onClick={onLoadingDemo}
                   >
                     {isButtonLoading ? "Booking..." : "Test Loading State"}
                   </Button>
@@ -1058,7 +1165,7 @@ export function DesignSystemShowcase() {
                     ButtonLink Route CTA
                   </ButtonLink>
                   <ButtonLink
-                    href="https://wa.me/919876543210"
+                    href={CLINIC_CONFIG.whatsAppHref}
                     external
                     variant="ghost"
                     size="sm"
@@ -1116,7 +1223,7 @@ export function DesignSystemShowcase() {
                 <Input
                   label="Filled & Verified State"
                   value={patientName}
-                  onChange={(event) => setPatientName(event.target.value)}
+                  onChange={(event) => onPatientNameChange(event.target.value)}
                   filled
                   leadingIcon={<StethoscopeIcon size={18} />}
                   trailingIcon={<CheckCircleIcon size={18} />}
@@ -1136,8 +1243,8 @@ export function DesignSystemShowcase() {
                   labelVariant="floating"
                   type="tel"
                   value={floatingPhone}
-                  onChange={(event) => setFloatingPhone(event.target.value)}
-                  placeholder="+91 98765 43210"
+                  onChange={(event) => onFloatingPhoneChange(event.target.value)}
+                  placeholder={CLINIC_CONFIG.phoneDisplay}
                   leadingIcon={<PhoneIcon size={18} />}
                   helperText="Click or type to animate the floating label."
                 />
@@ -1145,7 +1252,7 @@ export function DesignSystemShowcase() {
                 <Input
                   label="Disabled Input State"
                   disabled
-                  defaultValue="Clinic Code · HK-DEL-04"
+                  defaultValue="Clinic Code · HK-FBD-NIT"
                   leadingIcon={<MapPinIcon size={18} />}
                 />
 
@@ -1154,7 +1261,7 @@ export function DesignSystemShowcase() {
                   required
                   options={CONSULTATION_OPTIONS}
                   value={consultationType}
-                  onChange={setConsultationType}
+                  onChange={onConsultationTypeChange}
                   leadingIcon={<StethoscopeIcon size={18} />}
                   helperText="Supports keyboard arrows, Home/End, Escape, and typeahead."
                 />
@@ -1172,7 +1279,7 @@ export function DesignSystemShowcase() {
                   label="Select Disabled State"
                   options={LOCATION_OPTIONS}
                   value={locationType}
-                  onChange={setLocationType}
+                  onChange={onLocationTypeChange}
                   disabled
                   leadingIcon={<MapPinIcon size={18} />}
                 />
@@ -1193,11 +1300,91 @@ export function DesignSystemShowcase() {
                 />
               </div>
             </div>
+
+            <div id="upi-payment" className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>
+                UpiQrPaymentCard, CourierAddressForm &amp; Clinic Desk Payment Badges
+              </p>
+              <div className={styles.controlStack}>
+                <div className={styles.controlRow}>
+                  <Badge
+                    variant="accent"
+                    size="sm"
+                    icon={<MapPinIcon size={12} />}
+                  >
+                    {IN_CLINIC_MODE_DISPLAY}
+                  </Badge>
+                  <Badge
+                    variant="info"
+                    size="sm"
+                    icon={<VideoIcon size={12} />}
+                  >
+                    Video Call
+                  </Badge>
+                  <Badge variant="gold" size="sm">
+                    Online Fee: ₹{DESIGN_SYSTEM_VIDEO_FEE}
+                  </Badge>
+                  <Badge
+                    variant="warning"
+                    size="sm"
+                    icon={<ShieldCheckIcon size={12} />}
+                  >
+                    UPI Pending
+                  </Badge>
+                  <Badge
+                    variant="warning"
+                    size="sm"
+                    icon={<ShieldCheckIcon size={12} />}
+                  >
+                    UTR Submitted
+                  </Badge>
+                  <Badge
+                    variant="success"
+                    size="sm"
+                    icon={<ShieldCheckIcon size={12} />}
+                  >
+                    Verified
+                  </Badge>
+                  <Badge
+                    variant="info"
+                    size="sm"
+                    icon={<TruckIcon size={12} />}
+                  >
+                    Doorstep Courier
+                  </Badge>
+                </div>
+
+                <UpiQrPaymentCard
+                  upiId={DESIGN_SYSTEM_UPI_CONFIG.upiId}
+                  upiName={DESIGN_SYSTEM_UPI_CONFIG.upiName}
+                  feeInr={DESIGN_SYSTEM_VIDEO_FEE}
+                  referenceNote="HK-DEMO-98765"
+                  utrValue={utrPreview}
+                  onUtrChange={onUtrPreviewChange}
+                  paymentScreenshotWhatsAppUrl={
+                    DESIGN_SYSTEM_SCREENSHOT_WHATSAPP_URL
+                  }
+                  onScreenshotWhatsAppClick={() =>
+                    onScreenshotPreviewConfirmedChange(true)
+                  }
+                  screenshotConfirmed={screenshotPreviewConfirmed}
+                  onScreenshotConfirmedChange={
+                    onScreenshotPreviewConfirmedChange
+                  }
+                  internationalWhatsAppUrl={DESIGN_SYSTEM_INTL_WHATSAPP_URL}
+                />
+
+                <CourierAddressForm
+                  value={courierPreview}
+                  onChange={onCourierPreviewChange}
+                />
+              </div>
+            </div>
           </div>
         </section>
       </Reveal>
 
-      {/* Remaining Core Molecules: Modal, Tabs, Breadcrumbs, PrivacyAvatar, RatingStars, AlertBanner, Stepper, Tooltip, Skeleton */}
+      {/* Remaining Core Molecules */}
       <Reveal>
         <section className={styles.section}>
           <div className={styles.sectionHeader}>
@@ -1213,7 +1400,6 @@ export function DesignSystemShowcase() {
           </div>
 
           <div className={styles.moleculesGrid}>
-            {/* Modal & Slide-Over Drawer */}
             <div className={styles.surfacePanel}>
               <p className={styles.groupLabel}>
                 Modal Dialog &amp; Slide-Over Drawer
@@ -1222,21 +1408,20 @@ export function DesignSystemShowcase() {
                 <Button
                   variant="primary"
                   leadingIcon={<CalendarIcon size={16} />}
-                  onClick={() => setIsDialogOpen(true)}
+                  onClick={onOpenDialog}
                 >
                   Open Booking Dialog
                 </Button>
                 <Button
                   variant="outline"
                   leadingIcon={<MenuIcon size={16} />}
-                  onClick={() => setIsDrawerOpen(true)}
+                  onClick={onOpenDrawer}
                 >
                   Open Slide-Over Drawer
                 </Button>
               </div>
             </div>
 
-            {/* Breadcrumbs & RatingStars */}
             <div className={styles.surfacePanel}>
               <p className={styles.groupLabel}>
                 SEO Breadcrumbs &amp; Verified RatingStars
@@ -1262,7 +1447,6 @@ export function DesignSystemShowcase() {
               </div>
             </div>
 
-            {/* PrivacyAvatar */}
             <div className={styles.surfacePanel}>
               <p className={styles.groupLabel}>
                 PrivacyAvatar (Blurred Frosted Protection vs. Unblurred &amp;
@@ -1308,7 +1492,6 @@ export function DesignSystemShowcase() {
               </div>
             </div>
 
-            {/* Tooltips */}
             <div className={styles.surfacePanel}>
               <p className={styles.groupLabel}>
                 Accessible Hover &amp; Focus Tooltips
@@ -1342,7 +1525,6 @@ export function DesignSystemShowcase() {
             </div>
           </div>
 
-          {/* Animated Underline Tabs */}
           <div className={styles.surfacePanel}>
             <p className={styles.groupLabel}>
               Animated Underline Tabs (with Keyboard Arrows)
@@ -1354,7 +1536,6 @@ export function DesignSystemShowcase() {
             />
           </div>
 
-          {/* Stepper */}
           <div className={styles.surfacePanel}>
             <div className={styles.sectionHeader}>
               <div>
@@ -1367,7 +1548,7 @@ export function DesignSystemShowcase() {
                   variant="outline"
                   size="sm"
                   disabled={currentStep === 0}
-                  onClick={() => setCurrentStep((prev) => Math.max(0, prev - 1))}
+                  onClick={() => onCurrentStepChange((prev) => Math.max(0, prev - 1))}
                 >
                   Prev Step
                 </Button>
@@ -1376,7 +1557,7 @@ export function DesignSystemShowcase() {
                   size="sm"
                   disabled={currentStep === TREATMENT_STEPS.length - 1}
                   onClick={() =>
-                    setCurrentStep((prev) =>
+                    onCurrentStepChange((prev) =>
                       Math.min(TREATMENT_STEPS.length - 1, prev + 1),
                     )
                   }
@@ -1389,11 +1570,10 @@ export function DesignSystemShowcase() {
             <Stepper
               steps={TREATMENT_STEPS}
               currentStep={currentStep}
-              onStepClick={setCurrentStep}
+              onStepClick={onCurrentStepChange}
             />
           </div>
 
-          {/* AlertBanners */}
           <div className={styles.surfacePanel}>
             <p className={styles.groupLabel}>Clinical AlertBanners</p>
             <div className={styles.controlStack}>
@@ -1414,7 +1594,7 @@ export function DesignSystemShowcase() {
                   variant="warning"
                   title="Avoid Antidoting Substances"
                   dismissible
-                  onDismiss={() => setShowDismissibleAlert(false)}
+                  onDismiss={() => onShowDismissibleAlertChange(false)}
                 >
                   Maintain a 20-minute gap before and after taking sweet globules
                   from coffee, mint, or spiced meals.
@@ -1424,7 +1604,7 @@ export function DesignSystemShowcase() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setShowDismissibleAlert(true)}
+                    onClick={() => onShowDismissibleAlertChange(true)}
                   >
                     Restore Dismissible Warning Banner
                   </Button>
@@ -1433,7 +1613,6 @@ export function DesignSystemShowcase() {
             </div>
           </div>
 
-          {/* Skeleton Shimmers */}
           <div className={styles.surfacePanel}>
             <p className={styles.groupLabel}>
               Loading Shimmer Skeletons (Semantic Surface Tokens)
@@ -1491,20 +1670,13 @@ export function DesignSystemShowcase() {
 
               <PillarFilter
                 selected={selectedPillar}
-                onSelect={setSelectedPillar}
-                counts={{
-                  [ALL_PILLAR_VALUE]: 73,
-                  "Critical & Supportive Care": 10,
-                  "Growth, Weight & Sports": 5,
-                  "Chronic Care": 32,
-                  "Skin & Hair": 14,
-                  "Women & Child": 12,
-                }}
+                onSelect={onSelectedPillarChange}
+                counts={pillarCounts}
               />
 
               <AlphabetFilter
                 selected={selectedLetter}
-                onSelect={setSelectedLetter}
+                onSelect={onSelectedLetterChange}
                 availableLetters={availableLetters}
                 counts={letterCounts}
               />
@@ -1530,14 +1702,120 @@ export function DesignSystemShowcase() {
       </Reveal>
     </div>
   );
+}
 
-  const renderAnimatedStorytelling = () => (
-    <div className={styles.tabContentStack}>
-      <HealingStorySection />
-    </div>
+const JOURNEY_PREVIEW_SLUGS = [
+  "psoriasis",
+  "pcod-pcos",
+  "cancer-supportive-care",
+] as const;
+
+function AnimatedStorytellingSection({
+  diseases,
+  stories,
+  onOpenBookingModal,
+}: {
+  diseases: readonly DiseaseCondition[];
+  stories: readonly PatientTestimonial[];
+  onOpenBookingModal: (slug?: string) => void;
+}) {
+  const [selectedSlug, setSelectedSlug] = useState<string>(
+    JOURNEY_PREVIEW_SLUGS[0],
+  );
+  const previewDisease =
+    diseases.find((item) => item.slug === selectedSlug) ??
+    diseases.find((item) => item.slug === "psoriasis") ??
+    diseases[0] ??
+    DISEASES[0];
+  const previewStory = computeFeaturedTestimonialForDisease(
+    stories,
+    previewDisease,
   );
 
-  const renderSectionOrganisms = () => (
+  return (
+    <div className={styles.tabContentStack}>
+      <HealingStorySection />
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>
+              08B · Interactive Disease Page Storytelling
+            </p>
+            <h2 className={styles.sectionTitle}>
+              DiseaseJourneyView &amp; 3-Phase Roadmap Stepper
+            </h2>
+            <p className={styles.sectionDescription}>
+              Interactive condition narrative powering every{" "}
+              <code className={styles.codePill}>/treatments/[slug]</code>{" "}
+              page: Sticky Chapter Jump Bar, Interactive Symptom Cards,
+              Suppression vs. Constitutional Comparison, Clickable 3-Phase
+              Roadmap, Botanical Teal{" "}
+              <code className={styles.codePill}>AlertBanner</code>, Diet Grid,
+              and Blurred Patient Story.
+            </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Select condition preview"
+            className={styles.intensitySwitch}
+          >
+            {JOURNEY_PREVIEW_SLUGS.map((slug) => {
+              const item = diseases.find((d) => d.slug === slug);
+              if (!item) return null;
+              return (
+                <Button
+                  key={slug}
+                  variant={selectedSlug === slug ? "primary" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedSlug(slug)}
+                >
+                  {item.name}
+                </Button>
+              );
+            })}
+          </div>
+        </div>
+
+        <DiseaseJourneyView
+          key={previewDisease.slug}
+          disease={previewDisease}
+          relatedStory={previewStory}
+          onBookCondition={onOpenBookingModal}
+          preview
+        />
+      </section>
+    </div>
+  );
+}
+
+interface SectionOrganismsSectionProps {
+  useCustomLogo: boolean;
+  resolvedLogoSrc?: string;
+  diseases: readonly DiseaseCondition[];
+  stories: readonly PatientTestimonial[];
+  testimonialsInversePreview: boolean;
+  onToggleTestimonialsSurface: () => void;
+  sampleShowcaseDiseases: readonly DiseaseCondition[];
+  onOpenBookingModal: (slug?: string) => void;
+}
+
+function SectionOrganismsSection({
+  useCustomLogo,
+  resolvedLogoSrc,
+  diseases,
+  stories,
+  testimonialsInversePreview,
+  onToggleTestimonialsSurface,
+  sampleShowcaseDiseases,
+  onOpenBookingModal,
+}: SectionOrganismsSectionProps) {
+  const activeLogoSrc = useCustomLogo
+    ? SAMPLE_CUSTOM_LOGO_PATH
+    : resolvedLogoSrc;
+
+  return (
     <div className={styles.tabContentStack}>
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
@@ -1547,22 +1825,27 @@ export function DesignSystemShowcase() {
             <p className={styles.sectionDescription}>
               Responsive sticky header organism with swappable BrandLogo,
               A&ndash;Z navigation links, ThemeToggle, and mobile menu drawer,
-              paired with the multi-step ConsultationModal booking flow.
+              paired with the live API-backed ConsultationModal (BookingModal)
+              flow: In-Clinic Visit ({IN_CLINIC_MODE_DISPLAY}, no public fee),
+              ₹{DESIGN_SYSTEM_VIDEO_FEE} Online Video Consultation (India) with
+              consultation-only disclaimer, Unified Slot Pool, Conditional
+              Medicine Courier Address, Zero-Fee UPI QR + WhatsApp screenshot,
+              Google Calendar / .ics export, and WhatsApp address correction.
             </p>
           </div>
           <Button
             variant="primary"
             size="sm"
             leadingIcon={<CalendarIcon size={16} />}
-            onClick={() => setIsConsultationOpen(true)}
+            onClick={() => onOpenBookingModal("psoriasis")}
           >
-            Launch ConsultationModal
+            Open Booking Drawer
           </Button>
         </div>
         <Navbar
           preview
-          logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
-          onBookConsultation={() => setIsConsultationOpen(true)}
+          logoSrc={activeLogoSrc}
+          onBookConsultation={() => onOpenBookingModal()}
         />
       </section>
 
@@ -1582,7 +1865,8 @@ export function DesignSystemShowcase() {
           </div>
         </div>
         <HeroSection
-          onBookConsultation={() => setIsConsultationOpen(true)}
+          diseaseCount={diseases.length}
+          onBookConsultation={() => onOpenBookingModal()}
         />
       </section>
 
@@ -1622,9 +1906,7 @@ export function DesignSystemShowcase() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() =>
-              setTestimonialsInversePreview((prev) => !prev)
-            }
+            onClick={onToggleTestimonialsSurface}
           >
             {testimonialsInversePreview
               ? "Preview Default Cream Surface"
@@ -1632,6 +1914,7 @@ export function DesignSystemShowcase() {
           </Button>
         </div>
         <DiseaseTestimonialsSection
+          stories={stories}
           surface={testimonialsInversePreview ? "inverse" : "default"}
         />
       </section>
@@ -1652,13 +1935,77 @@ export function DesignSystemShowcase() {
             </p>
           </div>
         </div>
-        <SupportiveCareShowcaseSection />
+        <SupportiveCareShowcaseSection diseases={diseases} />
       </section>
 
-      <AboutDoctorSection />
-      <ConversionCTASection
-        onBookConsultation={() => setIsConsultationOpen(true)}
-      />
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>
+              09G · Physician Authority &amp; Differentiators
+            </p>
+            <h2 className={styles.sectionTitle}>
+              AboutDoctorSection &amp; &ldquo;Why Homeokriti&rdquo; (5 Pillars)
+            </h2>
+            <p className={styles.sectionDescription}>
+              Combines Dr. Kritika Sharma&apos;s (BHMS, Panjab University,
+              Chandigarh) clinical authority with 5 genuine differentiators and
+              unified In-Clinic / ₹100 Video booking actions.
+            </p>
+          </div>
+        </div>
+        <AboutDoctorSection
+          diseaseCount={diseases.length}
+          onBookConsultation={() => onOpenBookingModal()}
+        />
+      </section>
+
+      <ConversionCTASection onBookConsultation={() => onOpenBookingModal()} />
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>
+              09G · Reusable Route Organisms
+            </p>
+            <h2 className={styles.sectionTitle}>
+              ConditionCard, ConditionBookingCard, PatientStoryCard &amp; AzQuickBar
+            </h2>
+            <p className={styles.sectionDescription}>
+              Shared organisms styled via single-source{" "}
+              <code className={styles.codePill}>_layouts.scss</code> tokens and
+              wired directly to global{" "}
+              <code className={styles.codePill}>BookingContext</code> pre-selection.
+            </p>
+          </div>
+        </div>
+
+        <div className="hk-conditions-grid">
+          {sampleShowcaseDiseases.map((disease) => (
+            <ConditionCard key={disease.slug} disease={disease} />
+          ))}
+        </div>
+
+        <AzQuickBar diseaseCount={diseases.length} />
+
+        <div className="hk-detail-layout">
+          <div className="hk-detail-article">
+            <PatientStoryCard story={stories[0] ?? PATIENT_STORIES[0]} />
+          </div>
+          <ConditionBookingCard
+            conditionSlug={sampleShowcaseDiseases[1]?.slug ?? "cancer-supportive-care"}
+            conditionName={
+              sampleShowcaseDiseases[1]?.name ?? "Cancer Supportive & Palliative Care"
+            }
+            category={
+              sampleShowcaseDiseases[1]?.pillar ?? "Critical & Supportive Care"
+            }
+            careType={
+              sampleShowcaseDiseases[1]?.careType ?? "Integrative Supportive Care"
+            }
+          />
+        </div>
+      </section>
 
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
@@ -1673,7 +2020,7 @@ export function DesignSystemShowcase() {
         </div>
         <MobileStickyBar
           preview
-          onBookClick={() => setIsConsultationOpen(true)}
+          onBookClick={() => onOpenBookingModal()}
         />
       </section>
 
@@ -1690,33 +2037,218 @@ export function DesignSystemShowcase() {
         </div>
         <div className={styles.organismPreviewBox}>
           <Footer
-            logoSrc={useCustomLogo ? SAMPLE_CUSTOM_LOGO_PATH : undefined}
+            logoSrc={activeLogoSrc}
           />
         </div>
       </section>
     </div>
+  );
+}
+
+export interface DesignSystemShowcaseProps {
+  diseases?: readonly DiseaseCondition[];
+  stories?: readonly PatientTestimonial[];
+  sanityConfigured?: boolean;
+  diseasesSource?: "sanity" | "fallback";
+  testimonialsSource?: "sanity" | "fallback";
+  resolvedLogoSrc?: string;
+}
+
+export function DesignSystemShowcase({
+  diseases = DISEASES,
+  stories = PATIENT_STORIES,
+  sanityConfigured = false,
+  diseasesSource = "fallback",
+  testimonialsSource = "fallback",
+  resolvedLogoSrc,
+}: DesignSystemShowcaseProps) {
+  const [activeTab, setActiveTab] = useState<ShowcaseTabId>("tokens");
+  const [showAllSections, setShowAllSections] = useState(false);
+
+  const booking = useOptionalBooking();
+  const [useCustomLogo, setUseCustomLogo] = useState(false);
+  const [isButtonLoading, setIsButtonLoading] = useState(false);
+  const [patientName, setPatientName] = useState("Priya Nair");
+  const [floatingPhone, setFloatingPhone] = useState("");
+  const [utrPreview, setUtrPreview] = useState("412398765432");
+  const [screenshotPreviewConfirmed, setScreenshotPreviewConfirmed] =
+    useState(false);
+  const [courierPreview, setCourierPreview] = useState<CourierAddressValue>({
+    houseBuilding: "Flat 402, Lotus Residency",
+    streetColony: "Sector 21C, Main Market Road",
+    landmark: "Near Metro Gate 2",
+    city: "Faridabad",
+    state: "Haryana",
+    pincode: "121005",
+    courierChargeAcknowledged: true,
+  });
+  const [modalPatientName, setModalPatientName] = useState("");
+  const [consultationType, setConsultationType] = useState(
+    "constitutional-first",
+  );
+  const [locationType, setLocationType] = useState("in-clinic");
+  const [selectedLetter, setSelectedLetter] = useState<string>(ALL_FILTER_VALUE);
+  const [selectedPillar, setSelectedPillar] = useState<string>(ALL_PILLAR_VALUE);
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [showDismissibleAlert, setShowDismissibleAlert] = useState(true);
+  const [backdropIntensity, setBackdropIntensity] =
+    useState<BotanicalBackdropIntensity>("default");
+  const [testimonialsInversePreview, setTestimonialsInversePreview] =
+    useState(true);
+
+  const pillarCounts = useMemo(
+    () => ({
+      [ALL_PILLAR_VALUE]: diseases.length,
+      ...computePillarCounts(diseases),
+    }),
+    [diseases],
+  );
+
+  const sampleShowcaseDiseases = useMemo(
+    () =>
+      ["psoriasis", "cancer-supportive-care", "sports-athletes-recovery"]
+        .map((slug) => diseases.find((item) => item.slug === slug))
+        .filter((item): item is DiseaseCondition => Boolean(item)),
+    [diseases],
+  );
+
+  const availableLetters = useMemo(() => {
+    const letters = new Set<string>();
+    for (const item of CLINICAL_CONDITIONS) {
+      letters.add(item.name.charAt(0).toUpperCase());
+    }
+    return Array.from(letters);
+  }, []);
+
+  const letterCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of CLINICAL_CONDITIONS) {
+      const initial = item.name.charAt(0).toUpperCase();
+      counts[initial] = (counts[initial] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const filteredConditions = useMemo(() => {
+    if (selectedLetter === ALL_FILTER_VALUE) return CLINICAL_CONDITIONS;
+    return CLINICAL_CONDITIONS.filter(
+      (item) => item.name.charAt(0).toUpperCase() === selectedLetter,
+    );
+  }, [selectedLetter]);
+
+  const handleLoadingDemo = useCallback(() => {
+    setIsButtonLoading(true);
+    window.setTimeout(() => {
+      setIsButtonLoading(false);
+    }, 1500);
+  }, []);
+
+  const handleToggleCustomLogo = useCallback(
+    () => setUseCustomLogo((prev) => !prev),
+    [],
+  );
+  const handleOpenDialog = useCallback(() => setIsDialogOpen(true), []);
+  const handleCloseDialog = useCallback(() => setIsDialogOpen(false), []);
+  const handleOpenDrawer = useCallback(() => setIsDrawerOpen(true), []);
+  const handleCloseDrawer = useCallback(() => setIsDrawerOpen(false), []);
+  const handleToggleTestimonialsSurface = useCallback(
+    () => setTestimonialsInversePreview((prev) => !prev),
+    [],
+  );
+  const handleOpenBookingModal = useCallback(
+    (slug?: string) => booking?.openBookingModal(slug),
+    [booking],
+  );
+
+  const tokensSectionElement = (
+    <TokensAndMotionSection
+      useCustomLogo={useCustomLogo}
+      resolvedLogoSrc={resolvedLogoSrc}
+      onToggleCustomLogo={handleToggleCustomLogo}
+    />
+  );
+
+  const atomsSectionElement = (
+    <CoreUIAtomsSection
+      backdropIntensity={backdropIntensity}
+      onBackdropIntensityChange={setBackdropIntensity}
+      isButtonLoading={isButtonLoading}
+      onLoadingDemo={handleLoadingDemo}
+      patientName={patientName}
+      onPatientNameChange={setPatientName}
+      floatingPhone={floatingPhone}
+      onFloatingPhoneChange={setFloatingPhone}
+      utrPreview={utrPreview}
+      onUtrPreviewChange={setUtrPreview}
+      screenshotPreviewConfirmed={screenshotPreviewConfirmed}
+      onScreenshotPreviewConfirmedChange={setScreenshotPreviewConfirmed}
+      courierPreview={courierPreview}
+      onCourierPreviewChange={setCourierPreview}
+      consultationType={consultationType}
+      onConsultationTypeChange={setConsultationType}
+      locationType={locationType}
+      onLocationTypeChange={setLocationType}
+      onOpenDialog={handleOpenDialog}
+      onOpenDrawer={handleOpenDrawer}
+      currentStep={currentStep}
+      onCurrentStepChange={setCurrentStep}
+      showDismissibleAlert={showDismissibleAlert}
+      onShowDismissibleAlertChange={setShowDismissibleAlert}
+      selectedPillar={selectedPillar}
+      onSelectedPillarChange={setSelectedPillar}
+      pillarCounts={pillarCounts}
+      selectedLetter={selectedLetter}
+      onSelectedLetterChange={setSelectedLetter}
+      availableLetters={availableLetters}
+      letterCounts={letterCounts}
+      filteredConditions={filteredConditions}
+    />
+  );
+
+  const storytellingSectionElement = (
+    <AnimatedStorytellingSection
+      diseases={diseases}
+      stories={stories}
+      onOpenBookingModal={handleOpenBookingModal}
+    />
+  );
+
+  const organismsSectionElement = (
+    <SectionOrganismsSection
+      useCustomLogo={useCustomLogo}
+      resolvedLogoSrc={resolvedLogoSrc}
+      diseases={diseases}
+      stories={stories}
+      testimonialsInversePreview={testimonialsInversePreview}
+      onToggleTestimonialsSurface={handleToggleTestimonialsSurface}
+      sampleShowcaseDiseases={sampleShowcaseDiseases}
+      onOpenBookingModal={handleOpenBookingModal}
+    />
   );
 
   const showcaseTabs: readonly TabItem[] = [
     {
       id: "tokens",
       label: "1. Tokens & Motion",
-      content: renderTokensAndMotion(),
+      content: tokensSectionElement,
     },
     {
       id: "atoms",
       label: "2. Core UI Atoms",
-      content: renderCoreUIAtoms(),
+      content: atomsSectionElement,
     },
     {
       id: "storytelling",
       label: "3. Animated Storytelling",
-      content: renderAnimatedStorytelling(),
+      content: storytellingSectionElement,
     },
     {
       id: "organisms",
       label: "4. Section Organisms",
-      content: renderSectionOrganisms(),
+      content: organismsSectionElement,
     },
   ];
 
@@ -1727,10 +2259,24 @@ export function DesignSystemShowcase() {
         <section className={styles.hero}>
           <div className={styles.heroTopRow}>
             <Badge variant="brand" icon={<LeafIcon size={14} />}>
-              Enterprise Design System v2.6
+              Enterprise Design System v2.8
             </Badge>
-            <Badge variant="accent" icon={<SparklesIcon size={14} />}>
-              Signature Gradients &bull; BotanicalBackdrop &bull; Inverse Organisms
+            <Badge variant="info" icon={<SparklesIcon size={14} />}>
+              Botanical Teal &bull; Spotlight Stories &bull; Interactive Disease Roadmap
+            </Badge>
+            <Badge
+              variant={sanityConfigured ? "success" : "accent"}
+              size="sm"
+              dot
+            >
+              {sanityConfigured
+                ? `Sanity CMS Live (${diseasesSource}/${testimonialsSource})`
+                : `Fallback Ready (${diseases.length} Guides • ${stories.length} Stories)`}
+            </Badge>
+            <Badge variant="brand" size="sm">
+              {resolvedLogoSrc
+                ? `Custom Logo Active (${resolvedLogoSrc})`
+                : "BrandLogo SVG Default (Swap Ready)"}
             </Badge>
           </div>
           <h1 className={styles.heroTitle}>
@@ -1739,7 +2285,8 @@ export function DesignSystemShowcase() {
           <p className={styles.heroLead}>
             Explore every design token, micro-animation primitive, clinical UI
             atom, animated root-cause storytelling module, blurred patient
-            testimonial card, and conversion organism in Light and Dark themes.
+            testimonial card, Sanity CMS content status, and conversion organism
+            in Light and Dark themes.
           </p>
         </section>
 
@@ -1771,33 +2318,28 @@ export function DesignSystemShowcase() {
           />
         ) : (
           <div className={styles.tabContentStack}>
-            {renderTokensAndMotion()}
-            {renderCoreUIAtoms()}
-            {renderAnimatedStorytelling()}
-            {renderSectionOrganisms()}
+            {tokensSectionElement}
+            {atomsSectionElement}
+            {storytellingSectionElement}
+            {organismsSectionElement}
           </div>
         )}
       </main>
 
-      <ConsultationModal
-        isOpen={isConsultationOpen}
-        onClose={() => setIsConsultationOpen(false)}
-      />
-
       {/* Preview Modals for Tab 2 & MobileStickyBar */}
       <Modal
         isOpen={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
+        onClose={handleCloseDialog}
         title="Homeokriti Modal Dialog"
         subtitle="Backdrop blur, Escape close, focus restoration & smooth scale entrance."
         mode="dialog"
         size="md"
         footer={
           <>
-            <Button variant="ghost" onClick={() => setIsDialogOpen(false)}>
+            <Button variant="ghost" onClick={handleCloseDialog}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={() => setIsDialogOpen(false)}>
+            <Button variant="primary" onClick={handleCloseDialog}>
               Confirm Preview
             </Button>
           </>
@@ -1810,13 +2352,15 @@ export function DesignSystemShowcase() {
         <Input
           label="Patient Name"
           placeholder="Enter full name"
+          value={modalPatientName}
+          onChange={(event) => setModalPatientName(event.target.value)}
           leadingIcon={<StethoscopeIcon size={18} />}
         />
       </Modal>
 
       <Modal
         isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
+        onClose={handleCloseDrawer}
         title="Clinical Case Summary Drawer"
         subtitle="Slide-over drawer variant for mobile filters and patient checklists."
         mode="drawer"
@@ -1825,7 +2369,7 @@ export function DesignSystemShowcase() {
           <Button
             variant="primary"
             fullWidth
-            onClick={() => setIsDrawerOpen(false)}
+            onClick={handleCloseDrawer}
           >
             Apply &amp; Close Drawer
           </Button>

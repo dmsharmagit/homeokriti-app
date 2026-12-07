@@ -105,7 +105,7 @@
   overflow-y: auto;
   padding: var(--space-1);
   background-color: var(--bg-surface-raised);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   animation: dropdownReveal var(--duration-fast) var(--easing-standard);

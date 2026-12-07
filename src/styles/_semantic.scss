@@ -1,7 +1,7 @@
 // =============================================================================
 // Homeokriti Design System — Semantic Theme Tokens (Light & Dark)
 // Author: Mohit Sharma
-// Date: 2026-12-03
+// Date: 2026-12-07
 // =============================================================================
 // Maps primitive color scales to purpose-driven semantic tokens for both
 // light (:root) and dark ([data-theme='dark']) themes.
@@ -26,6 +26,8 @@ $semantic-light: (
   "bg-backdrop": color.change(primitive("neutral", 900), $alpha: 0.55),
   "bg-tooltip": primitive("neutral", 900),
   "bg-glass-privacy": color.change($primitive-white, $alpha: 0.28),
+  "bg-qr-canvas": $primitive-white,
+  "fg-qr-code": primitive("neutral", 900),
 
   // Typography
   "text-primary": primitive("neutral", 900),
@@ -79,7 +81,7 @@ $semantic-light: (
   "status-info": primitive("info", 600),
   "status-info-bg": primitive("info", 50),
   "status-info-text": primitive("info", 800),
-  "status-info-border": primitive("info", 200),
+  "status-info-border": primitive("info", 800),
 
   // Inverse Surfaces & Signature Brand Gradients
   "bg-inverse-deep": $primitive-inverse-forest-light,
@@ -152,6 +154,8 @@ $semantic-dark: (
   "bg-backdrop": color.change($primitive-black, $alpha: 0.72),
   "bg-tooltip": primitive("neutral", 100),
   "bg-glass-privacy": color.change(primitive("neutral", 900), $alpha: 0.36),
+  "bg-qr-canvas": $primitive-white,
+  "fg-qr-code": primitive("neutral", 900),
 
   // Typography
   "text-primary": primitive("neutral", 50),
@@ -205,7 +209,7 @@ $semantic-dark: (
   "status-info": primitive("info", 400),
   "status-info-bg": primitive("info", 900),
   "status-info-text": primitive("info", 200),
-  "status-info-border": primitive("info", 700),
+  "status-info-border": primitive("info", 500),
 
   // Inverse Surfaces & Signature Brand Gradients
   "bg-inverse-deep": $primitive-inverse-forest-dark,

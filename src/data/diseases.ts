@@ -72,47 +72,66 @@ export function getDiseasesByPillar(pillar: DiseasePillar): DiseaseCondition[] {
   return DISEASES.filter((disease) => disease.pillar === pillar);
 }
 
-export function getAvailableLetters(): AlphabetLetter[] {
+export function computeAvailableLetters(
+  diseases: readonly DiseaseCondition[],
+): AlphabetLetter[] {
   const letters = new Set<AlphabetLetter>();
-  for (const disease of DISEASES) {
+  for (const disease of diseases) {
     letters.add(disease.letter);
   }
   return ALPHABET_LETTERS.filter((letter) => letters.has(letter));
 }
 
-export function getLetterCounts(): Record<AlphabetLetter, number> {
+export function getAvailableLetters(): AlphabetLetter[] {
+  return computeAvailableLetters(DISEASES);
+}
+
+export function computeLetterCounts(
+  diseases: readonly DiseaseCondition[],
+): Record<AlphabetLetter, number> {
   const counts = {} as Record<AlphabetLetter, number>;
   for (const letter of ALPHABET_LETTERS) {
     counts[letter] = 0;
   }
-  for (const disease of DISEASES) {
+  for (const disease of diseases) {
     counts[disease.letter] += 1;
   }
   return counts;
 }
 
-export function getPillarCounts(): Record<DiseasePillar, number> {
+export function getLetterCounts(): Record<AlphabetLetter, number> {
+  return computeLetterCounts(DISEASES);
+}
+
+export function computePillarCounts(
+  diseases: readonly DiseaseCondition[],
+): Record<DiseasePillar, number> {
   const counts = {} as Record<DiseasePillar, number>;
   for (const pillar of DISEASE_PILLARS) {
     counts[pillar] = 0;
   }
-  for (const disease of DISEASES) {
+  for (const disease of diseases) {
     counts[disease.pillar] += 1;
   }
   return counts;
 }
 
-export function getRelatedDiseases(
+export function getPillarCounts(): Record<DiseasePillar, number> {
+  return computePillarCounts(DISEASES);
+}
+
+export function computeRelatedDiseases(
+  diseases: readonly DiseaseCondition[],
   current: DiseaseCondition,
   limit = 3,
 ): DiseaseCondition[] {
-  const samePillar = DISEASES.filter(
+  const samePillar = diseases.filter(
     (item) => item.slug !== current.slug && item.pillar === current.pillar,
   );
   if (samePillar.length >= limit) {
     return samePillar.slice(0, limit);
   }
-  const sameCategory = DISEASES.filter(
+  const sameCategory = diseases.filter(
     (item) =>
       item.slug !== current.slug &&
       item.pillar !== current.pillar &&
@@ -122,11 +141,18 @@ export function getRelatedDiseases(
   if (combined.length >= limit) {
     return combined.slice(0, limit);
   }
-  const fallback = DISEASES.filter(
+  const fallback = diseases.filter(
     (item) =>
       item.slug !== current.slug &&
       item.pillar !== current.pillar &&
       item.category !== current.category,
   );
   return [...combined, ...fallback].slice(0, limit);
+}
+
+export function getRelatedDiseases(
+  current: DiseaseCondition,
+  limit = 3,
+): DiseaseCondition[] {
+  return computeRelatedDiseases(DISEASES, current, limit);
 }

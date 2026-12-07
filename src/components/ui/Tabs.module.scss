@@ -36,7 +36,7 @@
 .underlineWrap {
   display: flex;
   width: 100%;
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: var(--border-width-thin) solid var(--border-default);
 
   .tablist {
     gap: var(--space-2);
@@ -47,12 +47,15 @@
   padding: var(--space-1);
   border-radius: var(--radius-xl);
   background-color: var(--bg-surface-subtle);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
 }
 
 .indicator {
   position: absolute;
   pointer-events: none;
+  width: var(--tab-indicator-width, 0);
+  transform: translateX(var(--tab-indicator-left, 0));
+  opacity: 0;
   transition:
     transform var(--duration-normal) var(--easing-smooth),
     width var(--duration-normal) var(--easing-smooth),
@@ -63,10 +66,14 @@
   }
 }
 
+.indicatorReady {
+  opacity: 1;
+}
+
 .indicatorUnderline {
   bottom: 0;
   left: 0;
-  height: 2px;
+  height: var(--border-width-medium);
   border-radius: var(--radius-full);
   background-color: var(--action-primary-default);
 }
@@ -77,7 +84,7 @@
   left: 0;
   border-radius: var(--radius-lg);
   background-color: var(--bg-surface-default);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   box-shadow: var(--shadow-sm);
 }
 
@@ -104,8 +111,8 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--border-focus);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--border-focus);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-md);
   }
 

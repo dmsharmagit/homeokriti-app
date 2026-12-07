@@ -80,7 +80,7 @@
   flex-shrink: 0;
   overflow: hidden;
   background-color: var(--bg-brand-subtle);
-  border: 1px solid var(--border-brand);
+  border: var(--border-width-thin) solid var(--border-brand);
   box-shadow: var(--shadow-sm);
 }
 

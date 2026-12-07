@@ -1,7 +1,7 @@
 /**
  * Homeokriti Sections — Global Responsive Navbar Organism
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 "use client";
 
@@ -30,9 +30,8 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   { label: "Home", href: "/" },
   { label: "A–Z Treatments", href: "/treatments", matchPrefix: "/treatments" },
   { label: "Healing Approach", href: "/#healing-approach" },
-  { label: "About Doctor", href: "/#about-doctor" },
+  { label: "Why Homeokriti", href: "/#why-homeokriti" },
   { label: "Patient Stories", href: "/#patient-stories" },
-  { label: "Design System", href: "/design-system", matchPrefix: "/design-system" },
 ];
 
 interface NavLinksViewProps {

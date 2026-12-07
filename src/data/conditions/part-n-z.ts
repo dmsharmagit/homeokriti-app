@@ -1094,8 +1094,8 @@ export const CONDITIONS_N_TO_Z: readonly DiseaseCondition[] = [
           "Heavy rectal bleeding, fever, dehydration, or severe abdominal distension needs immediate emergency care.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.oncologySupport.src,
-    imageAlt: MEDIA_ASSETS.oncologySupport.alt,
+    imageUrl: MEDIA_ASSETS.digestiveGut.src,
+    imageAlt: MEDIA_ASSETS.digestiveGut.alt,
     testimonialCategory: "Allergies",
   },
 
@@ -1146,8 +1146,8 @@ export const CONDITIONS_N_TO_Z: readonly DiseaseCondition[] = [
           "Sudden unilateral calf swelling, redness, warmth, or skin ulceration requires immediate Doppler ultrasound.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.sportsRunner.src,
-    imageAlt: MEDIA_ASSETS.sportsRunner.alt,
+    imageUrl: MEDIA_ASSETS.wellnessCare.src,
+    imageAlt: MEDIA_ASSETS.wellnessCare.alt,
     testimonialCategory: "Migraine",
   },
   {
@@ -1295,8 +1295,8 @@ export const CONDITIONS_N_TO_Z: readonly DiseaseCondition[] = [
           "Oral drops commonly shorten viral resolution cleanly within 6–14 weeks without scary procedures.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.pediatricInfant.src,
-    imageAlt: MEDIA_ASSETS.pediatricInfant.alt,
+    imageUrl: MEDIA_ASSETS.skinDermatology.src,
+    imageAlt: MEDIA_ASSETS.skinDermatology.alt,
     testimonialCategory: "Skin & Psoriasis",
   },
 
@@ -1399,8 +1399,8 @@ export const CONDITIONS_N_TO_Z: readonly DiseaseCondition[] = [
           "Yes, treating household contacts and sanitizing shared linens prevents ping-pong reinfection.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.immunityVitality.src,
-    imageAlt: MEDIA_ASSETS.immunityVitality.alt,
+    imageUrl: MEDIA_ASSETS.skinDermatology.src,
+    imageAlt: MEDIA_ASSETS.skinDermatology.alt,
     testimonialCategory: "Skin & Psoriasis",
   },
 

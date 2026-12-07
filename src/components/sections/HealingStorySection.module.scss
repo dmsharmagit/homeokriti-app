@@ -13,7 +13,7 @@
   width: 100%;
   padding: var(--space-6);
   background-color: var(--bg-surface-default);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-md);
 
@@ -85,7 +85,7 @@
   padding: var(--space-1);
   border-radius: var(--radius-xl);
   background-color: var(--bg-surface-subtle);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
 }
 
 .modeButton {
@@ -108,8 +108,8 @@
     box-shadow var(--duration-normal) var(--easing-smooth);
 
   &:focus-visible {
-    outline: 2px solid var(--border-focus);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--border-focus);
+    outline-offset: var(--focus-ring-offset);
   }
 
   @include md {
@@ -127,7 +127,7 @@
 .modeActiveSuppression {
   background-color: var(--status-warning-bg);
   color: var(--status-warning-text);
-  border: 1px solid var(--status-warning-border);
+  border: var(--border-width-thin) solid var(--status-warning-border);
   font-weight: var(--font-weight-bold);
   box-shadow: var(--shadow-sm);
 }
@@ -155,7 +155,7 @@
   padding: var(--space-5);
   border-radius: var(--radius-xl);
   background-color: var(--bg-surface-subtle);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
 }
 
 .curveHeader {
@@ -273,7 +273,7 @@
   gap: var(--space-5);
   padding: var(--space-6);
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border-brand);
+  border: var(--border-width-thin) solid var(--border-brand);
   background-color: var(--bg-brand-subtle);
   animation: stageSwap var(--duration-normal) var(--easing-smooth);
 
@@ -338,7 +338,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--border-brand);
+  border-top: var(--border-width-thin) solid var(--border-brand);
 }
 
 .spotlightSuppression .playerControls {
@@ -376,14 +376,14 @@
   gap: var(--space-2);
   padding: var(--space-4);
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   background-color: var(--bg-surface-subtle);
   text-align: left;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--border-focus);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--border-focus);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -415,7 +415,7 @@
   height: var(--space-8);
   border-radius: var(--radius-full);
   background-color: var(--bg-surface-default);
-  border: 1px solid var(--border-strong);
+  border: var(--border-width-thin) solid var(--border-strong);
   color: var(--text-secondary);
   font-family: var(--font-heading);
   font-size: var(--text-xs);

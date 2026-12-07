@@ -13,7 +13,7 @@
   width: 100%;
   padding: var(--space-3) var(--space-4);
   background-color: var(--bg-surface-default);
-  border-top: 1px solid var(--border-default);
+  border-top: var(--border-width-thin) solid var(--border-default);
   box-shadow: var(--shadow-lg);
 }
 
@@ -32,7 +32,7 @@
 .previewFrame {
   max-width: 24rem;
   margin-inline: auto;
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-2xl);
   overflow: hidden;
   background-color: var(--bg-app);
@@ -45,7 +45,7 @@
   justify-content: space-between;
   padding: var(--space-3) var(--space-4);
   background-color: var(--bg-surface-subtle);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: var(--border-width-thin) solid var(--border-subtle);
   font-size: var(--text-xs);
   font-weight: var(--font-weight-medium);
   color: var(--text-muted);

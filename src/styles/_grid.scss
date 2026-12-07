@@ -14,6 +14,7 @@
 // Strict 4px Baseline Spacing Scale ($space-1: 0.25rem -> $space-32: 8rem)
 // -----------------------------------------------------------------------------
 $space-0: 0;
+$space-0-5: 0.125rem; // 2px optical micro-alignment
 $space-1: 0.25rem;   // 4px
 $space-2: 0.5rem;    // 8px
 $space-3: 0.75rem;   // 12px
@@ -35,6 +36,7 @@ $space-32: 8rem;     // 128px
 
 $spacing-scale: (
   0: $space-0,
+  "0-5": $space-0-5,
   1: $space-1,
   2: $space-2,
   3: $space-3,
@@ -77,6 +79,21 @@ $radius-scale: (
 );
 
 // -----------------------------------------------------------------------------
+// Hairline Border, Focus Ring & Optical Micro Tokens (Single Source of Truth)
+// -----------------------------------------------------------------------------
+$hairline-tokens: (
+  "border-width-thin": 1px,
+  "border-width-medium": 2px,
+  "border-width-thick": 0.25rem,
+  "accent-bar-height": 0.1875rem,
+  "focus-ring-width": 2px,
+  "focus-ring-offset": 2px,
+  "focus-ring-inset": -2px,
+  "blur-sm": 0.25rem,
+  "blur-md": 0.5rem,
+);
+
+// -----------------------------------------------------------------------------
 // Mobile-First Breakpoints & Responsive Mixins (sm, md, lg, xl)
 // -----------------------------------------------------------------------------
 $breakpoints: (
@@ -98,6 +115,14 @@ $container-max-width: map.get($breakpoints, "xl");
   }
 
   @media (min-width: $min-width) {
+    @content;
+  }
+}
+
+/// Alias matching design-system naming for upward responsive media queries.
+/// @param {String} $breakpoint - One of "sm", "md", "lg", "xl"
+@mixin media-up($breakpoint) {
+  @include respond-to($breakpoint) {
     @content;
   }
 }

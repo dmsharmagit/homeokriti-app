@@ -1,7 +1,7 @@
 /**
  * Homeokriti A–Z Treatments Directory Route (/treatments)
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-04
  */
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -9,21 +9,50 @@ import { BookOpenIcon, LeafIcon } from "@/components/icons";
 import { ConversionCTASection } from "@/components/sections";
 import { Badge, Breadcrumbs, Skeleton } from "@/components/ui";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
-import { DISEASES } from "@/data/diseases";
+import { DISEASE_PILLARS } from "@/data/diseases";
+import { MEDIA_ASSETS } from "@/data/mediaAssets";
+import { getAllDiseases } from "@/lib/contentService";
 import { TreatmentsDirectory } from "./TreatmentsDirectory";
-import styles from "./page.module.scss";
 
-export const metadata: Metadata = {
-  title: "A–Z Homeopathy Treatments Directory",
-  description: `Explore ${DISEASES.length} authentic classical constitutional homeopathy guides from A to Z—covering skin, respiratory, hormonal, digestive, joint, and sleep conditions.`,
-  alternates: {
-    canonical: `${CLINIC_CONFIG.siteUrl}/treatments`,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const diseases = await getAllDiseases();
+  const canonicalUrl = `${CLINIC_CONFIG.siteUrl}/treatments`;
+  const title = `A–Z Homeopathy Treatments Directory (${diseases.length} Conditions)`;
+  const description = `Explore ${diseases.length} classical and integrative homeopathy treatment guides across A–Z by ${CLINIC_CONFIG.leadPhysician.displayTitle} in ${CLINIC_CONFIG.address.shortDisplay}—covering ${DISEASE_PILLARS.join(", ")}.`;
+
+  return {
+    title,
+    description,
+    keywords: [
+      "A to Z homeopathy treatments",
+      CLINIC_CONFIG.leadPhysician.name,
+      "constitutional homeopathy directory",
+      ...DISEASE_PILLARS,
+      "Faridabad homeopathy clinic",
+    ],
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      type: "website",
+      url: canonicalUrl,
+      title: `${title} | ${CLINIC_CONFIG.clinicLegalName}`,
+      description,
+      images: [
+        {
+          url: MEDIA_ASSETS.botanicalRemedies.src,
+          width: MEDIA_ASSETS.botanicalRemedies.width,
+          height: MEDIA_ASSETS.botanicalRemedies.height,
+          alt: MEDIA_ASSETS.botanicalRemedies.alt,
+        },
+      ],
+    },
+  };
+}
 
 function DirectoryFallback() {
   return (
-    <div className={styles.skeletonFallback} aria-label="Loading treatments">
+    <div className="hk-skeleton-fallback" aria-label="Loading treatments">
       <Skeleton variant="card" />
       <Skeleton variant="card" />
       <Skeleton variant="card" />
@@ -31,10 +60,12 @@ function DirectoryFallback() {
   );
 }
 
-export default function TreatmentsPage() {
+export default async function TreatmentsPage() {
+  const diseases = await getAllDiseases();
+
   return (
-    <main className={styles.main}>
-      <div className={styles.pageStack}>
+    <main className="hk-page-padded">
+      <div className="hk-page-stack">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
@@ -42,29 +73,30 @@ export default function TreatmentsPage() {
           ]}
         />
 
-        <section aria-labelledby="treatments-heading" className={styles.heroCard}>
-          <div className={styles.heroBadgeRow}>
+        <section aria-labelledby="treatments-heading" className="hk-hero-card">
+          <div className="hk-eyebrow-row">
             <Badge variant="brand" icon={<BookOpenIcon size={14} />}>
               A&ndash;Z Condition Reference
             </Badge>
             <Badge variant="gold" icon={<LeafIcon size={14} />}>
-              {DISEASES.length} Integrative &amp; Constitutional Guides
+              {diseases.length} Integrative &amp; Constitutional Guides
             </Badge>
           </div>
 
-          <h1 id="treatments-heading" className={styles.pageTitle}>
+          <h1 id="treatments-heading" className="hk-page-title">
             A&ndash;Z Classical &amp; Integrative Homeopathy Treatments
           </h1>
 
-          <p className={styles.pageLead}>
-            Browse {DISEASES.length} conditions alphabetically from A to Z, filter
-            by clinical care pillar (including Critical Supportive Care and Growth,
-            Weight &amp; Sports), or search by symptom.
+          <p className="hk-page-lead">
+            Filter all {diseases.length} conditions led by{" "}
+            <strong>{CLINIC_CONFIG.leadPhysician.displayTitle}</strong>{" "}
+            alphabetically from A to Z, by Clinical Care Pillar, specialty, or
+            live symptom search—instantaneously without page reloads.
           </p>
         </section>
 
         <Suspense fallback={<DirectoryFallback />}>
-          <TreatmentsDirectory />
+          <TreatmentsDirectory diseases={diseases} />
         </Suspense>
 
         <ConversionCTASection whatsAppHref={CLINIC_CONFIG.whatsAppHref} />

@@ -1,7 +1,7 @@
 // =============================================================================
 // Homeokriti Design System Showcase — Page Styles
 // Author: Mohit Sharma
-// Date: 2026-12-03
+// Date: 2026-12-07
 // =============================================================================
 
 @use "../../styles/grid" as *;
@@ -18,7 +18,7 @@
   top: 0;
   z-index: 30;
   background-color: var(--bg-surface-default);
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: var(--border-width-thin) solid var(--border-default);
   box-shadow: var(--shadow-sm);
 }
 
@@ -82,7 +82,7 @@
   font-weight: var(--font-weight-medium);
   color: var(--text-secondary);
   text-decoration: none;
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   background-color: var(--bg-surface-subtle);
   transition:
     border-color var(--duration-fast) var(--easing-standard),
@@ -113,7 +113,7 @@
   gap: var(--space-4);
   padding: var(--space-6);
   background-color: var(--bg-surface-default);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-md);
 
@@ -192,7 +192,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: var(--border-width-thin) solid var(--border-default);
 }
 
 .sectionEyebrow {
@@ -222,7 +222,7 @@
 
 .surfacePanel {
   background-color: var(--bg-surface-default);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-xl);
   padding: var(--space-5);
   box-shadow: var(--shadow-sm);
@@ -252,7 +252,7 @@
   gap: var(--space-4);
   padding: var(--space-5);
   background-color: var(--bg-surface-subtle);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-lg);
 }
 
@@ -276,7 +276,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--border-subtle);
+  border-top: var(--border-width-thin) solid var(--border-subtle);
 }
 
 .codePill {
@@ -286,7 +286,7 @@
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   background-color: var(--bg-surface-default);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   color: var(--text-secondary);
 }
 
@@ -335,7 +335,7 @@
   gap: var(--space-2);
   padding: var(--space-3);
   background-color: var(--bg-surface-default);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-lg);
 }
 
@@ -343,7 +343,7 @@
   height: var(--space-14);
   width: 100%;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
 }
 
 .swatchName {
@@ -374,6 +374,8 @@
 .swatchWarning { background-color: var(--status-warning); }
 .swatchError { background-color: var(--status-error); }
 .swatchInfo { background-color: var(--status-info); }
+.swatchInfoBg { background-color: var(--status-info-bg); }
+.swatchInfoBorder { background-color: var(--status-info-border); }
 .swatchInverseDeep { background-color: var(--bg-inverse-deep); }
 .swatchTextOnInverse { background-color: var(--text-on-inverse); }
 .swatchTextOnInverseMuted { background-color: var(--text-on-inverse-muted); }
@@ -405,7 +407,7 @@
   min-height: var(--space-32);
   padding: var(--space-5);
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
 }
 
 .gradientHeroMeshCard {
@@ -490,7 +492,7 @@
   min-height: calc(var(--space-24) * 2);
   padding: var(--space-6);
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   background-color: var(--bg-surface-default);
   box-shadow: var(--shadow-sm);
 }
@@ -562,7 +564,7 @@
   gap: var(--space-1);
   padding: var(--space-4);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   background-color: var(--bg-surface-subtle);
 }
 
@@ -588,7 +590,7 @@
   flex-direction: column;
   gap: var(--space-2);
   padding-block: var(--space-3);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: var(--border-width-thin) solid var(--border-subtle);
 
   &:last-child {
     border-bottom: 0;
@@ -691,7 +693,7 @@
   gap: var(--space-2);
   padding: var(--space-4);
   background-color: var(--bg-surface-subtle);
-  border: 1px solid var(--border-subtle);
+  border: var(--border-width-thin) solid var(--border-subtle);
   border-radius: var(--radius-lg);
 }
 
@@ -699,7 +701,7 @@
   width: var(--space-14);
   height: var(--space-14);
   background-color: var(--bg-brand-subtle);
-  border: 2px solid var(--action-primary-default);
+  border: var(--border-width-medium) solid var(--action-primary-default);
 }
 
 .radiusNone { border-radius: var(--radius-none); }
@@ -728,7 +730,7 @@
   padding: var(--space-5);
   border-radius: var(--radius-xl);
   background-color: var(--bg-surface-subtle);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
 }
 
 .pulseNodeWrap {
@@ -777,7 +779,7 @@
   gap: var(--space-2);
   padding: var(--space-4) var(--space-3);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   background-color: var(--bg-surface-default);
   color: var(--text-primary);
 
@@ -876,7 +878,7 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   background-color: var(--bg-surface-subtle);
 }
 
@@ -895,7 +897,7 @@
   padding: var(--space-4);
   border-radius: var(--radius-lg);
   background-color: var(--bg-surface-subtle);
-  border: 1px solid var(--border-subtle);
+  border: var(--border-width-thin) solid var(--border-subtle);
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
@@ -926,7 +928,7 @@
 }
 
 .organismPreviewBox {
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-2xl);
   overflow: hidden;
   box-shadow: var(--shadow-sm);

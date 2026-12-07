@@ -1,27 +1,53 @@
 /**
- * Homeokriti Sections — About Doctor Personal Branding Organism
+ * Homeokriti Sections — About Doctor & "Why Homeokriti" Authority Organism
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  *
- * Structured to showcase a primary lead physician while cleanly scaling
- * via `doctors` array when additional multi-specialty practitioners join.
+ * Combines Dr. Kritika Sharma's (BHMS, Panjab University, Chandigarh) clinical
+ * authority with 5 genuine "Why Patients Choose Homeokriti" differentiators
+ * and direct conversion actions into the global 4-step consultation drawer.
  */
-import Image from "next/image";
-import type { ReactNode } from "react";
+"use client";
+
+import type { CSSProperties, ReactNode } from "react";
 import {
+  ActivityIcon,
+  ArrowRightIcon,
+  CalendarIcon,
   CheckCircleIcon,
+  ClockIcon,
+  GlobeIcon,
   LeafIcon,
+  MapPinIcon,
   ShieldCheckIcon,
   SparklesIcon,
   StethoscopeIcon,
+  VideoIcon,
 } from "@/components/icons";
-import { Badge, BotanicalBackdrop, Reveal } from "@/components/ui";
-import { MEDIA_ASSETS } from "@/data/mediaAssets";
+import {
+  AlertBanner,
+  Badge,
+  BotanicalBackdrop,
+  Button,
+  ButtonLink,
+  ClinicalImage,
+  Reveal,
+} from "@/components/ui";
+import { useOptionalBooking } from "@/context/BookingContext";
+import { CLINIC_CONFIG } from "@/data/clinicConfig";
+import { DISEASES } from "@/data/diseases";
+import { DOCTORS, type DoctorProfile as RegistryDoctor } from "@/data/doctors";
 import { cn } from "@/lib/cn";
+import {
+  CONSULTATION_ONLY_DISCLAIMER,
+  getOnlineConsultationFee,
+} from "@/lib/slots";
 import styles from "./AboutDoctorSection.module.scss";
 
 export interface DoctorPillar {
+  index: string;
   title: string;
+  tag: string;
   description: string;
   icon: ReactNode;
 }
@@ -30,8 +56,9 @@ export interface DoctorProfile {
   id: string;
   name: string;
   role: string;
-  experienceBadge: string;
-  experienceSubtext: string;
+  credentialBadge: string;
+  locationLabel: string;
+  languages: readonly string[];
   portraitSrc: string;
   portraitAlt: string;
   credentials: readonly string[];
@@ -40,57 +67,95 @@ export interface DoctorProfile {
   pillars: readonly DoctorPillar[];
 }
 
-const DEFAULT_DOCTORS: readonly DoctorProfile[] = [
+export const WHY_HOMEOKRITI_DIFFERENTIATORS: readonly DoctorPillar[] = [
   {
-    id: "lead-physician",
-    name: "Dr. Aditi Sharma, MD (Hom.)",
-    role: "Lead Constitutional Homeopath & Clinical Director",
-    experienceBadge: "15+ Years Clinical Practice",
-    experienceSubtext: "12,000+ constitutional case evaluations completed",
-    portraitSrc: MEDIA_ASSETS.doctorPortrait.src,
-    portraitAlt: MEDIA_ASSETS.doctorPortrait.alt,
-    credentials: [
-      "BHMS (Gold Medalist)",
-      "MD (Homeopathy)",
-      "Classical Constitutional Care",
-      "Reg. Medical Practitioner",
-    ],
-    philosophyQuote:
-      "True healing never rushes to silence a symptom; it listens deeply to the whole individual so balance returns gently and stays.",
-    bio: "Combining classical Hahnemannian repertorization with modern clinical diagnostics, Dr. Sharma partners with patients across dermatology, hormonal wellness, respiratory allergies, and pediatric immunity—crafting safe, steroid-free care plans with clear milestones.",
-    pillars: [
-      {
-        title: "Individualized Dosing",
-        description:
-          "Every remedy potency and schedule is matched uniquely to your constitution, modalities, and sensitivity.",
-        icon: <LeafIcon size={18} />,
-      },
-      {
-        title: "Safe for All Ages",
-        description:
-          "Gentle, non-habit-forming globules suitable for infants, expectant mothers, adults, and seniors.",
-        icon: <ShieldCheckIcon size={18} />,
-      },
-      {
-        title: "Transparent Prognosis",
-        description:
-          "Honest recovery timelines, clear milestone tracking, and collaborative coordination with primary physicians.",
-        icon: <CheckCircleIcon size={18} />,
-      },
-    ],
+    index: "01",
+    title: "45–60 Min Deep Constitutional Profiling",
+    tag: "Unhurried Case-Taking",
+    description:
+      "Uncovering physical, emotional, genetic (miasmatic), and lifestyle root causes—never rushed 2-minute prescriptions.",
+    icon: <ClockIcon size={20} />,
+  },
+  {
+    index: "02",
+    title: "100% Classical, Steroid-Free & Non-Habit Forming",
+    tag: "Single-Remedy Precision",
+    description:
+      "Individualized single-remedy dilutions tailored to your unique constitution rather than generic patent mixtures.",
+    icon: <LeafIcon size={20} />,
+  },
+  {
+    index: "03",
+    title: "Safe Integrative Support Alongside Ongoing Care",
+    tag: "Zero Chemical Interaction",
+    description:
+      "Complements conventional and life-saving treatments in diabetes, hypertension, thyroid, and oncology recovery without chemical interactions.",
+    icon: <ShieldCheckIcon size={20} />,
+  },
+  {
+    index: "04",
+    title: "Honest Prognosis & Realistic Timelines",
+    tag: "Transparent Guidance",
+    description:
+      "Transparent clinical guidance on acute vs. chronic recovery stages, diet synergy, and lifestyle alignment.",
+    icon: <ActivityIcon size={20} />,
+  },
+  {
+    index: "05",
+    title: "Seamless Faridabad In-Clinic & Pan-India Video Care",
+    tag: "Clinic & Doorstep Courier",
+    description:
+      "Unified booking at Jawahar Colony, NIT, Faridabad or ₹100 online video consultation (consultation charges only) with doorstep courier support.",
+    icon: <VideoIcon size={20} />,
   },
 ];
 
+function mapRegistryDoctor(doc: RegistryDoctor): DoctorProfile {
+  return {
+    id: doc.id,
+    name: doc.name,
+    role: `${doc.role} • ${doc.clinicName}`,
+    credentialBadge: doc.credential,
+    locationLabel: doc.location,
+    languages: doc.languages,
+    portraitSrc: doc.portrait.src,
+    portraitAlt: `${doc.name}, ${doc.credential}`,
+    credentials: [doc.credential, ...doc.clinicalFocus],
+    philosophyQuote: doc.philosophyQuote,
+    bio: doc.bio,
+    pillars: WHY_HOMEOKRITI_DIFFERENTIATORS,
+  };
+}
+
 export interface AboutDoctorSectionProps {
-  /** Single or multi-specialty practitioner list (defaults to primary physician). */
+  /** Single or multi-specialty practitioner list (defaults to DOCTORS registry). */
   doctors?: readonly DoctorProfile[];
+  /** Optional A–Z condition count from Sanity/fallback contentService. */
+  diseaseCount?: number;
+  /** Optional click handler override for standalone previews. */
+  onBookConsultation?: () => void;
   className?: string;
 }
 
 export function AboutDoctorSection({
-  doctors = DEFAULT_DOCTORS,
+  doctors = DOCTORS.map(mapRegistryDoctor),
+  diseaseCount = DISEASES.length,
+  onBookConsultation,
   className,
 }: AboutDoctorSectionProps) {
+  const booking = useOptionalBooking();
+  const onlineFeeInr = getOnlineConsultationFee();
+  const differentiators =
+    doctors[0]?.pillars ?? WHY_HOMEOKRITI_DIFFERENTIATORS;
+
+  const handleBookClick = () => {
+    if (onBookConsultation) {
+      onBookConsultation();
+      return;
+    }
+    booking?.openBookingModal();
+  };
+
   return (
     <Reveal>
       <section
@@ -98,80 +163,179 @@ export function AboutDoctorSection({
         className={cn(styles.section, className)}
       >
         <BotanicalBackdrop variant="botanical-watermark" intensity="subtle" />
-        <div className={styles.multiList}>
-          {doctors.map((doctor, index) => (
-            <div key={doctor.id} className={styles.layoutGrid}>
-              <div className={styles.portraitStage}>
-                <div className={styles.portraitFrame}>
-                  <Image
-                    src={doctor.portraitSrc}
-                    alt={doctor.portraitAlt}
-                    fill
-                    sizes="(max-width: 1023px) 100vw, 40vw"
-                    className={styles.portraitImage}
-                  />
+
+        <div className={styles.innerStack}>
+          {/* Part A: Lead Physician Clinical Authority */}
+          <div className={styles.multiList}>
+            {doctors.map((doctor, index) => (
+              <div key={doctor.id} className={styles.layoutGrid}>
+                <div className={styles.portraitStage}>
+                  <div className={styles.portraitWrap}>
+                    <div className={styles.portraitFrame}>
+                      <ClinicalImage
+                        src={doctor.portraitSrc}
+                        alt={doctor.portraitAlt}
+                        fill
+                        sizes="(max-width: 1023px) 100vw, 40vw"
+                        className={styles.portraitImage}
+                      />
+                    </div>
+
+                    <div className={styles.floatingBadgeCard}>
+                      <span className={styles.floatingIcon} aria-hidden="true">
+                        <StethoscopeIcon size={20} />
+                      </span>
+                      <div>
+                        <p className={styles.floatingTitle}>
+                          {doctor.credentialBadge}
+                        </p>
+                        <p className={styles.floatingSub}>
+                          {doctor.locationLabel}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className={styles.authorityMetaRow}>
+                    <span className={styles.authorityChip}>
+                      <GlobeIcon size={14} />
+                      <span>{doctor.languages.join(" • ")}</span>
+                    </span>
+                    <span className={styles.authorityChip}>
+                      <MapPinIcon size={14} />
+                      <span>{CLINIC_CONFIG.address.shortDisplay}</span>
+                    </span>
+                  </div>
                 </div>
 
-                <div className={styles.floatingBadgeCard}>
-                  <span className={styles.floatingIcon} aria-hidden="true">
-                    <StethoscopeIcon size={20} />
-                  </span>
+                <div className={styles.contentColumn}>
+                  <div className={styles.eyebrowRow}>
+                    <Badge variant="brand" icon={<SparklesIcon size={14} />}>
+                      Meet Lead Physician
+                    </Badge>
+                    <Badge variant="info" size="sm">
+                      Panjab University (PU), Chandigarh
+                    </Badge>
+                  </div>
+
                   <div>
-                    <p className={styles.floatingTitle}>
-                      {doctor.experienceBadge}
-                    </p>
-                    <p className={styles.floatingSub}>
-                      {doctor.experienceSubtext}
-                    </p>
+                    <h2
+                      id={index === 0 ? "about-doctor-heading" : undefined}
+                      className={styles.nameHeading}
+                    >
+                      {doctor.name}
+                    </h2>
+                    <p className={styles.roleLine}>{doctor.role}</p>
+                  </div>
+
+                  <div className={styles.credentialsRow}>
+                    {doctor.credentials.map((credential) => (
+                      <Badge key={credential} variant="accent" size="sm">
+                        {credential}
+                      </Badge>
+                    ))}
+                  </div>
+
+                  <blockquote className={styles.quoteBlock}>
+                    &ldquo;{doctor.philosophyQuote}&rdquo;
+                  </blockquote>
+
+                  <p className={styles.bio}>{doctor.bio}</p>
+
+                  <div className={styles.ctaActionRow}>
+                    <Button
+                      variant="primary"
+                      size="md"
+                      leadingIcon={<CalendarIcon size={16} />}
+                      onClick={handleBookClick}
+                    >
+                      Book Consultation with Dr. Kritika
+                    </Button>
+                    <ButtonLink
+                      href="/treatments"
+                      variant="outline"
+                      size="md"
+                      trailingIcon={<ArrowRightIcon size={16} />}
+                    >
+                      Explore {diseaseCount} A&ndash;Z Conditions
+                    </ButtonLink>
                   </div>
                 </div>
               </div>
+            ))}
+          </div>
 
-              <div className={styles.contentColumn}>
+          {/* Part B: Why Patients Choose Homeokriti (5 Genuine Differentiators) */}
+          <div className={styles.whySection}>
+            <header className={styles.whyHeader}>
+              <div className={styles.whyHeaderText}>
                 <div className={styles.eyebrowRow}>
-                  <Badge variant="brand" icon={<SparklesIcon size={14} />}>
-                    Meet Your Physician
+                  <Badge variant="brand" icon={<CheckCircleIcon size={14} />}>
+                    Why Homeokriti
+                  </Badge>
+                  <Badge variant="info" size="sm">
+                    5 Clinical Standards
                   </Badge>
                 </div>
-
-                <div>
-                  <h2
-                    id={index === 0 ? "about-doctor-heading" : undefined}
-                    className={styles.nameHeading}
-                  >
-                    {doctor.name}
-                  </h2>
-                  <p className={styles.roleLine}>{doctor.role}</p>
-                </div>
-
-                <div className={styles.credentialsRow}>
-                  {doctor.credentials.map((credential) => (
-                    <Badge key={credential} variant="accent" size="sm">
-                      {credential}
-                    </Badge>
-                  ))}
-                </div>
-
-                <blockquote className={styles.quoteBlock}>
-                  &ldquo;{doctor.philosophyQuote}&rdquo;
-                </blockquote>
-
-                <p className={styles.bio}>{doctor.bio}</p>
-
-                <div className={styles.pillarsGrid}>
-                  {doctor.pillars.map((pillar) => (
-                    <article key={pillar.title} className={styles.pillarCard}>
-                      <span className={styles.pillarIcon} aria-hidden="true">
-                        {pillar.icon}
-                      </span>
-                      <h3 className={styles.pillarTitle}>{pillar.title}</h3>
-                      <p className={styles.pillarText}>{pillar.description}</p>
-                    </article>
-                  ))}
-                </div>
+                <h3 className={styles.whyTitle}>
+                  Why Patients Choose Homeokriti
+                </h3>
+                <p className={styles.whySubtitle}>
+                  Every case at Homeokriti combines classical Hahnemannian depth
+                  with transparent prognosis, steroid-free safety, and seamless
+                  in-clinic or pan-India video access.
+                </p>
               </div>
+            </header>
+
+            <div className={styles.whyGrid}>
+              {differentiators.map((item, idx) => (
+                <article
+                  key={item.title}
+                  style={{ "--card-order": idx } as CSSProperties}
+                  className={cn(
+                    styles.diffCard,
+                    idx < 3 ? styles.diffCardTop : styles.diffCardBottom,
+                    idx === 4 && styles.diffCardHighlight,
+                  )}
+                >
+                  <div className={styles.diffCardTopRow}>
+                    <div className={styles.diffIconGroup}>
+                      <span className={styles.diffIcon} aria-hidden="true">
+                        {item.icon}
+                      </span>
+                      <span className={styles.diffIndex}>{item.index}</span>
+                    </div>
+                    <Badge
+                      variant={idx === 2 ? "info" : "brand"}
+                      size="sm"
+                    >
+                      {item.tag}
+                    </Badge>
+                  </div>
+
+                  <div className={styles.diffCardBody}>
+                    <h4 className={styles.diffTitle}>{item.title}</h4>
+                    <p className={styles.diffText}>{item.description}</p>
+                  </div>
+                </article>
+              ))}
             </div>
-          ))}
+
+            <div className={styles.whyFooterBar}>
+              <AlertBanner
+                variant="info"
+                title={`Faridabad In-Clinic Visits & ₹${onlineFeeInr} Pan-India Video Consultations`}
+                className={styles.whyAlert}
+              >
+                In-Clinic visits at{" "}
+                <strong>{CLINIC_CONFIG.address.shortDisplay}</strong> and ₹
+                {onlineFeeInr} online video consultations with{" "}
+                <strong>{CLINIC_CONFIG.leadPhysician.displayTitle}</strong>.{" "}
+                {CONSULTATION_ONLY_DISCLAIMER}
+              </AlertBanner>
+            </div>
+          </div>
         </div>
       </section>
     </Reveal>

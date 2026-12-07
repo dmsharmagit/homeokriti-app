@@ -36,7 +36,7 @@
   &:hover {
     color: var(--text-brand);
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-underline-offset: var(--space-1);
   }
 }
 

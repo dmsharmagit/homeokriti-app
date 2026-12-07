@@ -48,6 +48,12 @@ export function Reveal({
     const node = ref.current;
     if (!node) return;
 
+    if (delay > 0) {
+      node.style.setProperty("--reveal-delay", `${delay}ms`);
+    } else {
+      node.style.removeProperty("--reveal-delay");
+    }
+
     if (
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
@@ -82,12 +88,11 @@ export function Reveal({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [once, threshold]);
+  }, [delay, once, threshold]);
 
   return (
     <div
       ref={ref}
-      style={delay > 0 ? { transitionDelay: `${delay}ms` } : undefined}
       className={cn(
         styles.reveal,
         DIRECTION_CLASS[direction],

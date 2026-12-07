@@ -83,3 +83,11 @@ export interface DiseaseCondition {
   testimonialCategory: Exclude<TestimonialCategory, "All Stories">;
   featured?: boolean;
 }
+
+export function badgeVariantForCareType(
+  careType: CareType,
+): "gold" | "accent" | "success" {
+  if (careType === "Integrative Supportive Care") return "gold";
+  if (careType === "Metabolic & Performance Program") return "accent";
+  return "success";
+}

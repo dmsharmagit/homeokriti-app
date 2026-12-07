@@ -7,6 +7,7 @@
 
 import { CalendarIcon, WhatsAppIcon } from "@/components/icons";
 import { Button } from "@/components/ui";
+import { CLINIC_CONFIG } from "@/data/clinicConfig";
 import { cn } from "@/lib/cn";
 import styles from "./MobileStickyBar.module.scss";
 
@@ -21,7 +22,7 @@ export interface MobileStickyBarProps {
 export function MobileStickyBar({
   preview = false,
   onBookClick,
-  whatsAppHref = "https://wa.me/919876543210",
+  whatsAppHref = CLINIC_CONFIG.whatsAppHref,
   className,
 }: MobileStickyBarProps) {
   const barContent = (

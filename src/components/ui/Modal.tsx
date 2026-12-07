@@ -1,7 +1,7 @@
 /**
  * Homeokriti UI — Accessible Modal Dialog & Slide-Over Drawer
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 "use client";
 
@@ -42,6 +42,25 @@ const SIZE_CLASS: Record<ModalSize, string> = {
   lg: styles.sizeLg,
 };
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'textarea:not([disabled])',
+  'select:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
+
+function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (element) =>
+      !element.hasAttribute("disabled") &&
+      element.getAttribute("aria-hidden") !== "true" &&
+      (element.offsetParent !== null || element.getClientRects().length > 0),
+  );
+}
+
 export function Modal({
   isOpen,
   onClose,
@@ -56,24 +75,71 @@ export function Modal({
 }: ModalProps) {
   const titleId = useId();
   const subtitleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const focusTimer = window.setTimeout(() => {
-      closeButtonRef.current?.focus();
+      const panel = panelRef.current;
+      if (!panel) return;
+      if (panel.contains(document.activeElement)) return;
+      if (closeButtonRef.current) {
+        closeButtonRef.current.focus();
+      } else {
+        panel.focus();
+      }
     }, 20);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const panel = panelRef.current;
+      if (!panel) return;
+
+      const focusables = getFocusableElements(panel);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+
+      const firstFocusable = focusables[0];
+      const lastFocusable = focusables[focusables.length - 1];
+      const activeElement = document.activeElement;
+
+      if (!panel.contains(activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? lastFocusable : firstFocusable).focus();
+        return;
+      }
+
+      if (event.shiftKey && activeElement === firstFocusable) {
+        event.preventDefault();
+        lastFocusable.focus();
+      } else if (!event.shiftKey && activeElement === lastFocusable) {
+        event.preventDefault();
+        firstFocusable.focus();
       }
     };
 
@@ -82,9 +148,12 @@ export function Modal({
       window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      previousFocusRef.current?.focus();
+      const previousFocus = previousFocusRef.current;
+      if (previousFocus && previousFocus.isConnected) {
+        previousFocus.focus();
+      }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const isDrawer = mode === "drawer";
 
@@ -95,7 +164,7 @@ export function Modal({
       inert={!isOpen ? true : undefined}
       onMouseDown={(event) => {
         if (closeOnBackdropClick && event.target === event.currentTarget) {
-          onClose();
+          onCloseRef.current();
         }
       }}
       className={cn(
@@ -105,6 +174,8 @@ export function Modal({
       )}
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -131,7 +202,7 @@ export function Modal({
           <button
             ref={closeButtonRef}
             type="button"
-            onClick={onClose}
+            onClick={() => onCloseRef.current()}
             aria-label="Close dialog"
             className={styles.closeButton}
           >

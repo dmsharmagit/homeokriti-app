@@ -1,12 +1,12 @@
 /**
  * Homeokriti Sections — Multi-Column Enterprise Footer Organism
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   ArrowRightIcon,
   ClockIcon,
@@ -41,6 +41,7 @@ export interface FooterProps {
 
 export function Footer({ logoSrc, className }: FooterProps) {
   const [isMapOpen, setIsMapOpen] = useState(false);
+  const handleCloseMap = useCallback(() => setIsMapOpen(false), []);
 
   return (
     <footer className={cn(styles.footer, className)}>
@@ -50,13 +51,14 @@ export function Footer({ logoSrc, className }: FooterProps) {
           <div className={styles.brandCol}>
             <BrandLogo
               size="md"
-              tagline="Holistic Homeopathy"
+              tagline={CLINIC_CONFIG.tagline}
               logoSrc={logoSrc}
             />
             <p className={styles.mission}>
-              Homeokriti blends classical constitutional homeopathy with calm,
-              unhurried clinical care—restoring root-cause balance naturally for
-              individuals and families without steroidal side effects.
+              {CLINIC_CONFIG.clinicLegalName} in {CLINIC_CONFIG.address.shortDisplay}, led
+              by {CLINIC_CONFIG.leadPhysician.name} ({CLINIC_CONFIG.leadPhysician.shortCredential}),
+              delivers classical constitutional and safe integrative homeopathic
+              care without steroidal side effects.
             </p>
             <div className={styles.trustBadges}>
               <Badge variant="brand" size="sm" icon={<LeafIcon size={12} />}>
@@ -95,8 +97,8 @@ export function Footer({ logoSrc, className }: FooterProps) {
                   <ClockIcon size={16} />
                 </span>
                 <div>
-                  <p className={styles.hoursLabel}>Monday &ndash; Saturday</p>
-                  <p>10:00 AM &ndash; 2:00 PM &bull; 4:30 PM &ndash; 7:30 PM</p>
+                  <p className={styles.hoursLabel}>{CLINIC_CONFIG.hours.clinicDays}</p>
+                  <p>{CLINIC_CONFIG.hours.clinicTimes}</p>
                 </div>
               </div>
 
@@ -106,7 +108,7 @@ export function Footer({ logoSrc, className }: FooterProps) {
                 </span>
                 <div>
                   <p className={styles.hoursLabel}>Sunday Telehealth</p>
-                  <p>Pre-booked online video consultations</p>
+                  <p>{CLINIC_CONFIG.hours.sundayTelehealth}</p>
                 </div>
               </div>
             </div>
@@ -154,31 +156,35 @@ export function Footer({ logoSrc, className }: FooterProps) {
 
           <div className={styles.copyrightRow}>
             <p>&copy; 2026 Homeokriti Clinic. All rights reserved.</p>
-            <p>Design System &amp; Architecture by Mohit Sharma</p>
+            <p>
+              {CLINIC_CONFIG.leadPhysician.displayTitle} &bull;{" "}
+              {CLINIC_CONFIG.address.shortDisplay}
+            </p>
           </div>
         </div>
       </div>
 
       <Modal
         isOpen={isMapOpen}
-        onClose={() => setIsMapOpen(false)}
+        onClose={handleCloseMap}
         title="Homeokriti Clinic Directions"
-        subtitle="Suite 204, Serenity Medical Plaza, Sector 18, New Delhi"
+        subtitle={CLINIC_CONFIG.address.fullDisplay}
         size="sm"
         footer={
-          <Button variant="primary" onClick={() => setIsMapOpen(false)}>
+          <Button variant="primary" onClick={handleCloseMap}>
             Close Directions
           </Button>
         }
       >
-        <AlertBanner variant="brand" title="Accessible Clinic Entrance">
-          Ground-floor elevator access, dedicated patient parking behind Block B,
-          and 3 minutes from Sector 18 Metro Gate 2.
+        <AlertBanner variant="brand" title={CLINIC_CONFIG.address.shortDisplay}>
+          Located in Jawahar Colony, NIT, Faridabad, Haryana. Consultations with{" "}
+          <strong>{CLINIC_CONFIG.leadPhysician.displayTitle}</strong> are
+          available both in-person and worldwide via HD video telehealth.
         </AlertBanner>
         <p>
           Prefer remote care? Select &ldquo;Online Video Consultation&rdquo;
-          during booking and sealed remedies will be dispatched via tracked
-          courier within 24 hours.
+          inside the 4-step consultation drawer and sealed remedies are
+          dispatched via tracked courier across India and internationally.
         </p>
       </Modal>
     </footer>

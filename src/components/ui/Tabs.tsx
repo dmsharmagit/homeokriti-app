@@ -58,6 +58,7 @@ export function Tabs({
 }: TabsProps) {
   const baseId = useId();
   const listRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const firstEnabledId =
@@ -66,23 +67,24 @@ export function Tabs({
   const [uncontrolledId, setUncontrolledId] = useState(
     defaultActiveId ?? firstEnabledId,
   );
-  const [indicatorStyle, setIndicatorStyle] = useState<{
-    left: number;
-    width: number;
-    ready: boolean;
-  }>({ left: 0, width: 0, ready: false });
+  const [isIndicatorReady, setIsIndicatorReady] = useState(false);
 
   const isControlled = activeId !== undefined;
   const currentId = isControlled ? activeId : uncontrolledId;
 
   const updateIndicator = useCallback(() => {
     const activeButton = tabRefs.current[currentId];
-    if (!activeButton) return;
-    setIndicatorStyle({
-      left: activeButton.offsetLeft,
-      width: activeButton.offsetWidth,
-      ready: true,
-    });
+    const indicator = indicatorRef.current;
+    if (!activeButton || !indicator) return;
+    indicator.style.setProperty(
+      "--tab-indicator-width",
+      `${activeButton.offsetWidth}px`,
+    );
+    indicator.style.setProperty(
+      "--tab-indicator-left",
+      `${activeButton.offsetLeft}px`,
+    );
+    setIsIndicatorReady(true);
   }, [currentId]);
 
   useLayoutEffect(() => {
@@ -165,18 +167,15 @@ export function Tabs({
           className={styles.tablist}
         >
           <span
+            ref={indicatorRef}
             aria-hidden="true"
             className={cn(
               styles.indicator,
+              isIndicatorReady && styles.indicatorReady,
               variant === "underline"
                 ? styles.indicatorUnderline
                 : styles.indicatorPill,
             )}
-            style={{
-              width: `${indicatorStyle.width}px`,
-              transform: `translateX(${indicatorStyle.left}px)`,
-              opacity: indicatorStyle.ready ? 1 : 0,
-            }}
           />
 
           {items.map((item, index) => {

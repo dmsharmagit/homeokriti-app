@@ -1,26 +1,20 @@
 /**
- * Homeokriti A–Z Treatments Directory — Interactive Client Filter & Grid
+ * Homeokriti A–Z Treatments Directory — Instant Shallow-Synced Client Filter & Grid
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 "use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import {
-  ArrowRightIcon,
-  ClockIcon,
-  FilterIcon,
-  SearchIcon,
-} from "@/components/icons";
+import { FilterIcon, SearchIcon } from "@/components/icons";
 import {
   ALL_FILTER_VALUE,
   ALL_PILLAR_VALUE,
   AlphabetFilter,
   Badge,
   Button,
-  Card,
+  ConditionCard,
   Input,
   PillarFilter,
   Select,
@@ -31,15 +25,13 @@ import {
   DISEASE_CATEGORIES,
   DISEASE_PILLARS,
   DISEASES,
-  getAvailableLetters,
-  getLetterCounts,
-  getPillarCounts,
+  computeAvailableLetters,
+  computeLetterCounts,
+  computePillarCounts,
   type AlphabetLetter,
-  type CareType,
   type DiseaseCondition,
   type DiseasePillar,
 } from "@/data/diseases";
-import styles from "./page.module.scss";
 
 const ALL_CATEGORIES = "all";
 
@@ -59,38 +51,89 @@ function normalizePillarParam(raw: string | null): string {
     : ALL_PILLAR_VALUE;
 }
 
-function getCareBadgeVariant(
-  careType: CareType,
-): "gold" | "accent" | "brand" {
-  switch (careType) {
-    case "Integrative Supportive Care":
-      return "gold";
-    case "Metabolic & Performance Program":
-      return "accent";
-    case "Constitutional Treatment":
-    default:
-      return "brand";
-  }
+function normalizeCategoryParam(raw: string | null): string {
+  if (!raw) return ALL_CATEGORIES;
+  const trimmed = raw.trim();
+  return (DISEASE_CATEGORIES as readonly string[]).includes(trimmed)
+    ? trimmed
+    : ALL_CATEGORIES;
 }
 
-export function TreatmentsDirectory() {
-  const router = useRouter();
+export interface TreatmentsDirectoryProps {
+  /** Unified A–Z catalog from Sanity CMS or automatic local fallback. */
+  diseases?: readonly DiseaseCondition[];
+}
+
+export function TreatmentsDirectory({
+  diseases = DISEASES,
+}: TreatmentsDirectoryProps) {
   const searchParams = useSearchParams();
 
+  // Direct URL query reads keep A-Z / Pillar / Specialty synced with 0 server roundtrips
+  // whenever Next <Link> navigates or shallow window.history.replaceState runs.
   const selectedLetter = normalizeLetterParam(searchParams.get("letter"));
   const selectedPillar = normalizePillarParam(searchParams.get("pillar"));
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES);
+  const selectedCategory = normalizeCategoryParam(searchParams.get("category"));
+  const urlQuery = searchParams.get("q") ?? "";
+  const [searchDraft, setSearchDraft] = useState<string | null>(null);
+  const searchQuery = searchDraft ?? urlQuery;
 
-  const availableLetters = useMemo(() => getAvailableLetters(), []);
-  const letterCounts = useMemo(() => getLetterCounts(), []);
+  const syncShallowUrl = (
+    nextLetter: string,
+    nextPillar: string,
+    nextCategory: string,
+    nextQuery: string,
+  ) => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (nextLetter !== ALL_FILTER_VALUE) params.set("letter", nextLetter);
+    if (nextPillar !== ALL_PILLAR_VALUE) params.set("pillar", nextPillar);
+    if (nextCategory !== ALL_CATEGORIES) params.set("category", nextCategory);
+    if (nextQuery.trim()) params.set("q", nextQuery.trim());
+    const qs = params.toString();
+    const targetUrl = qs ? `/treatments?${qs}` : "/treatments";
+    window.history.replaceState(null, "", targetUrl);
+  };
+
+  const handleLetterSelect = (letter: string) => {
+    syncShallowUrl(letter, selectedPillar, selectedCategory, searchQuery);
+  };
+
+  const handlePillarSelect = (pillar: string) => {
+    syncShallowUrl(selectedLetter, pillar, selectedCategory, searchQuery);
+  };
+
+  const handleCategoryChange = (category: string) => {
+    syncShallowUrl(selectedLetter, selectedPillar, category, searchQuery);
+  };
+
+  const handleSearchChange = (nextQuery: string) => {
+    setSearchDraft(nextQuery);
+    syncShallowUrl(
+      selectedLetter,
+      selectedPillar,
+      selectedCategory,
+      nextQuery,
+    );
+  };
+
+  const handleResetFilters = () => {
+    setSearchDraft(null);
+    syncShallowUrl(ALL_FILTER_VALUE, ALL_PILLAR_VALUE, ALL_CATEGORIES, "");
+  };
+
+  const availableLetters = useMemo(
+    () => computeAvailableLetters(diseases),
+    [diseases],
+  );
+  const letterCounts = useMemo(() => computeLetterCounts(diseases), [diseases]);
   const pillarCounts = useMemo(() => {
-    const counts = getPillarCounts();
+    const counts = computePillarCounts(diseases);
     return {
-      [ALL_PILLAR_VALUE]: DISEASES.length,
+      [ALL_PILLAR_VALUE]: diseases.length,
       ...counts,
     } as Partial<Record<string, number>>;
-  }, []);
+  }, [diseases]);
 
   const categoryOptions: readonly SelectOption[] = useMemo(
     () => [
@@ -103,47 +146,10 @@ export function TreatmentsDirectory() {
     [],
   );
 
-  const updateUrlParams = (nextLetter: string, nextPillar: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextLetter === ALL_FILTER_VALUE) {
-      params.delete("letter");
-    } else {
-      params.set("letter", nextLetter);
-    }
-
-    if (nextPillar === ALL_PILLAR_VALUE) {
-      params.delete("pillar");
-    } else {
-      params.set("pillar", nextPillar);
-    }
-
-    const qs = params.toString();
-    router.replace(qs ? `/treatments?${qs}` : "/treatments", { scroll: false });
-  };
-
-  const handleLetterSelect = (letter: string) => {
-    updateUrlParams(letter, selectedPillar);
-  };
-
-  const handlePillarSelect = (pillar: string) => {
-    updateUrlParams(selectedLetter, pillar);
-  };
-
-  const handleResetFilters = () => {
-    setSearchQuery("");
-    setSelectedCategory(ALL_CATEGORIES);
-    if (
-      selectedLetter !== ALL_FILTER_VALUE ||
-      selectedPillar !== ALL_PILLAR_VALUE
-    ) {
-      router.replace("/treatments", { scroll: false });
-    }
-  };
-
   const filteredDiseases = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    return DISEASES.filter((disease) => {
+    return diseases.filter((disease) => {
       if (
         selectedLetter !== ALL_FILTER_VALUE &&
         disease.letter !== selectedLetter
@@ -167,29 +173,19 @@ export function TreatmentsDirectory() {
 
       if (!query) return true;
 
-      const matchesName = disease.name.toLowerCase().includes(query);
-      const matchesPillar = disease.pillar.toLowerCase().includes(query);
-      const matchesCareType = disease.careType.toLowerCase().includes(query);
-      const matchesCategory = disease.category.toLowerCase().includes(query);
-      const matchesSummary = disease.shortSummary.toLowerCase().includes(query);
-      const matchesIntegrative = disease.integrativeSupportNote
-        .toLowerCase()
-        .includes(query);
-      const matchesSymptoms = disease.commonSymptoms.some((symptom) =>
-        symptom.toLowerCase().includes(query),
-      );
-
       return (
-        matchesName ||
-        matchesPillar ||
-        matchesCareType ||
-        matchesCategory ||
-        matchesSummary ||
-        matchesIntegrative ||
-        matchesSymptoms
+        disease.name.toLowerCase().includes(query) ||
+        disease.pillar.toLowerCase().includes(query) ||
+        disease.careType.toLowerCase().includes(query) ||
+        disease.category.toLowerCase().includes(query) ||
+        disease.shortSummary.toLowerCase().includes(query) ||
+        disease.integrativeSupportNote.toLowerCase().includes(query) ||
+        disease.commonSymptoms.some((symptom) =>
+          symptom.toLowerCase().includes(query),
+        )
       );
     });
-  }, [searchQuery, selectedCategory, selectedLetter, selectedPillar]);
+  }, [diseases, searchQuery, selectedCategory, selectedLetter, selectedPillar]);
 
   const groupedByLetter = useMemo(() => {
     const map = new Map<AlphabetLetter, DiseaseCondition[]>();
@@ -214,14 +210,14 @@ export function TreatmentsDirectory() {
     <>
       <section
         aria-label="Filter A to Z Homeopathy Conditions"
-        className={styles.filterPanel}
+        className="hk-filter-panel"
       >
-        <div className={styles.controlsGrid}>
+        <div className="hk-controls-grid">
           <Input
             label="Search Condition, Symptom, or Program"
             placeholder="e.g., cancer support, diabetes, height, sports, psoriasis..."
             value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
+            onChange={(event) => handleSearchChange(event.target.value)}
             leadingIcon={<SearchIcon size={18} />}
           />
 
@@ -229,7 +225,7 @@ export function TreatmentsDirectory() {
             label="Filter by Clinical Specialty"
             options={categoryOptions}
             value={selectedCategory}
-            onChange={setSelectedCategory}
+            onChange={handleCategoryChange}
             leadingIcon={<FilterIcon size={18} />}
           />
         </div>
@@ -248,21 +244,17 @@ export function TreatmentsDirectory() {
           ariaLabel="Filter conditions by starting letter A through Z"
         />
 
-        <div className={styles.statusBar}>
-          <p className={styles.countText} aria-live="polite">
+        <div className="hk-status-bar">
+          <p className="hk-count-text" aria-live="polite">
             Showing{" "}
-            <span className={styles.countNumber}>{filteredDiseases.length}</span>{" "}
+            <span className="hk-count-number">{filteredDiseases.length}</span>{" "}
             {filteredDiseases.length === 1 ? "condition" : "conditions"} of{" "}
-            {DISEASES.length} total guides
-            {selectedPillar !== ALL_PILLAR_VALUE
-              ? ` in ${selectedPillar}`
-              : ""}
+            {diseases.length} total guides
+            {selectedPillar !== ALL_PILLAR_VALUE ? ` in ${selectedPillar}` : ""}
             {selectedLetter !== ALL_FILTER_VALUE
               ? ` starting with "${selectedLetter}"`
               : ""}
-            {selectedCategory !== ALL_CATEGORIES
-              ? ` · ${selectedCategory}`
-              : ""}
+            {selectedCategory !== ALL_CATEGORIES ? ` · ${selectedCategory}` : ""}
           </p>
 
           {hasActiveFilters ? (
@@ -278,83 +270,49 @@ export function TreatmentsDirectory() {
       </section>
 
       {groupedByLetter.length > 0 ? (
-        <div className={styles.groupsStack}>
-          {groupedByLetter.map(([letter, items]) => (
+        <div
+          key={`${selectedLetter}-${selectedPillar}-${selectedCategory}`}
+          className="hk-groups-stack"
+        >
+          {groupedByLetter.map(([letter, items], groupIndex) => (
             <section
               key={letter}
               aria-labelledby={`letter-heading-${letter}`}
-              className={styles.letterGroup}
+              className="hk-letter-group"
             >
-              <div className={styles.letterHeadingRow}>
-                <span id={`letter-heading-${letter}`} className={styles.letterPill}>
+              <div className="hk-letter-heading-row">
+                <span id={`letter-heading-${letter}`} className="hk-letter-pill">
                   {letter}
                 </span>
-                <span className={styles.letterMeta}>
-                  {items.length} {items.length === 1 ? "condition" : "conditions"}
+                <span className="hk-letter-meta">
+                  {items.length}{" "}
+                  {items.length === 1 ? "condition" : "conditions"}
                 </span>
               </div>
 
-              <div className={styles.cardsGrid}>
-                {items.map((disease) => (
-                  <Link
+              <div className="hk-conditions-grid-compact">
+                {items.map((disease, itemIndex) => (
+                  <ConditionCard
                     key={disease.slug}
-                    href={`/treatments/${disease.slug}`}
-                    className={styles.cardLink}
-                  >
-                    <Card
-                      hoverable
-                      elevation="sm"
-                      image={{
-                        src: disease.imageUrl,
-                        alt: disease.imageAlt,
-                        aspectRatio: "16/9",
-                        overlayBadge: (
-                          <Badge
-                            variant={getCareBadgeVariant(disease.careType)}
-                            size="sm"
-                          >
-                            {disease.careType}
-                          </Badge>
-                        ),
-                      }}
-                      eyebrow={`${disease.pillar} · ${disease.category}`}
-                      title={disease.name}
-                      badge={
-                        <Badge variant="accent" size="sm">
-                          {disease.letter}
-                        </Badge>
-                      }
-                      footer={
-                        <div className={styles.cardFooter}>
-                          <span className={styles.cardFooterMeta}>
-                            <ClockIcon size={14} />
-                            <span>View treatment guide</span>
-                          </span>
-                          <ArrowRightIcon size={16} />
-                        </div>
-                      }
-                      className={styles.conditionCard}
-                    >
-                      <p className={styles.cardSummary}>
-                        {disease.shortSummary}
-                      </p>
-                    </Card>
-                  </Link>
+                    disease={disease}
+                    showTimeline={false}
+                    staggerIndex={groupIndex * 2 + itemIndex}
+                  />
                 ))}
               </div>
             </section>
           ))}
         </div>
       ) : (
-        <div className={styles.emptyState}>
-          <h2 className={styles.emptyTitle}>No matching conditions found</h2>
-          <p className={styles.emptyText}>
-            Try clearing your search keyword or switching filters back to &ldquo;All
-            Care&rdquo; and &ldquo;All&rdquo; letters to explore all {DISEASES.length}{" "}
-            integrative homeopathy guides.
+        <div className="hk-empty-state">
+          <h2 className="hk-empty-title">No matching conditions found</h2>
+          <p className="hk-empty-text">
+            Try clearing your search keyword or switching filters back to
+            &ldquo;All Care&rdquo; and &ldquo;All&rdquo; letters to explore all{" "}
+            {diseases.length} classical &amp; integrative homeopathy guides.
           </p>
           <Button variant="primary" onClick={handleResetFilters}>
-            Show All {DISEASES.length} Conditions
+            Show All {diseases.length} Conditions
           </Button>
         </div>
       )}

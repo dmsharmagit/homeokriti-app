@@ -129,8 +129,8 @@ export function HomeokritiMethodSection({
                 {CLINIC_CONFIG.leadPhysician.name}
               </p>
               <p className={styles.crestMeta}>
-                {CLINIC_CONFIG.leadPhysician.experience} &bull;{" "}
-                {CLINIC_CONFIG.leadPhysician.casesHandled}
+                {CLINIC_CONFIG.leadPhysician.credential} &bull;{" "}
+                {CLINIC_CONFIG.address.shortDisplay}
               </p>
             </div>
           </header>

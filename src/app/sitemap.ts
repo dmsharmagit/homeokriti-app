@@ -1,13 +1,16 @@
 /**
  * Homeokriti Dynamic XML Sitemap (/sitemap.xml)
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 import type { MetadataRoute } from "next";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
-import { DISEASES } from "@/data/diseases";
+import { getAllDiseases } from "@/lib/contentService";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const diseases = await getAllDiseases();
+
+  // Public SEO routes only (/clinic-desk, /design-system and /api/* are intentionally excluded)
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: CLINIC_CONFIG.siteUrl,
@@ -21,19 +24,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
-    {
-      url: `${CLINIC_CONFIG.siteUrl}/design-system`,
-      lastModified: CLINIC_CONFIG.lastUpdatedIso,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
   ];
 
-  const diseaseRoutes: MetadataRoute.Sitemap = DISEASES.map((disease) => ({
+  const diseaseRoutes: MetadataRoute.Sitemap = diseases.map((disease) => ({
     url: `${CLINIC_CONFIG.siteUrl}/treatments/${disease.slug}`,
     lastModified: CLINIC_CONFIG.lastUpdatedIso,
     changeFrequency: "monthly",
-    priority: 0.8,
+    priority: 0.85,
   }));
 
   return [...staticRoutes, ...diseaseRoutes];

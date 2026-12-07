@@ -1,23 +1,36 @@
 /**
  * Homeokriti Sections — Organism Barrel Exports
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 export {
   AboutDoctorSection,
+  WHY_HOMEOKRITI_DIFFERENTIATORS,
   type AboutDoctorSectionProps,
   type DoctorPillar,
   type DoctorProfile,
 } from "./AboutDoctorSection";
+export { AzQuickBar, type AzQuickBarProps } from "./AzQuickBar";
 export {
   BookingContext,
+  BookingProvider,
+  inferConsultationType,
   useBooking,
   useOptionalBooking,
   type BookingContextValue,
-} from "./BookingContext";
+  type BookingModalOptions,
+  type BookingVisitMode,
+  type ConsultationType,
+} from "@/context/BookingContext";
 export { ClinicShell, type ClinicShellProps } from "./ClinicShell";
 export {
+  ConditionBookingCard,
+  type ConditionBookingCardProps,
+} from "./ConditionBookingCard";
+export {
+  BookingModal,
   ConsultationModal,
+  type BookingModalProps,
   type ConsultationModalProps,
 } from "./ConsultationModal";
 export {
@@ -25,8 +38,13 @@ export {
   type ConversionCTASectionProps,
 } from "./ConversionCTASection";
 export {
+  DiseaseJourneyView,
+  type DiseaseJourneyViewProps,
+} from "./DiseaseJourneyView";
+export {
   DiseaseTestimonialsSection,
   type DiseaseTestimonialsSectionProps,
+  type ShowcaseTestimonialCategory,
   type TestimonialCategory,
 } from "./DiseaseTestimonialsSection";
 export { Footer, type FooterProps } from "./Footer";

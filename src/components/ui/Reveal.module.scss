@@ -13,6 +13,7 @@
   transition:
     opacity var(--duration-story) var(--easing-smooth),
     transform var(--duration-story) var(--easing-smooth);
+  transition-delay: var(--reveal-delay, 0ms);
 
   @include reduced-motion {
     opacity: 1 !important;

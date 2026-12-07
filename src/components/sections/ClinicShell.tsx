@@ -1,72 +1,40 @@
 /**
- * Homeokriti Sections — Global Clinic Shell & Booking Provider
+ * Homeokriti Sections — Global Clinic Shell Consumer
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 "use client";
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useOptionalBooking } from "@/context/BookingContext";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
-import { BookingContext } from "./BookingContext";
 import styles from "./ClinicShell.module.scss";
-import { ConsultationModal } from "./ConsultationModal";
 import { Footer } from "./Footer";
 import { MobileStickyBar } from "./MobileStickyBar";
 import { Navbar } from "./Navbar";
 
 export interface ClinicShellProps {
+  /** Optional custom brand logo path (e.g., "/images/homeokriti-logo.png"). */
+  logoSrc?: string;
   children: ReactNode;
 }
 
-export function ClinicShell({ children }: ClinicShellProps) {
-  const [bookingState, setBookingState] = useState<{
-    isOpen: boolean;
-    condition: string;
-    sessionId: number;
-  }>({
-    isOpen: false,
-    condition: "general-constitutional",
-    sessionId: 0,
-  });
-
-  const openBookingModal = useCallback((initialCondition?: string) => {
-    setBookingState((prev) => ({
-      isOpen: true,
-      condition: initialCondition || "general-constitutional",
-      sessionId: prev.sessionId + 1,
-    }));
-  }, []);
-
-  const closeBookingModal = useCallback(() => {
-    setBookingState((prev) => ({
-      ...prev,
-      isOpen: false,
-    }));
-  }, []);
-
-  const contextValue = useMemo(
-    () => ({ openBookingModal }),
-    [openBookingModal],
-  );
+export function ClinicShell({ logoSrc, children }: ClinicShellProps) {
+  const booking = useOptionalBooking();
 
   return (
-    <BookingContext.Provider value={contextValue}>
-      <div className={styles.shell}>
-        <Navbar onBookConsultation={() => openBookingModal()} />
-        <div className={styles.content}>{children}</div>
-        <Footer />
-        <MobileStickyBar
-          onBookClick={() => openBookingModal()}
-          whatsAppHref={CLINIC_CONFIG.whatsAppHref}
-        />
-        <ConsultationModal
-          key={bookingState.sessionId}
-          isOpen={bookingState.isOpen}
-          onClose={closeBookingModal}
-          initialCondition={bookingState.condition}
-        />
-      </div>
-    </BookingContext.Provider>
+    <div className={styles.shell}>
+      <Navbar
+        logoSrc={logoSrc}
+        onBookConsultation={() => booking?.openBookingModal()}
+      />
+      <div className={styles.content}>{children}</div>
+      <Footer logoSrc={logoSrc} />
+      <MobileStickyBar
+        onBookClick={() => booking?.openBookingModal()}
+        whatsAppHref={CLINIC_CONFIG.whatsAppHref}
+      />
+    </div>
   );
 }
 

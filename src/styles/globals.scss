@@ -1,12 +1,12 @@
 // =============================================================================
 // Homeokriti Design System — Global Entrypoint & Theme Token Injector
 // Author: Mohit Sharma
-// Date: 2026-12-03
+// Date: 2026-12-07
 // =============================================================================
 // Automatically injects :root (light theme) and [data-theme='dark'] CSS custom
-// properties (including bespoke inverse surfaces and multi-stop gradients)
-// from SCSS token maps, establishes base typography/reset rules, and emits
-// the global 12-column container grid.
+// properties (including Botanical Teal info tokens, inverse surfaces, and
+// multi-stop gradients) from SCSS token maps, establishes base typography and
+// reset rules, and emits the global 12-column container grid.
 // =============================================================================
 
 @use "sass:map";
@@ -14,6 +14,7 @@
 @use "./semantic" as *;
 @use "./grid" as *;
 @use "./motion" as *;
+@use "./layouts" as *;
 
 // -----------------------------------------------------------------------------
 // Typography Scale Map (injected onto :root; motion tokens live in _motion.scss)
@@ -68,8 +69,12 @@ $font-tokens: (
     --radius-#{$key}: #{$value};
   }
 
-  // Typography & motion tokens
+  // Typography, hairline borders & motion tokens
   @each $token, $value in $font-tokens {
+    --#{$token}: #{$value};
+  }
+
+  @each $token, $value in $hairline-tokens {
     --#{$token}: #{$value};
   }
 
@@ -177,8 +182,8 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--border-focus);
+  outline-offset: var(--focus-ring-offset);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -193,6 +198,7 @@ p {
 }
 
 // -----------------------------------------------------------------------------
-// Global 12-Column Container Grid
+// Global 12-Column Container Grid & Shared Layout System
 // -----------------------------------------------------------------------------
 @include emit-grid-system;
+@include emit-layout-system;

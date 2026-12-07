@@ -10,7 +10,7 @@
   width: 100%;
   padding: var(--space-2);
   background-color: var(--bg-surface-default);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
 }
@@ -29,7 +29,7 @@
   min-width: var(--space-9);
   height: var(--space-9);
   padding-inline: var(--space-2);
-  border: 1px solid transparent;
+  border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
@@ -51,8 +51,8 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--border-focus);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--border-focus);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &:disabled {

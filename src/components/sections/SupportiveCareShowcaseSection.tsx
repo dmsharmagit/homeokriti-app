@@ -20,7 +20,7 @@ import {
   ClinicalImage,
   Reveal,
 } from "@/components/ui";
-import { getDiseaseBySlug, type DiseaseCondition } from "@/data/diseases";
+import { DISEASES, type DiseaseCondition } from "@/data/diseases";
 import { cn } from "@/lib/cn";
 import styles from "./SupportiveCareShowcaseSection.module.scss";
 
@@ -38,6 +38,8 @@ const GROWTH_SPORTS_SLUGS = [
 ] as const;
 
 export interface SupportiveCareShowcaseSectionProps {
+  /** Optional A–Z diseases catalog from Sanity/fallback contentService. */
+  diseases?: readonly DiseaseCondition[];
   /** Renders full-width inverse band with inner container when true. */
   fullBleed?: boolean;
   className?: string;
@@ -45,9 +47,11 @@ export interface SupportiveCareShowcaseSectionProps {
 
 function getConditionsFromSlugs(
   slugs: readonly string[],
+  diseases: readonly DiseaseCondition[],
 ): DiseaseCondition[] {
+  const bySlug = new Map(diseases.map((item) => [item.slug, item]));
   return slugs
-    .map((slug) => getDiseaseBySlug(slug))
+    .map((slug) => bySlug.get(slug))
     .filter((item): item is DiseaseCondition => Boolean(item));
 }
 
@@ -97,11 +101,18 @@ function ShowcaseCard({
 }
 
 export function SupportiveCareShowcaseSection({
+  diseases = DISEASES,
   fullBleed = false,
   className,
 }: SupportiveCareShowcaseSectionProps) {
-  const criticalItems = getConditionsFromSlugs(CRITICAL_SUPPORT_SLUGS);
-  const growthSportsItems = getConditionsFromSlugs(GROWTH_SPORTS_SLUGS);
+  const criticalItems = getConditionsFromSlugs(
+    CRITICAL_SUPPORT_SLUGS,
+    diseases,
+  );
+  const growthSportsItems = getConditionsFromSlugs(
+    GROWTH_SPORTS_SLUGS,
+    diseases,
+  );
 
   return (
     <Reveal>

@@ -797,8 +797,8 @@ export const CONDITIONS_G_TO_M: readonly DiseaseCondition[] = [
           "Preventing multiple new nodules from erupting is one of the core goals of constitutional lipomatosis care.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.immunityVitality.src,
-    imageAlt: MEDIA_ASSETS.immunityVitality.alt,
+    imageUrl: MEDIA_ASSETS.skinDermatology.src,
+    imageAlt: MEDIA_ASSETS.skinDermatology.alt,
     testimonialCategory: "Skin & Psoriasis",
   },
   {
@@ -845,8 +845,8 @@ export const CONDITIONS_G_TO_M: readonly DiseaseCondition[] = [
           "Drowsiness/confusion, blood vomiting, black stools, or sudden abdominal pain with fever require emergency hospital care.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.oncologyCompassion.src,
-    imageAlt: MEDIA_ASSETS.oncologyCompassion.alt,
+    imageUrl: MEDIA_ASSETS.kidneyLiver.src,
+    imageAlt: MEDIA_ASSETS.kidneyLiver.alt,
     testimonialCategory: "Allergies",
   },
 

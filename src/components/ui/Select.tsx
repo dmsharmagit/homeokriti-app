@@ -1,14 +1,16 @@
 /**
  * Homeokriti UI — Accessible Custom Select Component
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 "use client";
 
 import {
+  forwardRef,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
@@ -61,32 +63,41 @@ export interface SelectProps {
   className?: string;
 }
 
-export function Select({
-  options,
-  value,
-  defaultValue = "",
-  onChange,
-  label,
-  placeholder = "Select an option",
-  helperText,
-  error,
-  leadingIcon,
-  disabled = false,
-  required = false,
-  name,
-  id,
-  className,
-}: SelectProps) {
-  const generatedId = useId();
-  const triggerId = id ?? generatedId;
-  const labelId = `${triggerId}-label`;
-  const listboxId = `${triggerId}-listbox`;
-  const helperId = `${triggerId}-helper`;
-  const errorId = `${triggerId}-error`;
+export const Select = forwardRef<HTMLButtonElement, SelectProps>(
+  function Select(
+    {
+      options,
+      value,
+      defaultValue = "",
+      onChange,
+      label,
+      placeholder = "Select an option",
+      helperText,
+      error,
+      leadingIcon,
+      disabled = false,
+      required = false,
+      name,
+      id,
+      className,
+    },
+    ref,
+  ) {
+    const generatedId = useId();
+    const triggerId = id ?? generatedId;
+    const labelId = `${triggerId}-label`;
+    const listboxId = `${triggerId}-listbox`;
+    const helperId = `${triggerId}-helper`;
+    const errorId = `${triggerId}-error`;
 
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const optionRefs = useRef<Array<HTMLLIElement | null>>([]);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    useImperativeHandle<HTMLButtonElement | null, HTMLButtonElement | null>(
+      ref,
+      () => triggerRef.current,
+      [],
+    );
+    const optionRefs = useRef<Array<HTMLLIElement | null>>([]);
   const typeaheadRef = useRef<{ buffer: string; timer: number | null }>({
     buffer: "",
     timer: null,
@@ -421,6 +432,8 @@ export function Select({
       ) : null}
     </div>
   );
-}
+});
+
+Select.displayName = "Select";
 
 export default Select;

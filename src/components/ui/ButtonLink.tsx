@@ -60,7 +60,13 @@ export function ButtonLink({
     </>
   );
 
-  if (external || href.startsWith("http") || href.startsWith("tel:") || href.startsWith("mailto:")) {
+  if (
+    external ||
+    href.startsWith("http") ||
+    href.startsWith("tel:") ||
+    href.startsWith("mailto:") ||
+    href.startsWith("upi:")
+  ) {
     return (
       <a
         href={href}

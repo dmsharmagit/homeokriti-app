@@ -1,24 +1,26 @@
 /**
  * Homeokriti Disease Detail — Graceful Not Found View
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-04
  */
 import { ArrowRightIcon, SearchIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui";
-import styles from "./page.module.scss";
+import { getAllDiseases } from "@/lib/contentService";
 
-export default function TreatmentNotFound() {
+export default async function TreatmentNotFound() {
+  const diseases = await getAllDiseases();
+
   return (
-    <main className={styles.main}>
-      <div className={styles.pageStack}>
-        <section className={styles.sectionCard}>
-          <h1 className={styles.conditionTitle}>Condition Guide Not Found</h1>
-          <p className={styles.proseBody}>
+    <main className="hk-page-padded">
+      <div className="hk-page-stack-compact">
+        <section className="hk-section-card">
+          <h1 className="hk-page-title">Condition Guide Not Found</h1>
+          <p className="hk-prose-body">
             We could not find a treatment guide matching that URL. Explore our
-            complete A&ndash;Z classical homeopathy directory to browse all 44
-            condition pages.
+            complete A&ndash;Z classical &amp; integrative homeopathy directory
+            to browse all {diseases.length} condition guides.
           </p>
-          <div className={styles.badgeRow}>
+          <div className="hk-eyebrow-row">
             <ButtonLink
               href="/treatments"
               variant="primary"

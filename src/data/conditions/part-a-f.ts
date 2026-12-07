@@ -152,8 +152,8 @@ export const CONDITIONS_A_TO_F: readonly DiseaseCondition[] = [
           "Yes, classical dilutions have zero chemical interactions with inhaled or oral respiratory medicines.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.holisticConsultation.src,
-    imageAlt: MEDIA_ASSETS.holisticConsultation.alt,
+    imageUrl: MEDIA_ASSETS.respiratoryAllergy.src,
+    imageAlt: MEDIA_ASSETS.respiratoryAllergy.alt,
     testimonialCategory: "Allergies",
   },
   {
@@ -396,8 +396,8 @@ export const CONDITIONS_A_TO_F: readonly DiseaseCondition[] = [
           "Any cough persisting past 3 weeks, or accompanied by fever or weight loss, requires clinical auscultation and imaging.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.wellnessCare.src,
-    imageAlt: MEDIA_ASSETS.wellnessCare.alt,
+    imageUrl: MEDIA_ASSETS.respiratoryAllergy.src,
+    imageAlt: MEDIA_ASSETS.respiratoryAllergy.alt,
     testimonialCategory: "Allergies",
   },
   {
@@ -444,8 +444,8 @@ export const CONDITIONS_A_TO_F: readonly DiseaseCondition[] = [
           "Yes, remedies are non-gastric and pair cleanly with bone-health nutrition.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.clinicInterior.src,
-    imageAlt: MEDIA_ASSETS.clinicInterior.alt,
+    imageUrl: MEDIA_ASSETS.wellnessCare.src,
+    imageAlt: MEDIA_ASSETS.wellnessCare.alt,
     testimonialCategory: "Migraine",
   },
 
@@ -838,8 +838,8 @@ export const CONDITIONS_A_TO_F: readonly DiseaseCondition[] = [
           "Initial consultations last 45–60 minutes in complete confidentiality.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.herbalRestTea.src,
-    imageAlt: MEDIA_ASSETS.herbalRestTea.alt,
+    imageUrl: MEDIA_ASSETS.mentalSleep.src,
+    imageAlt: MEDIA_ASSETS.mentalSleep.alt,
     testimonialCategory: "Migraine",
   },
 
@@ -887,7 +887,7 @@ export const CONDITIONS_A_TO_F: readonly DiseaseCondition[] = [
       {
         question: "How are skin flares tracked on video consultations?",
         answer:
-          "High-resolution photos uploaded before live video visits let Dr. Sharma assess lesion healing accurately.",
+          "High-resolution photos uploaded before live video visits let Dr. Kritika Sharma assess lesion healing accurately.",
       },
     ],
     imageUrl: MEDIA_ASSETS.skinDermatology.src,
@@ -1022,7 +1022,7 @@ export const CONDITIONS_A_TO_F: readonly DiseaseCondition[] = [
       {
         question: "Do I put homeopathic drops directly into my eyes?",
         answer:
-          "No—homeokriti prescribes oral globules or oral dilutions; never instill unapproved drops into the eye without ophthalmology clearance.",
+          "No—Homeokriti prescribes oral globules or oral dilutions; never instill unapproved drops into the eye without ophthalmology clearance.",
       },
       {
         question: "Can it help alongside prescription glasses?",
@@ -1035,8 +1035,8 @@ export const CONDITIONS_A_TO_F: readonly DiseaseCondition[] = [
           "Yes, systemic hydration and omega-3 fatty acids strongly support tear-film lipid balance.",
       },
     ],
-    imageUrl: MEDIA_ASSETS.telehealthCare.src,
-    imageAlt: MEDIA_ASSETS.telehealthCare.alt,
+    imageUrl: MEDIA_ASSETS.eyeCare.src,
+    imageAlt: MEDIA_ASSETS.eyeCare.alt,
     testimonialCategory: "Migraine",
   },
 

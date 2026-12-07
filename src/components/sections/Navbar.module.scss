@@ -9,7 +9,7 @@
 .header {
   width: 100%;
   background-color: var(--bg-surface-default);
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: var(--border-width-thin) solid var(--border-default);
   box-shadow: var(--shadow-sm);
 }
 
@@ -20,7 +20,7 @@
 }
 
 .previewFrame {
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-xl);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
@@ -111,7 +111,7 @@
   width: var(--space-10);
   height: var(--space-10);
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   background-color: var(--bg-surface-subtle);
   color: var(--text-primary);
   transition:
@@ -129,7 +129,7 @@
 }
 
 .mobileDrawer {
-  border-top: 1px solid var(--border-subtle);
+  border-top: var(--border-width-thin) solid var(--border-subtle);
   background-color: var(--bg-surface-default);
 
   @include lg {
@@ -161,7 +161,7 @@
   font-weight: var(--font-weight-medium);
   color: var(--text-primary);
   text-decoration: none;
-  border: 1px solid transparent;
+  border: var(--border-width-thin) solid transparent;
   transition:
     background-color var(--duration-fast) var(--easing-standard),
     border-color var(--duration-fast) var(--easing-standard);
@@ -185,5 +185,5 @@
   flex-direction: column;
   gap: var(--space-3);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--border-subtle);
+  border-top: var(--border-width-thin) solid var(--border-subtle);
 }

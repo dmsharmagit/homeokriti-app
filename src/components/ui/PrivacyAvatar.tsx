@@ -1,9 +1,12 @@
 /**
  * Homeokriti UI — Privacy-Protected Patient Avatar Component
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-04
  */
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import { LockIcon, ShieldCheckIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import styles from "./PrivacyAvatar.module.scss";
@@ -11,11 +14,11 @@ import styles from "./PrivacyAvatar.module.scss";
 export type PrivacyAvatarSize = "sm" | "md" | "lg" | "xl";
 
 export interface PrivacyAvatarProps {
-  /** Patient portrait image URL (optional; falls back to initials if omitted). */
+  /** Patient portrait image URL (falls back seamlessly to initials on error/omission). */
   src?: string;
   /** Accessible image alt text. */
   alt: string;
-  /** Patient initials displayed if no photo URL is provided. */
+  /** Patient initials displayed if no photo URL is provided or if image fails to load. */
   initials?: string;
   /** Applies multi-layer frosted blur + glass overlay to protect identity. */
   blurred?: boolean;
@@ -43,16 +46,20 @@ export function PrivacyAvatar({
   showPrivacyBadge = true,
   className,
 }: PrivacyAvatarProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = Boolean(src && failedSrc !== src);
+
   return (
     <span className={cn(styles.wrapper, styles[size], className)}>
       <span className={styles.frame}>
-        {src ? (
+        {showImage && src ? (
           <Image
             src={src}
             alt={alt}
             fill
             sizes={SIZE_SIZES_ATTR[size]}
             className={cn(styles.image, blurred && styles.blurredImage)}
+            onError={() => setFailedSrc(src)}
           />
         ) : (
           <span className={styles.initials}>{initials}</span>

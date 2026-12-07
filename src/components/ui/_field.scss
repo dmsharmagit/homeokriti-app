@@ -37,7 +37,7 @@
   align-items: center;
   width: 100%;
   background-color: var(--bg-surface-default);
-  border: 1px solid var(--border-default);
+  border: var(--border-width-thin) solid var(--border-default);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   transition:

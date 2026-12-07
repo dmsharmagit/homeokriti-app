@@ -1,8 +1,11 @@
 /**
  * Homeokriti UI — Loading Shimmer Skeleton Component
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-04
  */
+"use client";
+
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import styles from "./Skeleton.module.scss";
 
@@ -13,9 +16,9 @@ export interface SkeletonProps {
   variant?: SkeletonVariant;
   /** Number of stacked lines when variant is "text". */
   lines?: number;
-  /** Optional explicit width (CSS value, e.g. "12rem"). */
+  /** Optional explicit width token (CSS value, e.g. "var(--space-24)"). */
   width?: string;
-  /** Optional explicit height (CSS value, e.g. "var(--space-10)"). */
+  /** Optional explicit height token (CSS value, e.g. "var(--space-10)"). */
   height?: string;
   className?: string;
 }
@@ -27,15 +30,30 @@ export function Skeleton({
   height,
   className,
 }: SkeletonProps) {
-  const inlineSize = width || height ? { width, height } : undefined;
+  const hostRef = useRef<HTMLDivElement & HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const node = hostRef.current;
+    if (!node) return;
+    if (width) {
+      node.style.setProperty("--skeleton-width", width);
+    } else {
+      node.style.removeProperty("--skeleton-width");
+    }
+    if (height) {
+      node.style.setProperty("--skeleton-height", height);
+    } else {
+      node.style.removeProperty("--skeleton-height");
+    }
+  }, [width, height]);
 
   if (variant === "card") {
     return (
       <div
+        ref={hostRef}
         aria-busy="true"
         aria-label="Loading content"
         className={cn(styles.card, className)}
-        style={inlineSize}
       >
         <span className={cn(styles.shimmer, styles.cardMedia)} />
         <div className={styles.cardRow}>
@@ -56,16 +74,15 @@ export function Skeleton({
   if (variant === "text") {
     return (
       <div
+        ref={hostRef}
         aria-busy="true"
         aria-label="Loading text"
         className={cn(styles.textStack, className)}
-        style={width ? { width } : undefined}
       >
         {Array.from({ length: Math.max(1, lines) }, (_, idx) => (
           <span
             key={idx}
             className={cn(styles.shimmer, styles.textLine)}
-            style={height ? { height } : undefined}
           />
         ))}
       </div>
@@ -74,9 +91,9 @@ export function Skeleton({
 
   return (
     <span
+      ref={hostRef}
       aria-busy="true"
       aria-label="Loading placeholder"
-      style={inlineSize}
       className={cn(
         styles.shimmer,
         variant === "circular" ? styles.circular : styles.rectangular,

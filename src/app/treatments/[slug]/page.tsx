@@ -1,88 +1,84 @@
 /**
  * Homeokriti Dynamic SEO Disease Detail Page (/treatments/[slug])
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ActivityIcon,
-  ArrowRightIcon,
-  BookOpenIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  LeafIcon,
-  LockIcon,
-  ShieldCheckIcon,
-  StethoscopeIcon,
-} from "@/components/icons";
-import { ConversionCTASection } from "@/components/sections";
-import {
-  Accordion,
-  AlertBanner,
-  Badge,
-  Breadcrumbs,
-  Card,
-  ClinicalImage,
-  PrivacyAvatar,
-  RatingStars,
-  Reveal,
-  type AccordionItem,
-} from "@/components/ui";
+  ConditionBookingCard,
+  ConversionCTASection,
+  DiseaseJourneyView,
+} from "@/components/sections";
+import { Breadcrumbs, ConditionCard, Reveal } from "@/components/ui";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
 import {
-  DISEASES,
+  getAllDiseaseSlugs,
   getDiseaseBySlug,
+  getFeaturedTestimonialForDisease,
   getRelatedDiseases,
-} from "@/data/diseases";
-import { getFeaturedTestimonialForCategory } from "@/data/testimonials";
-import { ConditionBookingCard } from "./ConditionBookingCard";
-import styles from "./page.module.scss";
+} from "@/lib/contentService";
 
 interface TreatmentDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  return DISEASES.map((disease) => ({
-    slug: disease.slug,
-  }));
+  const slugs = await getAllDiseaseSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: TreatmentDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const disease = getDiseaseBySlug(slug);
+  const disease = await getDiseaseBySlug(slug);
 
   if (!disease) {
     return {
       title: "Condition Not Found",
       description:
-        "Browse the Homeokriti A–Z homeopathy treatments directory for complete clinical guides.",
+        "Browse the Homeokriti A–Z classical homeopathy directory led by Dr. Kritika Sharma (BHMS).",
     };
   }
 
   const pageUrl = `${CLINIC_CONFIG.siteUrl}/treatments/${disease.slug}`;
+  const title = `${disease.name} — Homeopathy Care`;
+  const description = `${disease.shortSummary} Individualized constitutional consultation with ${CLINIC_CONFIG.leadPhysician.displayTitle} at ${CLINIC_CONFIG.address.shortDisplay}.`;
 
   return {
-    title: `${disease.name} — Classical Homeopathy Care`,
-    description: disease.shortSummary,
+    title,
+    description,
+    keywords: [
+      disease.name,
+      `${disease.name} homeopathy`,
+      `${disease.name} classical homeopathy`,
+      disease.category,
+      disease.pillar,
+      disease.careType,
+      CLINIC_CONFIG.leadPhysician.name,
+      "Homeokriti Faridabad",
+    ],
     alternates: {
       canonical: pageUrl,
     },
     openGraph: {
       type: "article",
       url: pageUrl,
-      title: `${disease.name} | Homeokriti Homeopathy`,
-      description: disease.shortSummary,
+      title: `${disease.name} | ${CLINIC_CONFIG.clinicLegalName}`,
+      description,
       images: [
         {
           url: disease.imageUrl,
           alt: disease.imageAlt,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${disease.name} | Homeokriti — Dr. Kritika Sharma (BHMS)`,
+      description,
+      images: [disease.imageUrl],
     },
   };
 }
@@ -91,22 +87,16 @@ export default async function TreatmentDetailPage({
   params,
 }: TreatmentDetailPageProps) {
   const { slug } = await params;
-  const disease = getDiseaseBySlug(slug);
+  const disease = await getDiseaseBySlug(slug);
 
   if (!disease) {
     notFound();
   }
 
-  const faqItems: AccordionItem[] = disease.faqs.map((faq, index) => ({
-    id: `${disease.slug}-faq-${index}`,
-    title: faq.question,
-    content: faq.answer,
-  }));
-
-  const relatedStory = getFeaturedTestimonialForCategory(
-    disease.testimonialCategory,
-  );
-  const relatedDiseases = getRelatedDiseases(disease, 3);
+  const [relatedStory, relatedDiseases] = await Promise.all([
+    getFeaturedTestimonialForDisease(disease),
+    getRelatedDiseases(disease, 3),
+  ]);
   const canonicalUrl = `${CLINIC_CONFIG.siteUrl}/treatments/${disease.slug}`;
 
   const medicalWebPageJsonLd = {
@@ -128,6 +118,8 @@ export default async function TreatmentDetailPage({
     author: {
       "@type": "Physician",
       name: CLINIC_CONFIG.leadPhysician.name,
+      honorificSuffix: "BHMS",
+      hasCredential: CLINIC_CONFIG.leadPhysician.credential,
       medicalSpecialty: "Homeopathy",
     },
     publisher: {
@@ -150,8 +142,39 @@ export default async function TreatmentDetailPage({
     })),
   };
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: CLINIC_CONFIG.siteUrl,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "A–Z Treatments",
+        item: `${CLINIC_CONFIG.siteUrl}/treatments`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: `${disease.letter} Conditions`,
+        item: `${CLINIC_CONFIG.siteUrl}/treatments?letter=${disease.letter}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 4,
+        name: disease.name,
+        item: canonicalUrl,
+      },
+    ],
+  };
+
   return (
-    <main className={styles.main}>
+    <main className="hk-page-padded">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -164,8 +187,14 @@ export default async function TreatmentDetailPage({
           __html: JSON.stringify(faqPageJsonLd),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd),
+        }}
+      />
 
-      <div className={styles.pageStack}>
+      <div className="hk-page-stack-compact">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
@@ -178,249 +207,9 @@ export default async function TreatmentDetailPage({
           ]}
         />
 
-        <div className={styles.detailLayout}>
-          {/* Main Clinical Guide Content */}
-          <article className={styles.articleColumn}>
-            <Reveal>
-              <header className={styles.heroCard}>
-                <div className={styles.badgeRow}>
-                  <Badge variant="brand" size="sm">
-                    Letter {disease.letter}
-                  </Badge>
-                  <Badge variant="accent" size="sm">
-                    {disease.pillar}
-                  </Badge>
-                  <Badge
-                    variant={
-                      disease.careType === "Integrative Supportive Care"
-                        ? "gold"
-                        : disease.careType === "Metabolic & Performance Program"
-                          ? "accent"
-                          : "success"
-                    }
-                    size="sm"
-                    icon={
-                      disease.careType === "Integrative Supportive Care" ? (
-                        <ShieldCheckIcon size={12} />
-                      ) : (
-                        <LeafIcon size={12} />
-                      )
-                    }
-                  >
-                    {disease.careType}
-                  </Badge>
-                </div>
-
-                <h1 className={styles.conditionTitle}>{disease.name}</h1>
-
-                <p className={styles.conditionSummary}>
-                  {disease.shortSummary}
-                </p>
-
-                <div className={styles.imageFrame}>
-                  <ClinicalImage
-                    src={disease.imageUrl}
-                    alt={disease.imageAlt}
-                    fill
-                    priority
-                    sizes="(max-width: 1023px) 100vw, 60vw"
-                    className={styles.conditionImage}
-                  />
-                </div>
-
-                <div className={styles.timelineStrip}>
-                  <span className={styles.timelineIcon} aria-hidden="true">
-                    <ClockIcon size={18} />
-                  </span>
-                  <div>
-                    <p className={styles.timelineLabel}>
-                      Estimated Clinical Timeline
-                    </p>
-                    <p className={styles.timelineText}>
-                      {disease.estimatedTimeline}
-                    </p>
-                  </div>
-                </div>
-              </header>
-            </Reveal>
-
-            <Reveal>
-              <AlertBanner
-                variant={
-                  disease.careType === "Integrative Supportive Care"
-                    ? "info"
-                    : "brand"
-                }
-                title="Integrative & Supportive Care Protocol"
-              >
-                {disease.integrativeSupportNote}
-              </AlertBanner>
-            </Reveal>
-
-            {/* Common Symptoms Checklist */}
-            <Reveal>
-              <section
-                aria-labelledby="symptoms-heading"
-                className={styles.sectionCard}
-              >
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionIcon} aria-hidden="true">
-                    <ActivityIcon size={20} />
-                  </span>
-                  <h2 id="symptoms-heading" className={styles.sectionTitle}>
-                    Common Symptom Patterns We Evaluate
-                  </h2>
-                </div>
-
-                <ul className={styles.checklist}>
-                  {disease.commonSymptoms.map((symptom) => (
-                    <li key={symptom} className={styles.checklistItem}>
-                      <span className={styles.checkIcon} aria-hidden="true">
-                        <CheckCircleIcon size={18} />
-                      </span>
-                      <span>{symptom}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </Reveal>
-
-            {/* Classical Homeopathic Constitutional Approach */}
-            <Reveal>
-              <section
-                aria-labelledby="approach-heading"
-                className={styles.sectionCard}
-              >
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionIcon} aria-hidden="true">
-                    <StethoscopeIcon size={20} />
-                  </span>
-                  <h2 id="approach-heading" className={styles.sectionTitle}>
-                    Classical Homeopathic Constitutional Approach
-                  </h2>
-                </div>
-
-                <p className={styles.proseBody}>
-                  {disease.homeopathicPerspective}
-                </p>
-              </section>
-            </Reveal>
-
-            {/* Lifestyle & Diet Regimen */}
-            <Reveal>
-              <section
-                aria-labelledby="regimen-heading"
-                className={styles.sectionCard}
-              >
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionIcon} aria-hidden="true">
-                    <BookOpenIcon size={20} />
-                  </span>
-                  <h2 id="regimen-heading" className={styles.sectionTitle}>
-                    Supportive Diet &amp; Lifestyle Regimen
-                  </h2>
-                </div>
-
-                <ul className={styles.checklist}>
-                  {disease.lifestyleAndNutrition.map((step) => (
-                    <li key={step} className={styles.checklistItem}>
-                      <span className={styles.checkIcon} aria-hidden="true">
-                        <LeafIcon size={18} />
-                      </span>
-                      <span>{step}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </Reveal>
-
-            {/* Condition-Specific FAQs */}
-            <Reveal>
-              <section
-                aria-labelledby="condition-faq-heading"
-                className={styles.sectionCard}
-              >
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionIcon} aria-hidden="true">
-                    <CheckCircleIcon size={20} />
-                  </span>
-                  <h2
-                    id="condition-faq-heading"
-                    className={styles.sectionTitle}
-                  >
-                    Frequently Asked Questions About {disease.name}
-                  </h2>
-                </div>
-
-                <Accordion
-                  items={faqItems}
-                  defaultOpenIds={faqItems[0] ? [faqItems[0].id] : []}
-                />
-              </section>
-            </Reveal>
-
-            {/* Related Privacy-Blurred Patient Story */}
-            <Reveal>
-              <section
-                aria-labelledby="patient-experience-heading"
-                className={styles.sectionCard}
-              >
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionIcon} aria-hidden="true">
-                    <LockIcon size={20} />
-                  </span>
-                  <h2
-                    id="patient-experience-heading"
-                    className={styles.sectionTitle}
-                  >
-                    Related Privacy-Protected Patient Journey
-                  </h2>
-                </div>
-
-                <div className={styles.testimonialCard}>
-                  <div className={styles.testimonialTop}>
-                    <PrivacyAvatar
-                      src={relatedStory.avatarSrc}
-                      alt={relatedStory.avatarAlt}
-                      initials={relatedStory.initials}
-                      blurred
-                      size="lg"
-                    />
-                    <div className={styles.testimonialMeta}>
-                      <p className={styles.patientLabel}>
-                        {relatedStory.patientLabel}
-                      </p>
-                      <Badge
-                        variant="info"
-                        size="sm"
-                        icon={<LockIcon size={12} />}
-                      >
-                        Patient Identity Protected
-                      </Badge>
-                    </div>
-                  </div>
-
-                  <p className={styles.testimonialQuote}>
-                    &ldquo;{relatedStory.story}&rdquo;
-                  </p>
-
-                  <div className={styles.testimonialFooter}>
-                    <RatingStars rating={relatedStory.rating} verified />
-                    <span className={styles.outcomeLabel}>
-                      {relatedStory.outcomeSummary}
-                    </span>
-                    <Badge
-                      variant="accent"
-                      size="sm"
-                      icon={<ClockIcon size={12} />}
-                    >
-                      {relatedStory.durationPill}
-                    </Badge>
-                  </div>
-                </div>
-              </section>
-            </Reveal>
-          </article>
+        <div className="hk-detail-layout">
+          {/* Interactive Animated What -> Why -> Homeokriti Solution Journey */}
+          <DiseaseJourneyView disease={disease} relatedStory={relatedStory} />
 
           {/* Sticky Booking Card Sidebar */}
           <ConditionBookingCard
@@ -435,62 +224,22 @@ export default async function TreatmentDetailPage({
         <Reveal>
           <section
             aria-labelledby="related-conditions-heading"
-            className={styles.sectionCard}
+            className="hk-section-card"
           >
             <h2
               id="related-conditions-heading"
-              className={styles.sectionTitle}
+              className="hk-section-card-title"
             >
               Explore Related A&ndash;Z Guides
             </h2>
-            <div className={styles.relatedGrid}>
-              {relatedDiseases.map((related) => (
-                <Link
+            <div className="hk-conditions-grid-compact">
+              {relatedDiseases.map((related, index) => (
+                <ConditionCard
                   key={related.slug}
-                  href={`/treatments/${related.slug}`}
-                  className={styles.relatedLink}
-                >
-                  <Card
-                    hoverable
-                    elevation="sm"
-                    image={{
-                      src: related.imageUrl,
-                      alt: related.imageAlt,
-                      aspectRatio: "16/9",
-                      overlayBadge: (
-                        <Badge
-                          variant={
-                            related.careType === "Integrative Supportive Care"
-                              ? "gold"
-                              : related.careType ===
-                                  "Metabolic & Performance Program"
-                                ? "accent"
-                                : "brand"
-                          }
-                          size="sm"
-                        >
-                          {related.careType}
-                        </Badge>
-                      ),
-                    }}
-                    eyebrow={related.pillar}
-                    title={related.name}
-                    badge={
-                      <Badge variant="brand" size="sm">
-                        {related.letter}
-                      </Badge>
-                    }
-                    footer={
-                      <span className={styles.relatedFooter}>
-                        <span>Read guide</span>
-                        <ArrowRightIcon size={14} />
-                      </span>
-                    }
-                    className={styles.relatedCard}
-                  >
-                    <p className={styles.proseBody}>{related.shortSummary}</p>
-                  </Card>
-                </Link>
+                  disease={related}
+                  showTimeline={false}
+                  staggerIndex={index}
+                />
               ))}
             </div>
           </section>

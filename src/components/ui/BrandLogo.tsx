@@ -1,14 +1,19 @@
 /**
  * Homeokriti UI — Swappable BrandLogo Component
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  *
  * Renders the Homeokriti vector brand mark (healing leaf + mortar & globule
- * motif) paired with the "Homeokriti" wordmark. Pass `logoSrc` (e.g.
- * "/images/logo.png") to swap seamlessly to a final raster or custom logo
- * across Navbar, Footer, and Schema with zero cumulative layout shift.
+ * motif) paired with the "Homeokriti" wordmark by default. Pass `logoSrc`
+ * (e.g., "/images/homeokriti-logo.png" or "/images/homeokriti-logo.jpg") or
+ * drop the file into `public/images/` to swap seamlessly across Navbar,
+ * Footer, and MedicalClinic JSON-LD schema with zero cumulative layout shift
+ * and automatic SVG fallback if an image fails to load.
  */
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 import styles from "./BrandLogo.module.scss";
 
@@ -90,6 +95,11 @@ export function BrandLogo({
   className,
 }: BrandLogoProps) {
   const dimension = SIZE_PIXELS[size];
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const normalizedLogoSrc = logoSrc?.trim() || undefined;
+  const shouldRenderRaster = Boolean(
+    normalizedLogoSrc && failedSrc !== normalizedLogoSrc,
+  );
 
   return (
     <span
@@ -101,14 +111,20 @@ export function BrandLogo({
       )}
     >
       <span className={styles.markFrame}>
-        {logoSrc ? (
+        {shouldRenderRaster && normalizedLogoSrc ? (
           <Image
-            src={logoSrc}
+            src={normalizedLogoSrc}
             alt={alt}
             width={dimension}
             height={dimension}
+            sizes={`${dimension}px`}
+            priority
             className={styles.logoImage}
-            unoptimized={logoSrc.startsWith("data:") || logoSrc.endsWith(".svg")}
+            unoptimized={
+              normalizedLogoSrc.startsWith("data:") ||
+              normalizedLogoSrc.endsWith(".svg")
+            }
+            onError={() => setFailedSrc(normalizedLogoSrc)}
           />
         ) : (
           <BrandMarkSvg />

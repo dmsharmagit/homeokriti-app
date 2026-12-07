@@ -1,7 +1,7 @@
 // =============================================================================
 // Homeokriti Design System — Primitive Color Scales
 // Author: Mohit Sharma
-// Date: 2026-12-03
+// Date: 2026-12-07
 // =============================================================================
 // Pure primitive color scales (50–900). Never consume primitive tokens directly
 // in UI components; map them through _semantic.scss to CSS custom properties.
@@ -114,19 +114,19 @@ $warning-scale: (
 );
 
 // -----------------------------------------------------------------------------
-// Clinical Status — Info (Azure)
+// Clinical Status — Info (Deep Botanical Teal / Mineral Sage)
 // -----------------------------------------------------------------------------
 $info-scale: (
-  50: #eff6ff,
-  100: #dbeafe,
-  200: #bfdbfe,
-  300: #93c5fd,
-  400: #60a5fa,
-  500: #3b82f6,
-  600: #2563eb,
-  700: #1d4ed8,
-  800: #1e40af,
-  900: #1e3a8a,
+  50: #ebf6f5,
+  100: #d1eae8,
+  200: #b2e0dd,
+  300: #81d2ce,
+  400: #52c4bf,
+  500: #276b68,
+  600: #1b6664,
+  700: #175856,
+  800: #134b49,
+  900: #102e2d,
 );
 
 // -----------------------------------------------------------------------------

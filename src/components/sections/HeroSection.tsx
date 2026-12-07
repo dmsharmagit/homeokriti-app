@@ -1,9 +1,8 @@
 /**
- * Homeokriti Sections — Upgraded Bespoke Editorial HeroSection Organism
+ * Homeokriti Sections — Bespoke Editorial HeroSection Organism
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-04
  */
-import Image from "next/image";
 import { HomeHeroActions } from "@/app/HomeHeroActions";
 import {
   CheckCircleIcon,
@@ -15,6 +14,7 @@ import {
 import {
   Badge,
   BotanicalBackdrop,
+  ClinicalImage,
   RatingStars,
   Reveal,
 } from "@/components/ui";
@@ -25,12 +25,15 @@ import { cn } from "@/lib/cn";
 import styles from "./HeroSection.module.scss";
 
 export interface HeroSectionProps {
-  /** Optional booking click override for standalone design-system previewing. */
+  /** Optional A–Z condition count from Sanity/fallback contentService. */
+  diseaseCount?: number;
+  /** Optional booking click override for standalone previews. */
   onBookConsultation?: () => void;
   className?: string;
 }
 
 export function HeroSection({
+  diseaseCount = DISEASES.length,
   onBookConsultation,
   className,
 }: HeroSectionProps) {
@@ -47,10 +50,10 @@ export function HeroSection({
             <div className={styles.eyebrowBar}>
               <span className={styles.eyebrowRule} aria-hidden="true" />
               <Badge variant="brand" icon={<ShieldCheckIcon size={14} />}>
-                Classical Constitutional Homeopathy
+                {CLINIC_CONFIG.tagline}
               </Badge>
               <Badge variant="accent" size="sm">
-                {CLINIC_CONFIG.leadPhysician.experience}
+                {CLINIC_CONFIG.leadPhysician.credential}
               </Badge>
             </div>
 
@@ -63,11 +66,11 @@ export function HeroSection({
             </h1>
 
             <p className={styles.heroLead}>
-              Unhurried 45-minute constitutional case evaluations led by{" "}
-              <strong>{CLINIC_CONFIG.leadPhysician.name}</strong>. We look
-              beyond surface suppression to help calm chronic skin, hormonal,
-              respiratory, digestive, and joint concerns—safely and
-              transparently.
+              Unhurried constitutional case-taking led by{" "}
+              <strong>{CLINIC_CONFIG.leadPhysician.name}</strong> (
+              {CLINIC_CONFIG.leadPhysician.shortCredential}). From autoimmune and
+              hormonal health to integrative supportive care and dope-free sports
+              recovery—gentle medicine grounded in individualized care.
             </p>
 
             <div className={styles.valueProps}>
@@ -89,10 +92,10 @@ export function HeroSection({
                 </span>
                 <div>
                   <p className={styles.valuePropTitle}>
-                    Root-Cause Constitutional Care
+                    Classical &amp; Integrative
                   </p>
                   <p className={styles.valuePropSub}>
-                    Matched to triggers, sleep &amp; genetics
+                    Miasmatic insight + safe specialist coordination
                   </p>
                 </div>
               </div>
@@ -103,10 +106,10 @@ export function HeroSection({
                 </span>
                 <div>
                   <p className={styles.valuePropTitle}>
-                    In-Clinic &amp; Video Visits
+                    Clinic &amp; Video Care
                   </p>
                   <p className={styles.valuePropSub}>
-                    New Delhi center &amp; global courier kits
+                    {CLINIC_CONFIG.address.shortDisplay} &amp; global telehealth
                   </p>
                 </div>
               </div>
@@ -120,11 +123,11 @@ export function HeroSection({
             <div className={styles.heroMetaStrip}>
               <span className={styles.heroMetaItem}>
                 <CheckCircleIcon size={14} />
-                <span>{DISEASES.length} A&ndash;Z Condition Guides</span>
+                <span>{diseaseCount} A&ndash;Z Condition Guides</span>
               </span>
               <span className={styles.heroMetaItem}>
                 <StethoscopeIcon size={14} />
-                <span>{CLINIC_CONFIG.leadPhysician.casesHandled}</span>
+                <span>{CLINIC_CONFIG.address.fullDisplay}</span>
               </span>
             </div>
           </div>
@@ -135,14 +138,14 @@ export function HeroSection({
               <div className={styles.heroImageFrame}>
                 <span className={styles.stageCornerBadge}>
                   <LeafIcon size={12} />
-                  <span>New Delhi &bull; Worldwide Video</span>
+                  <span>NIT Faridabad &bull; Worldwide Video</span>
                 </span>
 
-                <Image
+                <ClinicalImage
                   src={MEDIA_ASSETS.holisticConsultation.src}
                   alt={MEDIA_ASSETS.holisticConsultation.alt}
                   fill
-                  priority
+                  preload
                   sizes="(max-width: 1023px) 100vw, 42vw"
                   className={styles.heroImage}
                 />
@@ -153,10 +156,10 @@ export function HeroSection({
               <div className={styles.floatingTrustBanner}>
                 <span className={styles.floatingTrustPill}>
                   <ShieldCheckIcon size={14} />
-                  <span>Holistic &bull; Constitutional &bull; Integrative Care</span>
+                  <span>Classical &bull; Constitutional &bull; Integrative Care</span>
                 </span>
                 <Badge variant="success" size="sm" dot>
-                  Same-Week Slots Open
+                  In-Clinic &amp; Video Open
                 </Badge>
               </div>
 
@@ -165,7 +168,7 @@ export function HeroSection({
                   rating={5}
                   showValue
                   verified
-                  verifiedLabel="Patient Trust"
+                  verifiedLabel="Constitutional Standards"
                 />
               </div>
 
@@ -177,9 +180,11 @@ export function HeroSection({
                   </p>
                 </div>
                 <div>
-                  <p className={styles.floatingStatValue}>A&ndash;Z Care</p>
+                  <p className={styles.floatingStatValue}>
+                    {diseaseCount} Guides
+                  </p>
                   <p className={styles.floatingStatLabel}>
-                    Sealed Remedy Delivery
+                    A&ndash;Z Clinical Coverage
                   </p>
                 </div>
               </div>

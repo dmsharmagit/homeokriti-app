@@ -1,7 +1,7 @@
 /**
  * Homeokriti Dynamic Robots Policy (/robots.txt)
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-07
  */
 import type { MetadataRoute } from "next";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
@@ -11,8 +11,20 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/treatments", "/llms.txt", "/llms-full.txt"],
-        disallow: ["/api/"],
+        allow: [
+          "/",
+          "/treatments",
+          "/treatments/",
+          "/llms.txt",
+          "/llms-full.txt",
+        ],
+        disallow: [
+          "/api/",
+          "/clinic-desk",
+          "/clinic-desk/",
+          "/design-system",
+          "/design-system/",
+        ],
       },
       {
         userAgent: [
@@ -22,7 +34,14 @@ export default function robots(): MetadataRoute.Robots {
           "Google-Extended",
           "OAI-SearchBot",
         ],
-        allow: ["/", "/treatments", "/llms.txt", "/llms-full.txt"],
+        allow: ["/", "/treatments", "/treatments/", "/llms.txt", "/llms-full.txt"],
+        disallow: [
+          "/api/",
+          "/clinic-desk",
+          "/clinic-desk/",
+          "/design-system",
+          "/design-system/",
+        ],
       },
     ],
     sitemap: `${CLINIC_CONFIG.siteUrl}/sitemap.xml`,
