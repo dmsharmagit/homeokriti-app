@@ -10,7 +10,7 @@ import { BookingProvider } from "@/context/BookingContext";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
 import { MEDIA_ASSETS } from "@/data/mediaAssets";
 import type { SiteSettingsData } from "@/data/siteContent";
-import { resolveSchemaLogoUrl } from "@/lib/brandLogo";
+import { resolveAbsoluteSiteUrl, resolveSchemaLogoUrl } from "@/lib/brandLogo";
 import { getAllDiseases, getSiteSettings } from "@/lib/contentService";
 import "@/styles/globals.scss";
 
@@ -205,7 +205,7 @@ function buildClinicAndPhysicianJsonLd(
             addressCountry: CLINIC_CONFIG.address.addressCountry,
           },
         },
-        image: siteSettings.doctorPortraitUrl,
+        image: resolveAbsoluteSiteUrl(siteSettings.doctorPortraitUrl),
       },
     ],
   };

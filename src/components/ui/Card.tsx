@@ -16,6 +16,7 @@ export interface CardImageConfig {
   src: string;
   alt: string;
   aspectRatio?: CardAspectRatio;
+  objectPosition?: "center" | "top";
   sizes?: string;
   overlayBadge?: ReactNode;
 }
@@ -99,7 +100,10 @@ export function Card({
               image.sizes ??
               "(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
             }
-            className={styles.mediaImage}
+            className={cn(
+              styles.mediaImage,
+              image.objectPosition === "top" && styles.mediaImageTop,
+            )}
           />
           {image.overlayBadge ? (
             <div className={styles.mediaBadge}>{image.overlayBadge}</div>

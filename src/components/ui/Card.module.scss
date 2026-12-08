@@ -75,6 +75,10 @@
   transition: transform var(--duration-slow) var(--easing-standard);
 }
 
+.mediaImageTop {
+  object-position: center top;
+}
+
 .mediaBadge {
   position: absolute;
   top: var(--space-3);

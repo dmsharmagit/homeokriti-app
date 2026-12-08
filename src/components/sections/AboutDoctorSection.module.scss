@@ -52,6 +52,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+
+  @include lg {
+    max-width: none;
+  }
 }
 
 .portraitWrap {
@@ -64,16 +71,12 @@
 .portraitFrame {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   border-radius: var(--radius-2xl);
   overflow: hidden;
   border: var(--border-width-medium) solid var(--border-brand);
   background-color: var(--bg-brand-subtle);
   box-shadow: var(--shadow-lg);
-
-  @include lg {
-    aspect-ratio: 4 / 5;
-  }
 }
 
 .portraitImage {

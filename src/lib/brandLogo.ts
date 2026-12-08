@@ -31,14 +31,20 @@ export function resolveBrandLogoSrc(): string | undefined {
   return undefined;
 }
 
+/** Normalizes a local `/images/...` path or external URL to an absolute HTTPS URL for JSON-LD metadata. */
+export function resolveAbsoluteSiteUrl(assetSrc: string): string {
+  const trimmed = assetSrc.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  const normalizedPath = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  return `${CLINIC_CONFIG.siteUrl}${normalizedPath}`;
+}
+
 export function resolveSchemaLogoUrl(logoSrc?: string): string {
   const target = logoSrc?.trim();
   if (target) {
-    if (/^https?:\/\//i.test(target)) {
-      return target;
-    }
-    const normalizedPath = target.startsWith("/") ? target : `/${target}`;
-    return `${CLINIC_CONFIG.siteUrl}${normalizedPath}`;
+    return resolveAbsoluteSiteUrl(target);
   }
 
   const fallbackSvgPath = path.join(

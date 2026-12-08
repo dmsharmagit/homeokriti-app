@@ -56,7 +56,7 @@ export const homePageSchema: SanityDocumentSchema = {
           title: "Alternative Text",
           type: "string",
           initialValue:
-            "Attentive doctor conducting a calm one-on-one holistic health consultation with a patient",
+            "Dr. Kritika Sharma in a Homeokriti white clinical coat conducting a warm one-on-one constitutional consultation with a patient",
           description: "Accessible alternative text for the Hero image.",
         },
       ],

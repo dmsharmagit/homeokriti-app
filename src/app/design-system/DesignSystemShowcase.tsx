@@ -999,6 +999,7 @@ function CoreUIAtomsSection({
                   src: asset.src,
                   alt: asset.alt,
                   aspectRatio: asset.aspectRatio,
+                  objectPosition: asset.objectPosition,
                   overlayBadge: (
                     <Badge variant="brand" size="sm">
                       {asset.category}

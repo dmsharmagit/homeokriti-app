@@ -29,6 +29,7 @@ export interface MediaAsset {
   width: number;
   height: number;
   aspectRatio: "4/3" | "16/9" | "3/2";
+  objectPosition?: "center" | "top";
   caption: string;
   sourcePage: string;
 }
@@ -49,13 +50,14 @@ export const MEDIA_ASSETS = {
     id: "doctor-portrait",
     title: "Dr. Kritika Sharma — Lead Constitutional Physician",
     category: "Practitioner",
-    src: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=1200&q=80",
-    alt: "Portrait of a female physician in a white clinical coat with stethoscope",
-    width: 1200,
-    height: 900,
+    src: "/images/dr-kritika-sharma.webp",
+    alt: "Dr. Kritika Sharma, Lead Classical & Integrative Homoeopathic Physician at Homeokriti, in emerald clinical scrubs",
+    width: 683,
+    height: 1024,
     aspectRatio: "4/3",
-    caption: "Primary practitioner portrait representing Dr. Kritika Sharma (BHMS, PU Chandigarh).",
-    sourcePage: "https://unsplash.com/s/photos/female-doctor",
+    objectPosition: "top",
+    caption: "Official practitioner portrait of Dr. Kritika Sharma (BHMS, PU Chandigarh).",
+    sourcePage: "/images/dr-kritika-sharma.webp",
   },
   clinicInterior: {
     id: "clinic-interior",
@@ -85,13 +87,13 @@ export const MEDIA_ASSETS = {
     id: "holistic-consultation",
     title: "Holistic Case Consultation",
     category: "Consultation",
-    src: "https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=1200&q=80",
-    alt: "Attentive doctor conducting a calm one-on-one holistic health consultation with a patient",
-    width: 1200,
-    height: 900,
+    src: "/images/dr-kritika-consultation.webp",
+    alt: "Dr. Kritika Sharma in a Homeokriti white clinical coat conducting a warm one-on-one constitutional consultation with a patient",
+    width: 1024,
+    height: 667,
     aspectRatio: "4/3",
-    caption: "In-clinic and video constitutional case-taking sessions.",
-    sourcePage: "https://unsplash.com/s/photos/doctor-patient",
+    caption: "In-clinic and video constitutional case-taking sessions led by Dr. Kritika Sharma.",
+    sourcePage: "/images/dr-kritika-consultation.webp",
   },
   wellnessCare: {
     id: "wellness-care",
