@@ -1,0 +1,29 @@
+# Homeokriti Backup Keep-Alive Health Ping
+# Author: Mohit Sharma
+# Date: 2026-12-08
+#
+# Secondary failsafe pinging /api/health every 6 hours so Vercel serverless
+# functions stay warm and Supabase Free Tier never triggers its 7-day pause.
+
+name: Keep Alive Health Ping
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-alive-health-ping
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    name: Ping /api/health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Homeokriti health endpoint
+        run: curl -fsS https://homeokriti-app.vercel.app/api/health --retry 2 --retry-delay 5 --max-time 30
