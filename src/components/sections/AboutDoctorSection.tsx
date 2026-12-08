@@ -37,6 +37,11 @@ import { useOptionalBooking } from "@/context/BookingContext";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
 import { DISEASES } from "@/data/diseases";
 import { DOCTORS, type DoctorProfile as RegistryDoctor } from "@/data/doctors";
+import {
+  DEFAULT_HOME_PAGE,
+  type HomePageData,
+  type SiteSettingsData,
+} from "@/data/siteContent";
 import { cn } from "@/lib/cn";
 import {
   CONSULTATION_ONLY_DISCLAIMER,
@@ -132,21 +137,61 @@ export interface AboutDoctorSectionProps {
   doctors?: readonly DoctorProfile[];
   /** Optional A–Z condition count from Sanity/fallback contentService. */
   diseaseCount?: number;
+  /** Optional Homepage CMS content from Sanity/fallback. */
+  homePage?: HomePageData;
+  /** Optional global clinic settings from Sanity/fallback. */
+  siteSettings?: SiteSettingsData;
   /** Optional click handler override for standalone previews. */
   onBookConsultation?: () => void;
   className?: string;
 }
 
 export function AboutDoctorSection({
-  doctors = DOCTORS.map(mapRegistryDoctor),
+  doctors,
   diseaseCount = DISEASES.length,
+  homePage = DEFAULT_HOME_PAGE,
+  siteSettings,
   onBookConsultation,
   className,
 }: AboutDoctorSectionProps) {
   const booking = useOptionalBooking();
-  const onlineFeeInr = getOnlineConsultationFee();
+  const onlineFeeInr =
+    siteSettings?.onlineConsultationFee ?? getOnlineConsultationFee();
+  const clinicAddressShort =
+    siteSettings?.clinicAddressShort ?? CLINIC_CONFIG.address.shortDisplay;
+  const clinicLegalName =
+    siteSettings?.clinicLegalName ?? CLINIC_CONFIG.clinicLegalName;
+
+  const resolvedDoctors: readonly DoctorProfile[] = doctors
+    ? doctors
+    : DOCTORS.map((doc, idx) => {
+        const mapped = mapRegistryDoctor(doc);
+        if (idx !== 0) return mapped;
+        const doctorName = siteSettings?.doctorName ?? mapped.name;
+        const doctorQualification =
+          siteSettings?.doctorQualification ?? mapped.credentialBadge;
+        return {
+          ...mapped,
+          name: doctorName,
+          role: `${doc.role} • ${clinicLegalName}`,
+          credentialBadge: doctorQualification,
+          locationLabel: siteSettings?.clinicAddress ?? mapped.locationLabel,
+          portraitSrc: siteSettings?.doctorPortraitUrl ?? mapped.portraitSrc,
+          portraitAlt:
+            siteSettings?.doctorPortraitAlt ??
+            `${doctorName}, ${doctorQualification}`,
+          credentials: [doctorQualification, ...doc.clinicalFocus],
+          bio: homePage.aboutStory || mapped.bio,
+        };
+      });
+
   const differentiators =
-    doctors[0]?.pillars ?? WHY_HOMEOKRITI_DIFFERENTIATORS;
+    resolvedDoctors[0]?.pillars ?? WHY_HOMEOKRITI_DIFFERENTIATORS;
+  const leadDoctor = resolvedDoctors[0];
+  const leadDoctorDisplayTitle = leadDoctor
+    ? `${leadDoctor.name} (${leadDoctor.credentialBadge})`
+    : CLINIC_CONFIG.leadPhysician.displayTitle;
+  const whySectionTitle = homePage.aboutTitle || "Why Patients Choose Homeokriti";
 
   const handleBookClick = () => {
     if (onBookConsultation) {
@@ -167,7 +212,7 @@ export function AboutDoctorSection({
         <div className={styles.innerStack}>
           {/* Part A: Lead Physician Clinical Authority */}
           <div className={styles.multiList}>
-            {doctors.map((doctor, index) => (
+            {resolvedDoctors.map((doctor, index) => (
               <div key={doctor.id} className={styles.layoutGrid}>
                 <div className={styles.portraitStage}>
                   <div className={styles.portraitWrap}>
@@ -203,7 +248,7 @@ export function AboutDoctorSection({
                     </span>
                     <span className={styles.authorityChip}>
                       <MapPinIcon size={14} />
-                      <span>{CLINIC_CONFIG.address.shortDisplay}</span>
+                      <span>{clinicAddressShort}</span>
                     </span>
                   </div>
                 </div>
@@ -214,7 +259,7 @@ export function AboutDoctorSection({
                       Meet Lead Physician
                     </Badge>
                     <Badge variant="info" size="sm">
-                      Panjab University (PU), Chandigarh
+                      {doctor.credentialBadge}
                     </Badge>
                   </div>
 
@@ -249,7 +294,7 @@ export function AboutDoctorSection({
                       leadingIcon={<CalendarIcon size={16} />}
                       onClick={handleBookClick}
                     >
-                      Book Consultation with Dr. Kritika
+                      Book Consultation with {doctor.name}
                     </Button>
                     <ButtonLink
                       href="/treatments"
@@ -277,9 +322,7 @@ export function AboutDoctorSection({
                     5 Clinical Standards
                   </Badge>
                 </div>
-                <h3 className={styles.whyTitle}>
-                  Why Patients Choose Homeokriti
-                </h3>
+                <h3 className={styles.whyTitle}>{whySectionTitle}</h3>
                 <p className={styles.whySubtitle}>
                   Every case at Homeokriti combines classical Hahnemannian depth
                   with transparent prognosis, steroid-free safety, and seamless
@@ -328,10 +371,9 @@ export function AboutDoctorSection({
                 title={`Faridabad In-Clinic Visits & ₹${onlineFeeInr} Pan-India Video Consultations`}
                 className={styles.whyAlert}
               >
-                In-Clinic visits at{" "}
-                <strong>{CLINIC_CONFIG.address.shortDisplay}</strong> and ₹
+                In-Clinic visits at <strong>{clinicAddressShort}</strong> and ₹
                 {onlineFeeInr} online video consultations with{" "}
-                <strong>{CLINIC_CONFIG.leadPhysician.displayTitle}</strong>.{" "}
+                <strong>{leadDoctorDisplayTitle}</strong>.{" "}
                 {CONSULTATION_ONLY_DISCLAIMER}
               </AlertBanner>
             </div>

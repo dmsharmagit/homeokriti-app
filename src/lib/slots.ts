@@ -383,15 +383,21 @@ export interface PaymentScreenshotWhatsAppInput {
   upiId: string;
   referenceNote: string;
   deliveryAddress?: string | null;
+  whatsAppDigits?: string;
+  clinicBrandName?: string;
+  doctorDisplayTitle?: string;
 }
 
 export function buildPaymentScreenshotWhatsAppUrl(
   input: PaymentScreenshotWhatsAppInput,
 ): string {
-  const recipient = getClinicWhatsAppDigits();
+  const recipient = input.whatsAppDigits?.replace(/\D/g, "") || getClinicWhatsAppDigits();
+  const brandName = input.clinicBrandName?.trim() || CLINIC_CONFIG.brandName;
+  const doctorDisplayTitle =
+    input.doctorDisplayTitle?.trim() || CLINIC_CONFIG.leadPhysician.displayTitle;
   const lines = [
-    `Namaste ${CLINIC_CONFIG.brandName} Team,`,
-    `I have paid ₹${input.feeInr} INR via UPI (${input.upiId}) for my Online Video Consultation with ${CLINIC_CONFIG.leadPhysician.displayTitle}.`,
+    `Namaste ${brandName} Team,`,
+    `I have paid ₹${input.feeInr} INR via UPI (${input.upiId}) for my Online Video Consultation with ${doctorDisplayTitle}.`,
     "I am sharing my UPI payment screenshot here for verification.",
     input.patientName.trim()
       ? `Patient Name: ${input.patientName.trim()}`
@@ -417,14 +423,17 @@ export interface AddressCorrectionWhatsAppInput {
   patientName: string;
   patientPhone: string;
   currentAddress: string;
+  whatsAppDigits?: string;
+  clinicBrandName?: string;
 }
 
 export function buildAddressCorrectionWhatsAppUrl(
   input: AddressCorrectionWhatsAppInput,
 ): string {
-  const recipient = getClinicWhatsAppDigits();
+  const recipient = input.whatsAppDigits?.replace(/\D/g, "") || getClinicWhatsAppDigits();
+  const brandName = input.clinicBrandName?.trim() || CLINIC_CONFIG.brandName;
   const lines = [
-    `Namaste ${CLINIC_CONFIG.brandName} Team,`,
+    `Namaste ${brandName} Team,`,
     `I need to update the medicine courier delivery address for my confirmed Online Video Consultation.`,
     `Booking ID: ${input.bookingReference}`,
     `Patient: ${input.patientName} (+91 ${input.patientPhone})`,
@@ -446,15 +455,21 @@ export interface InternationalTransferWhatsAppInput {
   timeSlot: string;
   feeInr: number;
   referenceNote?: string;
+  whatsAppDigits?: string;
+  clinicBrandName?: string;
+  doctorDisplayTitle?: string;
 }
 
 export function buildInternationalWhatsAppUrl(
   input: InternationalTransferWhatsAppInput,
 ): string {
-  const recipient = getClinicWhatsAppDigits();
+  const recipient = input.whatsAppDigits?.replace(/\D/g, "") || getClinicWhatsAppDigits();
+  const brandName = input.clinicBrandName?.trim() || CLINIC_CONFIG.brandName;
+  const doctorDisplayTitle =
+    input.doctorDisplayTitle?.trim() || CLINIC_CONFIG.leadPhysician.displayTitle;
   const lines = [
-    `Namaste ${CLINIC_CONFIG.brandName} Team,`,
-    `I am consulting from outside India and would like to book an Online Video Consultation with ${CLINIC_CONFIG.leadPhysician.displayTitle}.`,
+    `Namaste ${brandName} Team,`,
+    `I am consulting from outside India and would like to book an Online Video Consultation with ${doctorDisplayTitle}.`,
     input.patientName.trim()
       ? `Patient Name: ${input.patientName.trim()}`
       : null,
@@ -494,6 +509,10 @@ export interface ConfirmationLinksInput {
   deliveryCity?: string | null;
   deliveryState?: string | null;
   deliveryPincode?: string | null;
+  clinicLegalName?: string;
+  clinicAddress?: string;
+  doctorQualification?: string;
+  whatsAppDigits?: string;
 }
 
 export function formatPaymentSummaryLabel(input: {
@@ -532,7 +551,17 @@ export function buildWhatsAppConfirmationUrl(
   input: ConfirmationLinksInput,
   targetPhoneDigits?: string,
 ): string {
-  const recipient = targetPhoneDigits ?? getClinicWhatsAppDigits();
+  const recipient =
+    targetPhoneDigits ??
+    input.whatsAppDigits?.replace(/\D/g, "") ??
+    getClinicWhatsAppDigits();
+  const clinicLegalName =
+    input.clinicLegalName?.trim() || CLINIC_CONFIG.clinicLegalName;
+  const clinicAddress =
+    input.clinicAddress?.trim() || CLINIC_CONFIG.address.fullDisplay;
+  const doctorQualification =
+    input.doctorQualification?.trim() ||
+    CLINIC_CONFIG.leadPhysician.shortCredential;
   const modeLabel =
     input.consultationMode === "online-video"
       ? "Online Video Consultation (India)"
@@ -547,9 +576,9 @@ export function buildWhatsAppConfirmationUrl(
   });
 
   const lines = [
-    `Namaste! Appointment Confirmed at ${CLINIC_CONFIG.clinicLegalName}`,
+    `Namaste! Appointment Confirmed at ${clinicLegalName}`,
     `Booking Ref: ${input.bookingReference}`,
-    `Physician: ${input.doctorName} (${CLINIC_CONFIG.leadPhysician.shortCredential})`,
+    `Physician: ${input.doctorName} (${doctorQualification})`,
     `Patient: ${input.patientName} (+91 ${input.patientPhone})`,
     input.alternatePhone ? `Alternate Phone: +91 ${input.alternatePhone}` : null,
     `Date & Slot: ${formatReadableDate(input.appointmentDate)} at ${input.timeSlot}`,
@@ -566,7 +595,7 @@ export function buildWhatsAppConfirmationUrl(
       : null,
     input.consultationMode === "online-video" && input.meetLink
       ? `Google Meet Link: ${input.meetLink}`
-      : `Clinic Location: ${CLINIC_CONFIG.address.fullDisplay}`,
+      : `Clinic Location: ${clinicAddress}`,
     courierFormatted
       ? `Medicine Courier Address: ${courierFormatted} (Courier charges extra)`
       : null,

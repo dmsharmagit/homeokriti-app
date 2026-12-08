@@ -20,6 +20,7 @@ import {
 } from "react";
 import { ConsultationModal } from "@/components/sections/ConsultationModal";
 import { DISEASES, type DiseaseCondition } from "@/data/diseases";
+import type { SiteSettingsData } from "@/data/siteContent";
 
 export type ConsultationType =
   | "constitutional-intake"
@@ -70,9 +71,11 @@ export function inferConsultationType(
 export function BookingProvider({
   children,
   diseases = DISEASES,
+  siteSettings,
 }: {
   children: ReactNode;
   diseases?: readonly DiseaseCondition[];
+  siteSettings?: SiteSettingsData;
 }) {
   const [state, setState] = useState<{
     isOpen: boolean;
@@ -140,6 +143,7 @@ export function BookingProvider({
         isOpen={state.isOpen}
         onClose={closeBookingModal}
         diseases={diseases}
+        siteSettings={siteSettings}
         initialCondition={state.conditionSlug}
         initialConsultationType={state.consultationType}
         initialVisitMode={state.visitMode}

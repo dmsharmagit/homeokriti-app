@@ -17,6 +17,7 @@ import {
   getDiseaseBySlug,
   getFeaturedTestimonialForDisease,
   getRelatedDiseases,
+  getSiteSettings,
 } from "@/lib/contentService";
 
 interface TreatmentDetailPageProps {
@@ -93,9 +94,10 @@ export default async function TreatmentDetailPage({
     notFound();
   }
 
-  const [relatedStory, relatedDiseases] = await Promise.all([
+  const [relatedStory, relatedDiseases, siteSettings] = await Promise.all([
     getFeaturedTestimonialForDisease(disease),
     getRelatedDiseases(disease, 3),
+    getSiteSettings(),
   ]);
   const canonicalUrl = `${CLINIC_CONFIG.siteUrl}/treatments/${disease.slug}`;
 
@@ -245,7 +247,10 @@ export default async function TreatmentDetailPage({
           </section>
         </Reveal>
 
-        <ConversionCTASection whatsAppHref={CLINIC_CONFIG.whatsAppHref} />
+        <ConversionCTASection
+          siteSettings={siteSettings}
+          whatsAppHref={siteSettings.whatsAppHref}
+        />
       </div>
     </main>
   );

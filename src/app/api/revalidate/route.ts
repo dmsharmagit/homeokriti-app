@@ -121,6 +121,18 @@ export async function POST(request: NextRequest) {
 
   revalidateTag("sanity-content", { expire: 0 });
 
+  if (documentType === "siteSettings" || documentType === "all") {
+    revalidateTag("site-settings", { expire: 0 });
+    revalidatedTags.push("site-settings");
+    revalidatePath("/", "layout");
+    revalidatedPaths.push("/(layout)");
+  }
+
+  if (documentType === "homePage" || documentType === "all") {
+    revalidateTag("home-page", { expire: 0 });
+    revalidatedTags.push("home-page");
+  }
+
   if (documentType === "disease" || documentType === "all") {
     revalidateTag("diseases", { expire: 0 });
     revalidatedTags.push("diseases");

@@ -25,7 +25,12 @@ import {
   type AccordionItem,
 } from "@/components/ui";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
-import { getAllDiseases, getAllTestimonials } from "@/lib/contentService";
+import {
+  getAllDiseases,
+  getAllTestimonials,
+  getHomePage,
+  getSiteSettings,
+} from "@/lib/contentService";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
@@ -125,9 +130,11 @@ const MYTHS_VS_FACTS_ITEMS: readonly AccordionItem[] = [
 ];
 
 export default async function Home() {
-  const [allDiseases, allStories] = await Promise.all([
+  const [allDiseases, allStories, siteSettings, homePage] = await Promise.all([
     getAllDiseases(),
     getAllTestimonials(),
+    getSiteSettings(),
+    getHomePage(),
   ]);
   const diseaseBySlug = new Map(
     allDiseases.map((disease) => [disease.slug, disease]),
@@ -141,7 +148,11 @@ export default async function Home() {
       {/* 1. Bespoke Asymmetric Hero Mesh & Floating Trust Card */}
       <div className="hk-band-hero">
         <div className="hk-band-inner">
-          <HeroSection diseaseCount={allDiseases.length} />
+          <HeroSection
+            diseaseCount={allDiseases.length}
+            homePage={homePage}
+            siteSettings={siteSettings}
+          />
         </div>
       </div>
 
@@ -224,7 +235,11 @@ export default async function Home() {
         <div className="hk-band-inner">
           <section id="why-homeokriti" className="hk-anchor-section">
             <div id="about-doctor" className="hk-anchor-section">
-              <AboutDoctorSection diseaseCount={allDiseases.length} />
+              <AboutDoctorSection
+                diseaseCount={allDiseases.length}
+                homePage={homePage}
+                siteSettings={siteSettings}
+              />
             </div>
           </section>
         </div>
@@ -283,7 +298,11 @@ export default async function Home() {
       {/* 9. Rich Inverse Conversion CTA Banner */}
       <div className="hk-band-final-cta">
         <div className="hk-band-inner">
-          <ConversionCTASection whatsAppHref={CLINIC_CONFIG.whatsAppHref} />
+          <ConversionCTASection
+            homePage={homePage}
+            siteSettings={siteSettings}
+            whatsAppHref={siteSettings.whatsAppHref}
+          />
         </div>
       </div>
     </main>

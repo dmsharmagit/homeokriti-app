@@ -28,6 +28,7 @@ export interface SanityFieldDefinition {
   type: string;
   description?: string;
   group?: string;
+  rows?: number;
   initialValue?: unknown;
   options?: {
     source?: string;

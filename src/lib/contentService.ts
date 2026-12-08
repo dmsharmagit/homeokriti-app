@@ -34,11 +34,27 @@ import {
   type TestimonialCategory,
 } from "@/data/testimonials";
 import {
+  DEFAULT_HOME_PAGE,
+  formatPhoneDisplayFromDigits,
+  getDefaultSiteSettings,
+  normalizeWhatsAppDigits,
+  type HomePageData,
+  type SiteSettingsData,
+} from "@/data/siteContent";
+import { resolveBrandLogoSrc } from "@/lib/brandLogo";
+import {
   getSanityServerClient,
   isSanityConfigured,
   resolveSanityImageUrl,
   type SanityImageSource,
 } from "@/lib/sanity";
+
+export {
+  DEFAULT_HOME_PAGE,
+  getDefaultSiteSettings,
+  type HomePageData,
+  type SiteSettingsData,
+};
 
 const DISEASE_PROJECTION = `{
   _id,
@@ -86,6 +102,35 @@ const ALL_TESTIMONIALS_QUERY = defineQuery(
     outcomeSummary,
     privacyPortrait{ ..., asset->{ _id, url } },
     featuredSpotlight
+  }`,
+);
+
+const SITE_SETTINGS_QUERY = defineQuery(
+  `*[_type == "siteSettings"] | order(_id == "siteSettings" desc, _updatedAt desc)[0] {
+    _id,
+    clinicName,
+    logo{ ..., asset->{ _id, url } },
+    doctorName,
+    doctorQualification,
+    doctorPortrait{ ..., asset->{ _id, url } },
+    clinicAddress,
+    whatsappNumber,
+    upiId,
+    onlineConsultationFee
+  }`,
+);
+
+const HOME_PAGE_QUERY = defineQuery(
+  `*[_type == "homePage"] | order(_id == "homePage" desc, _updatedAt desc)[0] {
+    _id,
+    heroBadge,
+    heroHeadline,
+    heroSubheadline,
+    heroImage{ ..., asset->{ _id, url } },
+    aboutTitle,
+    aboutStory,
+    ctaHeadline,
+    ctaSubtext
   }`,
 );
 
@@ -139,6 +184,31 @@ interface RawSanityTestimonial {
   outcomeSummary?: string | null;
   privacyPortrait?: RawSanityImage | null;
   featuredSpotlight?: boolean | null;
+}
+
+interface RawSanitySiteSettings {
+  _id?: string;
+  clinicName?: string | null;
+  logo?: RawSanityImage | null;
+  doctorName?: string | null;
+  doctorQualification?: string | null;
+  doctorPortrait?: RawSanityImage | null;
+  clinicAddress?: string | null;
+  whatsappNumber?: string | null;
+  upiId?: string | null;
+  onlineConsultationFee?: number | null;
+}
+
+interface RawSanityHomePage {
+  _id?: string;
+  heroBadge?: string | null;
+  heroHeadline?: string | null;
+  heroSubheadline?: string | null;
+  heroImage?: RawSanityImage | null;
+  aboutTitle?: string | null;
+  aboutStory?: string | null;
+  ctaHeadline?: string | null;
+  ctaSubtext?: string | null;
 }
 
 const VALID_CARE_TYPES: readonly CareType[] = [
@@ -502,6 +572,142 @@ async function fetchSanityTestimonialsCached(): Promise<
   }
 }
 
+async function fetchSanitySiteSettingsCached(): Promise<RawSanitySiteSettings | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("sanity-content", "site-settings");
+
+  const client = getSanityServerClient();
+  if (!client) return null;
+
+  try {
+    const doc = await client.fetch<RawSanitySiteSettings | null>(
+      SITE_SETTINGS_QUERY,
+    );
+    return doc && typeof doc === "object" ? doc : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchSanityHomePageCached(): Promise<RawSanityHomePage | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("sanity-content", "home-page");
+
+  const client = getSanityServerClient();
+  if (!client) return null;
+
+  try {
+    const doc = await client.fetch<RawSanityHomePage | null>(HOME_PAGE_QUERY);
+    return doc && typeof doc === "object" ? doc : null;
+  } catch {
+    return null;
+  }
+}
+
+function mapSanitySiteSettings(
+  raw: RawSanitySiteSettings | null,
+  localLogoFallback?: string,
+): SiteSettingsData {
+  const defaults = getDefaultSiteSettings();
+
+  if (!raw) {
+    return {
+      ...defaults,
+      logoUrl: localLogoFallback,
+    };
+  }
+
+  const clinicName = raw.clinicName?.trim() || defaults.clinicName;
+  const clinicLegalName =
+    clinicName.toLowerCase() === "homeokriti"
+      ? defaults.clinicLegalName
+      : clinicName.includes("—") || clinicName.includes("–")
+        ? clinicName
+        : `${clinicName} — Classical & Integrative Homoeopathy Clinic`;
+
+  const sanityLogoUrl = resolveSanityImageUrl(
+    raw.logo as SanityImageSource | null | undefined,
+    { width: 256, quality: 85 },
+  );
+  const doctorName = raw.doctorName?.trim() || defaults.doctorName;
+  const doctorQualification =
+    raw.doctorQualification?.trim() || defaults.doctorQualification;
+
+  const sanityPortraitUrl = resolveSanityImageUrl(
+    raw.doctorPortrait as SanityImageSource | null | undefined,
+    { width: 1200, quality: 85 },
+  );
+
+  const customAddress = raw.clinicAddress?.trim();
+  const clinicAddress = customAddress || defaults.clinicAddress;
+  const clinicAddressShort = customAddress || defaults.clinicAddressShort;
+
+  const rawWhatsApp = raw.whatsappNumber?.trim();
+  const whatsappNumber = rawWhatsApp
+    ? normalizeWhatsAppDigits(rawWhatsApp)
+    : defaults.whatsappNumber;
+
+  const upiId = raw.upiId?.trim() || defaults.upiId;
+  const upiName =
+    clinicName.toLowerCase() === "homeokriti"
+      ? defaults.upiName
+      : `${clinicName} Clinic`;
+
+  const onlineConsultationFee =
+    typeof raw.onlineConsultationFee === "number" &&
+    Number.isFinite(raw.onlineConsultationFee) &&
+    raw.onlineConsultationFee >= 0
+      ? Math.round(raw.onlineConsultationFee)
+      : defaults.onlineConsultationFee;
+
+  return {
+    clinicName,
+    clinicLegalName,
+    logoUrl: sanityLogoUrl ?? localLogoFallback,
+    logoAlt: raw.logo?.alt?.trim() || clinicName,
+    doctorName,
+    doctorQualification,
+    doctorPortraitUrl: sanityPortraitUrl ?? defaults.doctorPortraitUrl,
+    doctorPortraitAlt:
+      raw.doctorPortrait?.alt?.trim() ||
+      `${doctorName}, ${doctorQualification}`,
+    clinicAddress,
+    clinicAddressShort,
+    whatsappNumber,
+    whatsAppHref: `https://wa.me/${whatsappNumber}`,
+    phoneDisplay: formatPhoneDisplayFromDigits(whatsappNumber),
+    upiId,
+    upiName,
+    onlineConsultationFee,
+  };
+}
+
+function mapSanityHomePage(raw: RawSanityHomePage | null): HomePageData {
+  if (!raw) {
+    return DEFAULT_HOME_PAGE;
+  }
+
+  const sanityHeroImageUrl = resolveSanityImageUrl(
+    raw.heroImage as SanityImageSource | null | undefined,
+    { width: 1400, quality: 85 },
+  );
+
+  return {
+    heroBadge: raw.heroBadge?.trim() || DEFAULT_HOME_PAGE.heroBadge,
+    heroHeadline: raw.heroHeadline?.trim() || DEFAULT_HOME_PAGE.heroHeadline,
+    heroSubheadline:
+      raw.heroSubheadline?.trim() || DEFAULT_HOME_PAGE.heroSubheadline,
+    heroImageUrl: sanityHeroImageUrl ?? DEFAULT_HOME_PAGE.heroImageUrl,
+    heroImageAlt: raw.heroImage?.alt?.trim() || DEFAULT_HOME_PAGE.heroImageAlt,
+    aboutTitle: raw.aboutTitle?.trim() || DEFAULT_HOME_PAGE.aboutTitle,
+    aboutStory: raw.aboutStory?.trim() || DEFAULT_HOME_PAGE.aboutStory,
+    ctaHeadline: raw.ctaHeadline?.trim() || DEFAULT_HOME_PAGE.ctaHeadline,
+    ctaSubtext: raw.ctaSubtext?.trim() || DEFAULT_HOME_PAGE.ctaSubtext,
+  };
+}
+
 /**
  * Fetches all A–Z diseases from Sanity when configured and merges any custom
  * or updated Sanity entries seamlessly with the built-in 73-condition fallback
@@ -628,23 +834,61 @@ export async function getFeaturedTestimonialForDisease(
 }
 
 /**
+ * Fetches global `siteSettings` singleton from Sanity when configured, falling
+ * back automatically to static clinic defaults and `resolveBrandLogoSrc()` /
+ * `BrandLogo` SVG when Sanity is empty or unconfigured.
+ */
+export async function getSiteSettings(): Promise<SiteSettingsData> {
+  const localLogoFallback = resolveBrandLogoSrc();
+  if (!isSanityConfigured()) {
+    return mapSanitySiteSettings(null, localLogoFallback);
+  }
+
+  const rawSettings = await fetchSanitySiteSettingsCached();
+  return mapSanitySiteSettings(rawSettings, localLogoFallback);
+}
+
+/**
+ * Fetches the `homePage` singleton from Sanity when configured, falling back
+ * automatically to static clinical copy and curated Unsplash assets.
+ */
+export async function getHomePage(): Promise<HomePageData> {
+  if (!isSanityConfigured()) {
+    return DEFAULT_HOME_PAGE;
+  }
+
+  const rawHome = await fetchSanityHomePageCached();
+  return mapSanityHomePage(rawHome);
+}
+
+/**
  * Diagnostic helper reporting whether live Sanity CMS or local fallback is active.
  */
 export async function getContentSourceStatus(): Promise<{
   sanityConfigured: boolean;
   diseasesSource: "sanity" | "fallback";
   testimonialsSource: "sanity" | "fallback";
+  siteSettingsSource: "sanity" | "fallback";
+  homePageSource: "sanity" | "fallback";
   diseaseCount: number;
   testimonialCount: number;
 }> {
   const sanityConfigured = isSanityConfigured();
-  const [sanityDiseases, sanityTestimonials, allDiseases, allTestimonials] =
-    await Promise.all([
-      sanityConfigured ? fetchSanityDiseasesCached() : Promise.resolve(null),
-      sanityConfigured ? fetchSanityTestimonialsCached() : Promise.resolve(null),
-      getAllDiseases(),
-      getAllTestimonials(),
-    ]);
+  const [
+    sanityDiseases,
+    sanityTestimonials,
+    sanitySiteSettings,
+    sanityHomePage,
+    allDiseases,
+    allTestimonials,
+  ] = await Promise.all([
+    sanityConfigured ? fetchSanityDiseasesCached() : Promise.resolve(null),
+    sanityConfigured ? fetchSanityTestimonialsCached() : Promise.resolve(null),
+    sanityConfigured ? fetchSanitySiteSettingsCached() : Promise.resolve(null),
+    sanityConfigured ? fetchSanityHomePageCached() : Promise.resolve(null),
+    getAllDiseases(),
+    getAllTestimonials(),
+  ]);
 
   return {
     sanityConfigured,
@@ -654,6 +898,8 @@ export async function getContentSourceStatus(): Promise<{
       sanityTestimonials && sanityTestimonials.length > 0
         ? "sanity"
         : "fallback",
+    siteSettingsSource: sanitySiteSettings ? "sanity" : "fallback",
+    homePageSource: sanityHomePage ? "sanity" : "fallback",
     diseaseCount: allDiseases.length,
     testimonialCount: allTestimonials.length,
   };

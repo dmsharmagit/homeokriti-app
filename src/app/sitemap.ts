@@ -10,7 +10,7 @@ import { getAllDiseases } from "@/lib/contentService";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const diseases = await getAllDiseases();
 
-  // Public SEO routes only (/clinic-desk, /design-system and /api/* are intentionally excluded)
+  // Public SEO routes only (/studio, /clinic-desk, /design-system and /api/* are intentionally excluded)
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: CLINIC_CONFIG.siteUrl,

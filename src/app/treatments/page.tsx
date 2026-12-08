@@ -11,7 +11,7 @@ import { Badge, Breadcrumbs, Skeleton } from "@/components/ui";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
 import { DISEASE_PILLARS } from "@/data/diseases";
 import { MEDIA_ASSETS } from "@/data/mediaAssets";
-import { getAllDiseases } from "@/lib/contentService";
+import { getAllDiseases, getSiteSettings } from "@/lib/contentService";
 import { TreatmentsDirectory } from "./TreatmentsDirectory";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -61,7 +61,10 @@ function DirectoryFallback() {
 }
 
 export default async function TreatmentsPage() {
-  const diseases = await getAllDiseases();
+  const [diseases, siteSettings] = await Promise.all([
+    getAllDiseases(),
+    getSiteSettings(),
+  ]);
 
   return (
     <main className="hk-page-padded">
@@ -99,7 +102,10 @@ export default async function TreatmentsPage() {
           <TreatmentsDirectory diseases={diseases} />
         </Suspense>
 
-        <ConversionCTASection whatsAppHref={CLINIC_CONFIG.whatsAppHref} />
+        <ConversionCTASection
+          siteSettings={siteSettings}
+          whatsAppHref={siteSettings.whatsAppHref}
+        />
       </div>
     </main>
   );

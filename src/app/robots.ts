@@ -20,6 +20,8 @@ export default function robots(): MetadataRoute.Robots {
         ],
         disallow: [
           "/api/",
+          "/studio",
+          "/studio/",
           "/clinic-desk",
           "/clinic-desk/",
           "/design-system",
@@ -37,6 +39,8 @@ export default function robots(): MetadataRoute.Robots {
         allow: ["/", "/treatments", "/treatments/", "/llms.txt", "/llms-full.txt"],
         disallow: [
           "/api/",
+          "/studio",
+          "/studio/",
           "/clinic-desk",
           "/clinic-desk/",
           "/design-system",

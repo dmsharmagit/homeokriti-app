@@ -11,7 +11,7 @@
  * and WhatsApp confirmation links.
  */
 import crypto from "node:crypto";
-import { getDiseaseBySlug } from "@/lib/contentService";
+import { getDiseaseBySlug, getSiteSettings } from "@/lib/contentService";
 import {
   cancelCalendarEvent,
   createCalendarEvent,
@@ -381,17 +381,22 @@ export async function createAppointment(
 
   const concernSlug =
     rawInput.concernSlug?.trim() || "general-constitutional";
-  const matchedDisease =
+  const [matchedDisease, siteSettings] = await Promise.all([
     concernSlug !== "general-constitutional"
-      ? await getDiseaseBySlug(concernSlug)
-      : undefined;
+      ? getDiseaseBySlug(concernSlug)
+      : Promise.resolve(undefined),
+    getSiteSettings(),
+  ]);
   const concernName =
     rawInput.concernName?.trim() ||
     matchedDisease?.name ||
     "General Constitutional Evaluation";
 
   const symptomsNotes = rawInput.symptomsNotes?.trim() || null;
-  const expectedOnlineFee = getConsultationFee("online-video") ?? 100;
+  const expectedOnlineFee =
+    siteSettings.onlineConsultationFee ??
+    getConsultationFee("online-video") ??
+    100;
   const consultationFee =
     consultationMode === "in-clinic"
       ? null
@@ -687,7 +692,7 @@ export async function createAppointment(
 
   const linkPayload = {
     bookingReference: createdRecord.booking_reference,
-    doctorName: slotCheck.doctor.name,
+    doctorName: siteSettings.doctorName || slotCheck.doctor.name,
     patientName: createdRecord.patient_name,
     patientPhone: createdRecord.patient_phone,
     alternatePhone: createdRecord.alternate_phone,
@@ -706,6 +711,10 @@ export async function createAppointment(
     deliveryCity: createdRecord.delivery_city,
     deliveryState: createdRecord.delivery_state,
     deliveryPincode: createdRecord.delivery_pincode,
+    clinicLegalName: siteSettings.clinicLegalName,
+    clinicAddress: siteSettings.clinicAddress,
+    doctorQualification: siteSettings.doctorQualification,
+    whatsAppDigits: siteSettings.whatsappNumber,
   };
 
   return {

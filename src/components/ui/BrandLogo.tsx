@@ -23,6 +23,8 @@ export type BrandLogoVariant = "default" | "inverse";
 export interface BrandLogoProps {
   /** Optional path or URL to a raster/SVG brand logo (e.g. "/images/logo.png"). */
   logoSrc?: string;
+  /** Optional clinic brand name displayed in the wordmark and default alt text. */
+  clinicName?: string;
   /** Accessible alternative text for the brand logo. */
   alt?: string;
   /** Size preset aligned strictly to the 4px spacing grid. */
@@ -87,13 +89,18 @@ function BrandMarkSvg() {
 
 export function BrandLogo({
   logoSrc,
-  alt = "Homeokriti",
+  clinicName = "Homeokriti",
+  alt,
   size = "md",
   variant = "default",
   showWordmark = true,
   tagline,
   className,
 }: BrandLogoProps) {
+  const resolvedClinicName = clinicName.trim() || "Homeokriti";
+  const resolvedAlt = alt?.trim() || resolvedClinicName;
+  const isDefaultBrandWordmark =
+    resolvedClinicName.toLowerCase() === "homeokriti";
   const dimension = SIZE_PIXELS[size];
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const normalizedLogoSrc = logoSrc?.trim() || undefined;
@@ -114,7 +121,7 @@ export function BrandLogo({
         {shouldRenderRaster && normalizedLogoSrc ? (
           <Image
             src={normalizedLogoSrc}
-            alt={alt}
+            alt={resolvedAlt}
             width={dimension}
             height={dimension}
             sizes={`${dimension}px`}
@@ -134,7 +141,13 @@ export function BrandLogo({
       {showWordmark ? (
         <span className={styles.textGroup}>
           <span className={styles.wordmark}>
-            Homeo<span className={styles.wordmarkAccent}>kriti</span>
+            {isDefaultBrandWordmark ? (
+              <>
+                Homeo<span className={styles.wordmarkAccent}>kriti</span>
+              </>
+            ) : (
+              resolvedClinicName
+            )}
           </span>
           {tagline ? <span className={styles.tagline}>{tagline}</span> : null}
         </span>

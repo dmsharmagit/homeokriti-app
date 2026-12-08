@@ -1,0 +1,82 @@
+// =============================================================================
+// Homeokriti Embedded Sanity Studio — Setup Notice Styles
+// Author: Mohit Sharma
+// Date: 2026-12-08
+// =============================================================================
+
+@use "../../../styles/grid" as *;
+
+.setupViewport {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background-color: var(--bg-app);
+}
+
+.setupCard {
+  width: 100%;
+  max-width: 40rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border-radius: var(--radius-2xl);
+  background-color: var(--bg-surface-default);
+  border: var(--border-width-thin) solid var(--border-default);
+  box-shadow: var(--shadow-lg);
+
+  @include md {
+    padding: var(--space-8);
+  }
+}
+
+.setupHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.lead {
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  color: var(--text-secondary);
+}
+
+.envBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface-subtle);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-base);
+  color: var(--text-primary);
+  overflow-x: auto;
+}
+
+.actionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}

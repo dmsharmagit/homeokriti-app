@@ -66,6 +66,7 @@ import {
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
 import { DISEASES } from "@/data/diseases";
 import type { DiseaseCondition } from "@/data/diseaseTypes";
+import type { SiteSettingsData } from "@/data/siteContent";
 import { cn } from "@/lib/cn";
 import {
   addDaysToIsoDate,
@@ -97,14 +98,6 @@ const IN_CLINIC_BOOKING_STEPS: readonly StepperStep[] = [
   { id: "schedule", title: "Date & Time Slot", description: "Unified calendar" },
   { id: "patient", title: "Patient Details", description: "Contact & concern" },
   { id: "confirm", title: "Confirmed", description: "NIT, Faridabad" },
-];
-
-const VIDEO_BOOKING_STEPS: readonly StepperStep[] = [
-  { id: "mode", title: "Consultation Mode", description: `₹${VIDEO_FEE_INR} · Video` },
-  { id: "schedule", title: "Date & Time Slot", description: "Unified calendar" },
-  { id: "patient", title: "Patient & Address", description: "Details & courier" },
-  { id: "payment", title: "UPI Payment", description: `₹${VIDEO_FEE_INR} zero-fee QR` },
-  { id: "confirm", title: "Confirmed", description: "Slot & address" },
 ];
 
 const CONSULTATION_TYPE_OPTIONS: readonly SelectOption[] = [
@@ -196,6 +189,7 @@ function useClientTodayIst(): string {
 interface ConsultationModalFooterProps {
   step: number;
   visitMode: BookingVisitMode;
+  feeInr: number;
   confirmedStepIndex: number;
   isSubmitting: boolean;
   confirmedBooking: ConfirmedBookingState | null;
@@ -207,6 +201,7 @@ interface ConsultationModalFooterProps {
 function ConsultationModalFooter({
   step,
   visitMode,
+  feeInr,
   confirmedStepIndex,
   isSubmitting,
   confirmedBooking,
@@ -226,7 +221,7 @@ function ConsultationModalFooter({
         ? "Continue to Patient Details"
         : step === 2
           ? visitMode === "video"
-            ? `Proceed to ₹${VIDEO_FEE_INR} UPI QR`
+            ? `Proceed to ₹${feeInr} UPI QR`
             : isSubmitting
               ? "Confirming Slot..."
               : "Confirm Appointment"
@@ -273,6 +268,8 @@ function ConsultationModalFooter({
 
 interface ModeSelectionStepProps {
   visitMode: BookingVisitMode;
+  feeInr: number;
+  doctorName: string;
   condition: string;
   conditionOptions: readonly SelectOption[];
   consultationType: ConsultationType;
@@ -284,6 +281,8 @@ interface ModeSelectionStepProps {
 
 function ModeSelectionStep({
   visitMode,
+  feeInr,
+  doctorName,
   condition,
   conditionOptions,
   consultationType,
@@ -326,9 +325,8 @@ function ModeSelectionStep({
             <p className={styles.modeCardSub}>{IN_CLINIC_MODE_DISPLAY}</p>
           </div>
           <p className={styles.modeCardDesc}>
-            Face-to-face constitutional evaluation with{" "}
-            {CLINIC_CONFIG.leadPhysician.name} &amp; direct clinic remedy
-            dispensing.
+            Face-to-face constitutional evaluation with {doctorName} &amp; direct
+            clinic remedy dispensing.
           </p>
         </button>
 
@@ -347,7 +345,7 @@ function ModeSelectionStep({
               <VideoIcon size={18} />
             </span>
             <Badge variant="info" size="sm">
-              ₹{VIDEO_FEE_INR} &bull; Advance UPI
+              ₹{feeInr} &bull; Advance UPI
             </Badge>
           </div>
           <div>
@@ -355,8 +353,8 @@ function ModeSelectionStep({
               Online Video Consultation (India)
             </h3>
             <p className={styles.modeCardSub}>
-              ₹{VIDEO_FEE_INR} Consultation &bull; Advance UPI Payment &bull;
-              Medicines Couriered to Doorstep
+              ₹{feeInr} Consultation &bull; Advance UPI Payment &bull; Medicines
+              Couriered to Doorstep
             </p>
           </div>
           <p className={styles.modeCardDesc}>
@@ -406,6 +404,7 @@ function ModeSelectionStep({
 interface ScheduleSlotsStepProps {
   validationError: string;
   visitMode: BookingVisitMode;
+  feeInr: number;
   todayIst: string;
   tomorrowIst: string;
   appointmentDate: string;
@@ -424,6 +423,7 @@ interface ScheduleSlotsStepProps {
 function ScheduleSlotsStep({
   validationError,
   visitMode,
+  feeInr,
   todayIst,
   tomorrowIst,
   appointmentDate,
@@ -457,7 +457,7 @@ function ScheduleSlotsStep({
           {visitMode === "video" ? (
             <>
               <Badge variant="brand" size="sm">
-                ₹{VIDEO_FEE_INR}
+                ₹{feeInr}
               </Badge>
               <Badge variant="info" size="sm">
                 Advance UPI
@@ -657,6 +657,7 @@ interface PatientDetailsStepProps {
   appointmentDate: string;
   selectedSlot: string;
   visitMode: BookingVisitMode;
+  feeInr: number;
   validationError: string;
   submitError: string;
   isConflictError: boolean;
@@ -685,6 +686,7 @@ function PatientDetailsStep({
   appointmentDate,
   selectedSlot,
   visitMode,
+  feeInr,
   validationError,
   submitError,
   isConflictError,
@@ -723,7 +725,7 @@ function PatientDetailsStep({
           </Badge>
           {visitMode === "video" ? (
             <Badge variant="brand" size="sm">
-              ₹{VIDEO_FEE_INR}
+              ₹{feeInr}
             </Badge>
           ) : (
             <Badge variant="brand" size="sm">
@@ -950,6 +952,11 @@ function UPIPaymentStep({
 interface BookingConfirmedStepProps {
   confirmedBooking: ConfirmedBookingState;
   selectedProgramLabel: string;
+  doctorDisplayTitle: string;
+  doctorName: string;
+  clinicAddressShort: string;
+  whatsAppDigits: string;
+  clinicBrandName: string;
   onDownloadIcs: () => void;
 }
 
@@ -971,6 +978,11 @@ function formatPaymentStatusText(appointment: AppointmentRecord): string {
 function BookingConfirmedStep({
   confirmedBooking,
   selectedProgramLabel,
+  doctorDisplayTitle,
+  doctorName,
+  clinicAddressShort,
+  whatsAppDigits,
+  clinicBrandName,
   onDownloadIcs,
 }: BookingConfirmedStepProps) {
   const { appointment } = confirmedBooking;
@@ -996,6 +1008,8 @@ function BookingConfirmedStep({
         patientName: appointment.patient_name,
         patientPhone: appointment.patient_phone,
         currentAddress: savedAddressText,
+        whatsAppDigits,
+        clinicBrandName,
       })
     : null;
 
@@ -1005,8 +1019,7 @@ function BookingConfirmedStep({
         variant="success"
         title={`Appointment Confirmed — ${confirmedBooking.bookingReference}`}
       >
-        Your consultation with{" "}
-        <strong>{CLINIC_CONFIG.leadPhysician.name}</strong> is locked for{" "}
+        Your consultation with <strong>{doctorName}</strong> is locked for{" "}
         <strong>
           {formatReadableDate(appointment.appointment_date)} at{" "}
           {appointment.time_slot}
@@ -1018,7 +1031,7 @@ function BookingConfirmedStep({
           ? appointment.upi_transaction_ref
             ? `UTR ${appointment.upi_transaction_ref} has been logged for desk verification.`
             : "Please share your UPI payment screenshot on WhatsApp if not sent already."
-          : `Please arrive 10 minutes before your scheduled time at ${CLINIC_CONFIG.address.shortDisplay}.`}
+          : `Please arrive 10 minutes before your scheduled time at ${clinicAddressShort}.`}
       </AlertBanner>
 
       <div className={styles.summaryCard}>
@@ -1047,9 +1060,7 @@ function BookingConfirmedStep({
           </div>
           <div className={styles.summaryRow}>
             <span>Physician</span>
-            <span className={styles.summaryValue}>
-              {CLINIC_CONFIG.leadPhysician.displayTitle}
-            </span>
+            <span className={styles.summaryValue}>{doctorDisplayTitle}</span>
           </div>
           <div className={styles.summaryRow}>
             <span>Program</span>
@@ -1189,6 +1200,8 @@ export interface ConsultationModalProps {
   onClose: () => void;
   /** Optional A–Z diseases catalog from Sanity/fallback (defaults to local DISEASES). */
   diseases?: readonly DiseaseCondition[];
+  /** Optional Sanity siteSettings overrides with static defaults. */
+  siteSettings?: SiteSettingsData;
   /** Optional condition slug pre-selected from any card or page. */
   initialCondition?: string;
   /** Optional program type override. */
@@ -1201,6 +1214,7 @@ export function ConsultationModal({
   isOpen,
   onClose,
   diseases = DISEASES,
+  siteSettings,
   initialCondition = "general-constitutional",
   initialConsultationType,
   initialVisitMode = "in-clinic",
@@ -1244,11 +1258,36 @@ export function ConsultationModal({
   const [utrNumber, setUtrNumber] = useState("");
   const [screenshotConfirmed, setScreenshotConfirmed] = useState(false);
 
-  const activeSteps =
-    visitMode === "video" ? VIDEO_BOOKING_STEPS : IN_CLINIC_BOOKING_STEPS;
+  const activeFeeInr = siteSettings?.onlineConsultationFee ?? VIDEO_FEE_INR;
+  const activeDoctorName =
+    siteSettings?.doctorName ?? CLINIC_CONFIG.leadPhysician.name;
+  const activeDoctorQualification =
+    siteSettings?.doctorQualification ?? CLINIC_CONFIG.leadPhysician.credential;
+  const activeDoctorDisplayTitle = `${activeDoctorName} (${activeDoctorQualification})`;
+  const activeClinicAddressShort =
+    siteSettings?.clinicAddressShort ?? CLINIC_CONFIG.address.shortDisplay;
+  const activeClinicName =
+    siteSettings?.clinicName ?? CLINIC_CONFIG.brandName;
+  const activeWhatsAppDigits = siteSettings?.whatsappNumber;
+
+  const activeSteps = useMemo<readonly StepperStep[]>(() => {
+    if (visitMode === "in-clinic") return IN_CLINIC_BOOKING_STEPS;
+    return [
+      { id: "mode", title: "Consultation Mode", description: `₹${activeFeeInr} · Video` },
+      { id: "schedule", title: "Date & Time Slot", description: "Unified calendar" },
+      { id: "patient", title: "Patient & Address", description: "Details & courier" },
+      { id: "payment", title: "UPI Payment", description: `₹${activeFeeInr} zero-fee QR` },
+      { id: "confirm", title: "Confirmed", description: "Slot & address" },
+    ];
+  }, [activeFeeInr, visitMode]);
   const confirmedStepIndex = activeSteps.length - 1;
-  const upiConfig = useMemo(() => getClinicUpiConfig(), []);
-  const activeFeeInr = VIDEO_FEE_INR;
+  const upiConfig = useMemo(() => {
+    const fallback = getClinicUpiConfig();
+    return {
+      upiId: siteSettings?.upiId || fallback.upiId,
+      upiName: siteSettings?.upiName || fallback.upiName,
+    };
+  }, [siteSettings?.upiId, siteSettings?.upiName]);
 
   // Submission & confirmation state
   const [validationError, setValidationError] = useState("");
@@ -1474,9 +1513,15 @@ export function ConsultationModal({
       upiId: upiConfig.upiId,
       referenceNote: tempUpiReference,
       deliveryAddress: formattedCourierPreview,
+      whatsAppDigits: activeWhatsAppDigits,
+      clinicBrandName: activeClinicName,
+      doctorDisplayTitle: activeDoctorDisplayTitle,
     });
   }, [
+    activeClinicName,
+    activeDoctorDisplayTitle,
     activeFeeInr,
+    activeWhatsAppDigits,
     appointmentDate,
     formattedCourierPreview,
     patientName,
@@ -1498,9 +1543,15 @@ export function ConsultationModal({
       timeSlot: selectedSlot || "TBD",
       feeInr: activeFeeInr,
       referenceNote: tempUpiReference,
+      whatsAppDigits: activeWhatsAppDigits,
+      clinicBrandName: activeClinicName,
+      doctorDisplayTitle: activeDoctorDisplayTitle,
     });
   }, [
+    activeClinicName,
+    activeDoctorDisplayTitle,
     activeFeeInr,
+    activeWhatsAppDigits,
     appointmentDate,
     patientName,
     phone,
@@ -1611,7 +1662,7 @@ export function ConsultationModal({
               visitMode === "video" ? "online-video" : "in-clinic",
             paymentMode:
               visitMode === "video" ? "upi-advance" : "pay-at-clinic",
-            consultationFee: visitMode === "video" ? VIDEO_FEE_INR : null,
+            consultationFee: visitMode === "video" ? activeFeeInr : null,
             upiTransactionRef: normalizedUtr,
             concernSlug: condition,
             concernName: selectedConditionLabel,
@@ -1673,8 +1724,11 @@ export function ConsultationModal({
               concernName: selectedConditionLabel,
               appointmentDate,
               timeSlot: selectedSlot,
-              feeInr: payload.appointment.consultation_fee ?? VIDEO_FEE_INR,
+              feeInr: payload.appointment.consultation_fee ?? activeFeeInr,
               referenceNote: payload.bookingReference,
+              whatsAppDigits: activeWhatsAppDigits,
+              clinicBrandName: activeClinicName,
+              doctorDisplayTitle: activeDoctorDisplayTitle,
             })
           : payload.whatsAppUrl;
 
@@ -1710,6 +1764,10 @@ export function ConsultationModal({
       }
     },
     [
+      activeClinicName,
+      activeDoctorDisplayTitle,
+      activeFeeInr,
+      activeWhatsAppDigits,
       alternatePhone,
       appointmentDate,
       chiefComplaint,
@@ -1808,13 +1866,14 @@ export function ConsultationModal({
       isOpen={isOpen}
       onClose={handleClose}
       mode="drawer"
-      title={`Consult with ${CLINIC_CONFIG.leadPhysician.name}`}
-      subtitle={`${CLINIC_CONFIG.leadPhysician.credential} • ${CLINIC_CONFIG.address.shortDisplay}`}
+      title={`Consult with ${activeDoctorName}`}
+      subtitle={`${activeDoctorQualification} • ${activeClinicAddressShort}`}
       size="md"
       footer={
         <ConsultationModalFooter
           step={step}
           visitMode={visitMode}
+          feeInr={activeFeeInr}
           confirmedStepIndex={confirmedStepIndex}
           isSubmitting={isSubmitting}
           confirmedBooking={confirmedBooking}
@@ -1833,6 +1892,8 @@ export function ConsultationModal({
       {step === 0 ? (
         <ModeSelectionStep
           visitMode={visitMode}
+          feeInr={activeFeeInr}
+          doctorName={activeDoctorName}
           condition={condition}
           conditionOptions={conditionOptions}
           consultationType={consultationType}
@@ -1845,6 +1906,7 @@ export function ConsultationModal({
         <ScheduleSlotsStep
           validationError={validationError}
           visitMode={visitMode}
+          feeInr={activeFeeInr}
           todayIst={todayIst}
           tomorrowIst={tomorrowIst}
           appointmentDate={appointmentDate}
@@ -1864,6 +1926,7 @@ export function ConsultationModal({
           appointmentDate={appointmentDate}
           selectedSlot={selectedSlot}
           visitMode={visitMode}
+          feeInr={activeFeeInr}
           validationError={validationError}
           submitError={submitError}
           isConflictError={isConflictError}
@@ -1891,7 +1954,7 @@ export function ConsultationModal({
         <UPIPaymentStep
           appointmentDate={appointmentDate}
           selectedSlot={selectedSlot}
-          feeInr={VIDEO_FEE_INR}
+          feeInr={activeFeeInr}
           upiId={upiConfig.upiId}
           upiName={upiConfig.upiName}
           referenceNote={tempUpiReference}
@@ -1919,6 +1982,11 @@ export function ConsultationModal({
         <BookingConfirmedStep
           confirmedBooking={confirmedBooking}
           selectedProgramLabel={selectedProgramLabel}
+          doctorDisplayTitle={activeDoctorDisplayTitle}
+          doctorName={activeDoctorName}
+          clinicAddressShort={activeClinicAddressShort}
+          whatsAppDigits={activeWhatsAppDigits ?? ""}
+          clinicBrandName={activeClinicName}
           onDownloadIcs={handleDownloadIcs}
         />
       ) : null}

@@ -36,10 +36,34 @@ const QUICK_TREATMENTS = [
 export interface FooterProps {
   /** Optional custom brand logo path (e.g. "/images/logo.png"). */
   logoSrc?: string;
+  /** Optional clinic name override from Sanity siteSettings. */
+  clinicName?: string;
+  /** Optional clinic legal name override from Sanity siteSettings. */
+  clinicLegalName?: string;
+  /** Optional logo alt text from Sanity siteSettings. */
+  logoAlt?: string;
+  /** Optional lead physician display title override. */
+  doctorDisplayTitle?: string;
+  /** Optional full clinic address override. */
+  clinicAddress?: string;
+  /** Optional short clinic address override. */
+  clinicAddressShort?: string;
+  /** Optional phone display override. */
+  phoneDisplay?: string;
   className?: string;
 }
 
-export function Footer({ logoSrc, className }: FooterProps) {
+export function Footer({
+  logoSrc,
+  clinicName = CLINIC_CONFIG.brandName,
+  clinicLegalName = CLINIC_CONFIG.clinicLegalName,
+  logoAlt,
+  doctorDisplayTitle = CLINIC_CONFIG.leadPhysician.displayTitle,
+  clinicAddress = CLINIC_CONFIG.address.fullDisplay,
+  clinicAddressShort = CLINIC_CONFIG.address.shortDisplay,
+  phoneDisplay = CLINIC_CONFIG.phoneDisplay,
+  className,
+}: FooterProps) {
   const [isMapOpen, setIsMapOpen] = useState(false);
   const handleCloseMap = useCallback(() => setIsMapOpen(false), []);
 
@@ -53,12 +77,13 @@ export function Footer({ logoSrc, className }: FooterProps) {
               size="md"
               tagline={CLINIC_CONFIG.tagline}
               logoSrc={logoSrc}
+              clinicName={clinicName}
+              alt={logoAlt}
             />
             <p className={styles.mission}>
-              {CLINIC_CONFIG.clinicLegalName} in {CLINIC_CONFIG.address.shortDisplay}, led
-              by {CLINIC_CONFIG.leadPhysician.name} ({CLINIC_CONFIG.leadPhysician.shortCredential}),
-              delivers classical constitutional and safe integrative homeopathic
-              care without steroidal side effects.
+              {clinicLegalName} in {clinicAddressShort}, led by{" "}
+              {doctorDisplayTitle}, delivers classical constitutional and safe
+              integrative homeopathic care without steroidal side effects.
             </p>
             <div className={styles.trustBadges}>
               <Badge variant="brand" size="sm" icon={<LeafIcon size={12} />}>
@@ -122,14 +147,14 @@ export function Footer({ logoSrc, className }: FooterProps) {
               <span className={styles.contactIcon} aria-hidden="true">
                 <MapPinIcon size={18} />
               </span>
-              <p>{CLINIC_CONFIG.address.fullDisplay}</p>
+              <p>{clinicAddress}</p>
             </div>
 
             <div className={styles.contactRow}>
               <span className={styles.contactIcon} aria-hidden="true">
                 <PhoneIcon size={18} />
               </span>
-              <p>{CLINIC_CONFIG.phoneDisplay}</p>
+              <p>{phoneDisplay}</p>
             </div>
 
             <div>
@@ -149,16 +174,15 @@ export function Footer({ logoSrc, className }: FooterProps) {
         <div className={styles.bottomArea}>
           <p className={styles.disclaimer}>
             <strong>Medical Disclaimer:</strong> Educational content and patient
-            stories on Homeokriti reflect constitutional homeopathic care and
+            stories on {clinicName} reflect constitutional homeopathic care and
             should not replace emergency medical intervention. Always seek
             immediate hospital care for acute medical emergencies.
           </p>
 
           <div className={styles.copyrightRow}>
-            <p>&copy; 2026 Homeokriti Clinic. All rights reserved.</p>
+            <p>&copy; 2026 {clinicName} Clinic. All rights reserved.</p>
             <p>
-              {CLINIC_CONFIG.leadPhysician.displayTitle} &bull;{" "}
-              {CLINIC_CONFIG.address.shortDisplay}
+              {doctorDisplayTitle} &bull; {clinicAddressShort}
             </p>
           </div>
         </div>
@@ -167,8 +191,8 @@ export function Footer({ logoSrc, className }: FooterProps) {
       <Modal
         isOpen={isMapOpen}
         onClose={handleCloseMap}
-        title="Homeokriti Clinic Directions"
-        subtitle={CLINIC_CONFIG.address.fullDisplay}
+        title={`${clinicName} Clinic Directions`}
+        subtitle={clinicAddress}
         size="sm"
         footer={
           <Button variant="primary" onClick={handleCloseMap}>
@@ -176,10 +200,10 @@ export function Footer({ logoSrc, className }: FooterProps) {
           </Button>
         }
       >
-        <AlertBanner variant="brand" title={CLINIC_CONFIG.address.shortDisplay}>
-          Located in Jawahar Colony, NIT, Faridabad, Haryana. Consultations with{" "}
-          <strong>{CLINIC_CONFIG.leadPhysician.displayTitle}</strong> are
-          available both in-person and worldwide via HD video telehealth.
+        <AlertBanner variant="brand" title={clinicAddressShort}>
+          Located in {clinicAddressShort}. Consultations with{" "}
+          <strong>{doctorDisplayTitle}</strong> are available both in-person
+          and worldwide via HD video telehealth.
         </AlertBanner>
         <p>
           Prefer remote care? Select &ldquo;Online Video Consultation&rdquo;

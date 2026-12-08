@@ -95,6 +95,10 @@ export interface NavbarProps {
   onBookConsultation?: () => void;
   /** Optional custom brand logo path (e.g., "/images/logo.png"). */
   logoSrc?: string;
+  /** Optional clinic brand name override from Sanity siteSettings. */
+  clinicName?: string;
+  /** Optional logo alt text from Sanity siteSettings. */
+  logoAlt?: string;
   /** Renders inline non-sticky preview frame for /design-system showcase. */
   preview?: boolean;
   className?: string;
@@ -103,6 +107,8 @@ export interface NavbarProps {
 export function Navbar({
   onBookConsultation,
   logoSrc,
+  clinicName = CLINIC_CONFIG.brandName,
+  logoAlt,
   preview = false,
   className,
 }: NavbarProps) {
@@ -149,13 +155,15 @@ export function Navbar({
         <Link
           href="/"
           className={styles.brandLink}
-          aria-label={`${CLINIC_CONFIG.brandName} Home`}
+          aria-label={`${clinicName} Home`}
           onClick={() => setMobileMenuOpen(false)}
         >
           <BrandLogo
             size="sm"
             tagline={CLINIC_CONFIG.tagline}
             logoSrc={logoSrc}
+            clinicName={clinicName}
+            alt={logoAlt}
           />
         </Link>
 

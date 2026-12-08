@@ -1,7 +1,7 @@
 /**
  * Homeokriti Sections — High-Converting Appointment CTA Banner
  * Author: Mohit Sharma
- * Date: 2026-12-04
+ * Date: 2026-12-08
  */
 "use client";
 
@@ -15,6 +15,12 @@ import {
 import { BotanicalBackdrop, Button, ButtonLink, Reveal } from "@/components/ui";
 import { useOptionalBooking } from "@/context/BookingContext";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
+import {
+  DEFAULT_CTA_SUBTEXT,
+  DEFAULT_HOME_PAGE,
+  type HomePageData,
+  type SiteSettingsData,
+} from "@/data/siteContent";
 import { cn } from "@/lib/cn";
 import styles from "./ConversionCTASection.module.scss";
 
@@ -23,15 +29,31 @@ export interface ConversionCTASectionProps {
   onBookConsultation?: () => void;
   /** WhatsApp consultation URL. */
   whatsAppHref?: string;
+  /** Optional Homepage CMS content from Sanity/fallback. */
+  homePage?: HomePageData;
+  /** Optional global clinic settings from Sanity/fallback. */
+  siteSettings?: SiteSettingsData;
   className?: string;
 }
 
 export function ConversionCTASection({
   onBookConsultation,
-  whatsAppHref = CLINIC_CONFIG.whatsAppHref,
+  whatsAppHref,
+  homePage = DEFAULT_HOME_PAGE,
+  siteSettings,
   className,
 }: ConversionCTASectionProps) {
   const booking = useOptionalBooking();
+  const resolvedWhatsAppHref =
+    whatsAppHref ?? siteSettings?.whatsAppHref ?? CLINIC_CONFIG.whatsAppHref;
+  const ctaHeadline = homePage.ctaHeadline || DEFAULT_HOME_PAGE.ctaHeadline;
+  const ctaSubtext = homePage.ctaSubtext || DEFAULT_CTA_SUBTEXT;
+  const isDefaultSubtext = ctaSubtext === DEFAULT_CTA_SUBTEXT;
+  const doctorDisplayTitle = siteSettings
+    ? `${siteSettings.doctorName} (${siteSettings.doctorQualification})`
+    : CLINIC_CONFIG.leadPhysician.displayTitle;
+  const clinicAddressShort =
+    siteSettings?.clinicAddressShort ?? CLINIC_CONFIG.address.shortDisplay;
 
   const handleBookClick = () => {
     if (onBookConsultation) {
@@ -56,15 +78,20 @@ export function ConversionCTASection({
             </span>
 
             <h2 id="conversion-cta-heading" className={styles.title}>
-              Begin Your Gentle Constitutional Healing Journey Today
+              {ctaHeadline}
             </h2>
 
             <p className={styles.subtitle}>
-              Speak directly with{" "}
-              <strong>{CLINIC_CONFIG.leadPhysician.displayTitle}</strong> for a
-              comprehensive root-cause case assessment and individualized
-              homeopathic remedy plan—either in-clinic at{" "}
-              {CLINIC_CONFIG.address.shortDisplay} or worldwide via HD video.
+              {isDefaultSubtext ? (
+                <>
+                  Speak directly with <strong>{doctorDisplayTitle}</strong> for
+                  a comprehensive root-cause case assessment and individualized
+                  homeopathic remedy plan&mdash;either in-clinic at{" "}
+                  {clinicAddressShort} or worldwide via HD video.
+                </>
+              ) : (
+                ctaSubtext
+              )}
             </p>
 
             <div className={styles.trustChips}>
@@ -102,7 +129,7 @@ export function ConversionCTASection({
               </Button>
 
               <ButtonLink
-                href={whatsAppHref}
+                href={resolvedWhatsAppHref}
                 external
                 variant="outline"
                 size="lg"
