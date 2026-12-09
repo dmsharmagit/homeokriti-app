@@ -30,6 +30,7 @@ import {
   CalendarIcon,
   CheckCircleIcon,
   ClockIcon,
+  ExternalLinkIcon,
   LayersIcon,
   LeafIcon,
   LockIcon,
@@ -37,6 +38,7 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
   StethoscopeIcon,
+  WhatsAppIcon,
 } from "@/components/icons";
 import {
   Accordion,
@@ -44,8 +46,10 @@ import {
   Badge,
   BotanicalBackdrop,
   Button,
+  ButtonLink,
   ClinicalImage,
   PrivacyAvatar,
+  ProofNearCta,
   RatingStars,
   Reveal,
   type AccordionItem,
@@ -57,7 +61,9 @@ import {
   type DiseasePillar,
 } from "@/data/diseaseTypes";
 import type { PatientTestimonial } from "@/data/testimonials";
+import { trackWhatsAppClick } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import { buildConditionWhatsAppUrl } from "@/lib/whatsapp";
 import styles from "./DiseaseJourneyView.module.scss";
 
 type ChapterId =
@@ -501,6 +507,7 @@ export function DiseaseJourneyView({
 
   const currentPhase = solutionPhases[activePhase] ?? solutionPhases[0];
   const progressPercent = (activePhase / (solutionPhases.length - 1)) * 100;
+  const conditionWhatsAppHref = buildConditionWhatsAppUrl(disease.name);
 
   return (
     <article className={cn(styles.article, className)}>
@@ -535,6 +542,35 @@ export function DiseaseJourneyView({
             <h1 className="hk-page-title">{disease.name}</h1>
 
             <p className="hk-page-lead">{disease.shortSummary}</p>
+
+            <div className={styles.heroCtaCluster}>
+              <div className={styles.heroCtaButtons}>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  leadingIcon={<CalendarIcon size={18} />}
+                  onClick={handleBook}
+                >
+                  Book Consultation
+                </Button>
+
+                <ButtonLink
+                  href={conditionWhatsAppHref}
+                  external
+                  variant="outline"
+                  size="lg"
+                  leadingIcon={<WhatsAppIcon size={18} />}
+                  trailingIcon={<ExternalLinkIcon size={14} />}
+                  onClick={() =>
+                    trackWhatsAppClick("condition_hero", disease.name)
+                  }
+                >
+                  Consult on WhatsApp
+                </ButtonLink>
+              </div>
+
+              <ProofNearCta story={relatedStory} />
+            </div>
 
             <div className={styles.heroImageFrame}>
               <ClinicalImage

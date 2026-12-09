@@ -383,6 +383,7 @@ export interface PaymentScreenshotWhatsAppInput {
   upiId: string;
   referenceNote: string;
   deliveryAddress?: string | null;
+  estimatedCourierCharge?: string | null;
   whatsAppDigits?: string;
   clinicBrandName?: string;
   doctorDisplayTitle?: string;
@@ -413,6 +414,9 @@ export function buildPaymentScreenshotWhatsAppUrl(
     input.deliveryAddress?.trim()
       ? `Courier Address: ${input.deliveryAddress.trim()}`
       : null,
+    input.estimatedCourierCharge
+      ? `Estimated Courier (500g approx.): ${input.estimatedCourierCharge} (billed separately)`
+      : null,
   ].filter(Boolean);
 
   return `https://wa.me/${recipient}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -423,6 +427,7 @@ export interface AddressCorrectionWhatsAppInput {
   patientName: string;
   patientPhone: string;
   currentAddress: string;
+  estimatedCourierCharge?: string | null;
   whatsAppDigits?: string;
   clinicBrandName?: string;
 }
@@ -438,11 +443,14 @@ export function buildAddressCorrectionWhatsAppUrl(
     `Booking ID: ${input.bookingReference}`,
     `Patient: ${input.patientName} (+91 ${input.patientPhone})`,
     `Current Saved Address: ${input.currentAddress}`,
+    input.estimatedCourierCharge
+      ? `Current Estimated Courier (500g approx.): ${input.estimatedCourierCharge}`
+      : null,
     "Corrected Address:",
     "House/Flat No. & Building: ",
     "Street/Colony & Landmark: ",
     "City, State & 6-Digit PIN Code: ",
-  ];
+  ].filter(Boolean);
 
   return `https://wa.me/${recipient}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
@@ -509,6 +517,7 @@ export interface ConfirmationLinksInput {
   deliveryCity?: string | null;
   deliveryState?: string | null;
   deliveryPincode?: string | null;
+  estimatedCourierCharge?: string | null;
   clinicLegalName?: string;
   clinicAddress?: string;
   doctorQualification?: string;
@@ -597,7 +606,11 @@ export function buildWhatsAppConfirmationUrl(
       ? `Google Meet Link: ${input.meetLink}`
       : `Clinic Location: ${clinicAddress}`,
     courierFormatted
-      ? `Medicine Courier Address: ${courierFormatted} (Courier charges extra)`
+      ? `Medicine Courier Address: ${courierFormatted}${
+          input.estimatedCourierCharge
+            ? ` (Estimated Courier 500g parcel: ${input.estimatedCourierCharge} — billed separately from consultation fee)`
+            : " (Courier charges extra)"
+        }`
       : null,
     input.symptomsNotes?.trim() ? `Notes: ${input.symptomsNotes.trim()}` : null,
   ].filter(Boolean);
@@ -671,6 +684,9 @@ export function buildGoogleCalendarTemplateUrl(
     `Consultation Mode: ${input.consultationMode === "online-video" ? "Online Video Consultation (India)" : IN_CLINIC_MODE_DISPLAY}`,
     input.meetLink ? `Google Meet: ${input.meetLink}` : null,
     courierFormatted ? `Courier Delivery Address: ${courierFormatted}` : null,
+    input.estimatedCourierCharge
+      ? `Estimated Courier (500g approx.): ${input.estimatedCourierCharge}`
+      : null,
     `Clinic Address: ${CLINIC_CONFIG.address.fullDisplay}`,
     `Clinic Helpline: ${CLINIC_CONFIG.phoneDisplay}`,
   ].filter(Boolean);
@@ -726,6 +742,9 @@ export function buildIcsCalendarFile(input: ConfirmationLinksInput): string {
     `Concern: ${input.concernName}`,
     input.meetLink ? `Google Meet Link: ${input.meetLink}` : "",
     courierFormatted ? `Courier Address: ${courierFormatted}` : "",
+    input.estimatedCourierCharge
+      ? `Estimated Courier (500g approx.): ${input.estimatedCourierCharge}`
+      : "",
     `Clinic: ${CLINIC_CONFIG.address.fullDisplay}`,
     `Phone: ${CLINIC_CONFIG.phoneDisplay}`,
   ].filter(Boolean);

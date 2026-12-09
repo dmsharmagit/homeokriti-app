@@ -12,6 +12,7 @@
  */
 import crypto from "node:crypto";
 import { getDiseaseBySlug, getSiteSettings } from "@/lib/contentService";
+import { estimateCourierByPincode } from "@/lib/courierEstimator";
 import {
   cancelCalendarEvent,
   createCalendarEvent,
@@ -258,6 +259,7 @@ export interface CreateAppointmentInput {
   deliveryCity?: string | null;
   deliveryState?: string | null;
   deliveryPincode?: string | null;
+  estimatedCourierCharge?: string | null;
   courierChargeAcknowledged?: boolean;
 }
 
@@ -454,6 +456,12 @@ export async function createAppointment(
     }
   }
 
+  const estimatedCourierCharge =
+    consultationMode === "online-video"
+      ? (estimateCourierByPincode(deliveryPincode ?? "")?.chargeRange ??
+          (rawInput.estimatedCourierCharge?.trim() || null))
+      : null;
+
   // Payment mode & optional 12-digit UTR / UPI Transaction Ref
   let paymentMode: PaymentMode;
   let paymentStatus: PaymentStatus;
@@ -518,6 +526,7 @@ export async function createAppointment(
     deliveryState,
     deliveryPincode,
     courierChargeAcknowledged,
+    estimatedCourierCharge,
     rescheduledCount: 0,
   });
 
@@ -566,6 +575,7 @@ export async function createAppointment(
       delivery_state: deliveryState,
       delivery_pincode: deliveryPincode,
       courier_charge_acknowledged: courierChargeAcknowledged,
+      estimated_courier_charge: estimatedCourierCharge,
       rescheduled_count: 0,
       meet_link: calendarResult.meetLink,
       calendar_event_id: calendarResult.calendarEventId,
@@ -606,6 +616,7 @@ export async function createAppointment(
       delivery_state: deliveryState,
       delivery_pincode: deliveryPincode,
       courier_charge_acknowledged: courierChargeAcknowledged,
+      estimated_courier_charge: estimatedCourierCharge,
       rescheduled_count: 0,
     };
 
@@ -644,6 +655,7 @@ export async function createAppointment(
         deliveryState,
         deliveryPincode,
         courierChargeAcknowledged,
+        estimatedCourierCharge,
         rescheduledCount: 0,
       });
 
@@ -711,6 +723,7 @@ export async function createAppointment(
     deliveryCity: createdRecord.delivery_city,
     deliveryState: createdRecord.delivery_state,
     deliveryPincode: createdRecord.delivery_pincode,
+    estimatedCourierCharge: createdRecord.estimated_courier_charge,
     clinicLegalName: siteSettings.clinicLegalName,
     clinicAddress: siteSettings.clinicAddress,
     doctorQualification: siteSettings.doctorQualification,
@@ -978,6 +991,7 @@ export async function updateAppointmentById(
   let nextDeliveryCity = current.delivery_city;
   let nextDeliveryState = current.delivery_state;
   let nextDeliveryPincode = current.delivery_pincode;
+  let nextEstimatedCourierCharge = current.estimated_courier_charge;
   const nextCourierAck =
     input.courierChargeAcknowledged ?? current.courier_charge_acknowledged;
 
@@ -1040,6 +1054,9 @@ export async function updateAppointmentById(
           400,
         );
       }
+      nextEstimatedCourierCharge =
+        estimateCourierByPincode(nextDeliveryPincode)?.chargeRange ??
+        nextEstimatedCourierCharge;
     }
   }
 
@@ -1168,6 +1185,7 @@ export async function updateAppointmentById(
       deliveryState: nextDeliveryState,
       deliveryPincode: nextDeliveryPincode,
       courierChargeAcknowledged: nextCourierAck,
+      estimatedCourierCharge: nextEstimatedCourierCharge,
       rescheduledCount: nextRescheduledCount,
       existingMeetLink: current.meet_link,
     });
@@ -1191,6 +1209,7 @@ export async function updateAppointmentById(
       delivery_state: nextDeliveryState,
       delivery_pincode: nextDeliveryPincode,
       courier_charge_acknowledged: nextCourierAck,
+      estimated_courier_charge: nextEstimatedCourierCharge,
       appointment_date: nextDate,
       time_slot: nextSlot,
       rescheduled_count: nextRescheduledCount,
@@ -1212,6 +1231,7 @@ export async function updateAppointmentById(
     delivery_state: nextDeliveryState,
     delivery_pincode: nextDeliveryPincode,
     courier_charge_acknowledged: nextCourierAck,
+    estimated_courier_charge: nextEstimatedCourierCharge,
     appointment_date: nextDate,
     time_slot: nextSlot,
     rescheduled_count: nextRescheduledCount,
@@ -1247,6 +1267,7 @@ export async function updateAppointmentById(
         deliveryState: nextDeliveryState,
         deliveryPincode: nextDeliveryPincode,
         courierChargeAcknowledged: nextCourierAck,
+        estimatedCourierCharge: nextEstimatedCourierCharge,
         rescheduledCount: nextRescheduledCount,
       }),
     };

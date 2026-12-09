@@ -142,6 +142,8 @@ export default async function Home() {
   const featuredConditions = FEATURED_SLUGS.map((slug) =>
     diseaseBySlug.get(slug),
   ).filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const topRecoveryStory =
+    allStories.find((story) => story.featuredSpotlight) ?? allStories[0];
 
   return (
     <main className="hk-page-main">
@@ -152,6 +154,7 @@ export default async function Home() {
             diseaseCount={allDiseases.length}
             homePage={homePage}
             siteSettings={siteSettings}
+            featuredStory={topRecoveryStory}
           />
         </div>
       </div>

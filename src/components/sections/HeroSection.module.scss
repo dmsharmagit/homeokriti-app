@@ -172,6 +172,12 @@
   color: var(--text-muted);
 }
 
+.heroCtaCluster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .heroActions {
   display: flex;
   flex-wrap: wrap;

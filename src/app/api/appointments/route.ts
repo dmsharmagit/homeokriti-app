@@ -108,6 +108,10 @@ export async function POST(request: NextRequest) {
       deliveryCity: pickStr("deliveryCity", "delivery_city"),
       deliveryState: pickStr("deliveryState", "delivery_state"),
       deliveryPincode: pickStr("deliveryPincode", "delivery_pincode"),
+      estimatedCourierCharge: pickStr(
+        "estimatedCourierCharge",
+        "estimated_courier_charge",
+      ),
       courierChargeAcknowledged: Boolean(rawCourierAck),
     });
 

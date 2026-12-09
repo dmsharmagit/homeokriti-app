@@ -54,6 +54,9 @@ function ClinicShellViewport({
     siteSettings?.clinicAddressShort ?? CLINIC_CONFIG.address.shortDisplay;
   const phoneDisplay = siteSettings?.phoneDisplay ?? CLINIC_CONFIG.phoneDisplay;
   const whatsAppHref = siteSettings?.whatsAppHref ?? CLINIC_CONFIG.whatsAppHref;
+  const isConditionDetailPage = Boolean(
+    pathname && pathname.startsWith("/treatments/") && pathname !== "/treatments",
+  );
 
   return (
     <div className={styles.shell}>
@@ -73,11 +76,14 @@ function ClinicShellViewport({
         clinicAddress={clinicAddress}
         clinicAddressShort={clinicAddressShort}
         phoneDisplay={phoneDisplay}
+        whatsappNumber={siteSettings?.whatsappNumber}
       />
-      <MobileStickyBar
-        onBookClick={() => booking?.openBookingModal()}
-        whatsAppHref={whatsAppHref}
-      />
+      {!isConditionDetailPage ? (
+        <MobileStickyBar
+          onBookClick={() => booking?.openBookingModal()}
+          whatsAppHref={whatsAppHref}
+        />
+      ) : null}
     </div>
   );
 }

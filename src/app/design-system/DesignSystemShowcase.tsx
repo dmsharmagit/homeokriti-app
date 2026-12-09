@@ -54,12 +54,14 @@ import {
   ConversionCTASection,
   DiseaseJourneyView,
   DiseaseTestimonialsSection,
+  DoctorAuthorityBar,
   Footer,
   HealingStorySection,
   HeroSection,
   HomeokritiMethodSection,
   MobileStickyBar,
   Navbar,
+  StickyConditionCta,
   SupportiveCareShowcaseSection,
 } from "@/components/sections";
 import {
@@ -77,11 +79,13 @@ import {
   Card,
   ConditionCard,
   CourierAddressForm,
+  CourierEstimatorCard,
   Input,
   Modal,
   PatientStoryCard,
   PillarFilter,
   PrivacyAvatar,
+  ProofNearCta,
   RatingStars,
   Reveal,
   Select,
@@ -117,6 +121,7 @@ import {
   type PatientTestimonial,
 } from "@/data/testimonials";
 import { cn } from "@/lib/cn";
+import { estimateCourierByPincode } from "@/lib/courierEstimator";
 import {
   buildInternationalWhatsAppUrl,
   buildPaymentScreenshotWhatsAppUrl,
@@ -310,6 +315,33 @@ const DESIGN_SYSTEM_SCREENSHOT_WHATSAPP_URL = buildPaymentScreenshotWhatsAppUrl(
   referenceNote: "HK-DEMO-98765",
   deliveryAddress: "Flat 402, Lotus Residency, Sector 21C, Faridabad, Haryana - 121005",
 });
+
+const SAMPLE_COURIER_ZONES = [
+  {
+    pincode: "121005",
+    city: "Faridabad",
+    state: "Haryana",
+    shortLabel: "121005 · Zone 1 NCR",
+  },
+  {
+    pincode: "141001",
+    city: "Ludhiana",
+    state: "Punjab",
+    shortLabel: "141001 · Zone 2 North",
+  },
+  {
+    pincode: "400001",
+    city: "Mumbai",
+    state: "Maharashtra",
+    shortLabel: "400001 · Zone 3 Metro/West",
+  },
+  {
+    pincode: "781001",
+    city: "Guwahati",
+    state: "Assam",
+    shortLabel: "781001 · Zone 4 Rest/NE",
+  },
+] as const;
 const DESIGN_SYSTEM_INTL_WHATSAPP_URL = buildInternationalWhatsAppUrl({
   patientName: "Priya Nair",
   patientPhone: "9876543210",
@@ -911,6 +943,14 @@ function CoreUIAtomsSection({
   letterCounts,
   filteredConditions,
 }: CoreUIAtomsSectionProps) {
+  const [selectedZonePin, setSelectedZonePin] = useState<string>("121005");
+  const activeZoneSample =
+    SAMPLE_COURIER_ZONES.find((item) => item.pincode === selectedZonePin) ??
+    SAMPLE_COURIER_ZONES[0];
+  const activeZoneEstimate = estimateCourierByPincode(
+    activeZoneSample.pincode,
+  );
+
   return (
     <div className={styles.tabContentStack}>
       {/* Icon Grid */}
@@ -1381,6 +1421,40 @@ function CoreUIAtomsSection({
                 />
               </div>
             </div>
+
+            <div id="courier-estimator" className={styles.surfacePanel}>
+              <p className={styles.groupLabel}>
+                CourierEstimatorCard — Instant PIN-Code Zone Preview (Origin: NIT Faridabad 121005)
+              </p>
+              <div className={styles.controlStack}>
+                <div
+                  role="group"
+                  aria-label="Sample Indian PIN codes by courier zone"
+                  className={styles.controlRow}
+                >
+                  {SAMPLE_COURIER_ZONES.map((zone) => (
+                    <Button
+                      key={zone.pincode}
+                      variant={
+                        selectedZonePin === zone.pincode
+                          ? "primary"
+                          : "outline"
+                      }
+                      size="sm"
+                      onClick={() => setSelectedZonePin(zone.pincode)}
+                    >
+                      {zone.shortLabel}
+                    </Button>
+                  ))}
+                </div>
+
+                <CourierEstimatorCard
+                  estimate={activeZoneEstimate}
+                  city={activeZoneSample.city}
+                  state={activeZoneSample.state}
+                />
+              </div>
+            </div>
           </div>
         </section>
       </Reveal>
@@ -1523,6 +1597,20 @@ function CoreUIAtomsSection({
                   </Badge>
                 </Tooltip>
               </div>
+            </div>
+          </div>
+
+          <div className={styles.surfacePanel}>
+            <p className={styles.groupLabel}>
+              ProofNearCta Molecule (Blurred Avatar, 4.9★ Verified Pill &amp;
+              Condition-Matched Quote)
+            </p>
+            <div className={styles.moleculesGrid}>
+              <ProofNearCta />
+              <ProofNearCta
+                disease={DISEASES.find((item) => item.slug === "psoriasis") ?? DISEASES[0]}
+                compact
+              />
             </div>
           </div>
 
@@ -2011,18 +2099,66 @@ function SectionOrganismsSection({
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
           <div>
-            <p className={styles.sectionEyebrow}>10 · Mobile Conversion</p>
-            <h2 className={styles.sectionTitle}>MobileStickyBar Preview</h2>
+            <p className={styles.sectionEyebrow}>
+              09H · Above-the-Fold Doctor Authority &amp; Proof Near CTA
+            </p>
+            <h2 className={styles.sectionTitle}>
+              DoctorAuthorityBar (3-Step Consultation Strip) &amp; ProofNearCta
+            </h2>
             <p className={styles.sectionDescription}>
-              Automatically pins to the bottom of viewports under 768px for
-              instant booking and WhatsApp outreach.
+              Above-the-fold physician authority banner featuring Dr. Kritika
+              Sharma&apos;s portrait,{" "}
+              <code className={styles.codePill}>
+                BHMS — Panjab University, Chandigarh
+              </code>{" "}
+              credential badge, and the 3-step consultation strip paired with{" "}
+              <code className={styles.codePill}>ProofNearCta</code>.
             </p>
           </div>
         </div>
-        <MobileStickyBar
-          preview
-          onBookClick={() => onOpenBookingModal()}
+
+        <DoctorAuthorityBar
+          conditionName={sampleShowcaseDiseases[0]?.name ?? "Psoriasis"}
         />
+
+        <div className={styles.moleculesGrid}>
+          <ProofNearCta
+            story={stories.find((item) => item.featuredSpotlight) ?? stories[0]}
+          />
+          <ProofNearCta
+            disease={sampleShowcaseDiseases[0] ?? DISEASES[0]}
+            compact
+          />
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>10 · Mobile Conversion</p>
+            <h2 className={styles.sectionTitle}>
+              MobileStickyBar &amp; StickyConditionCta Previews
+            </h2>
+            <p className={styles.sectionDescription}>
+              Automatically pins to the bottom of mobile viewports without
+              overlapping, switching seamlessly to condition-specific Hinglish
+              WhatsApp outreach on{" "}
+              <code className={styles.codePill}>/treatments/[slug]</code>.
+            </p>
+          </div>
+        </div>
+        <div className={styles.moleculesGrid}>
+          <MobileStickyBar
+            preview
+            onBookClick={() => onOpenBookingModal()}
+          />
+          <StickyConditionCta
+            preview
+            conditionSlug={sampleShowcaseDiseases[0]?.slug ?? "psoriasis"}
+            conditionName={sampleShowcaseDiseases[0]?.name ?? "Psoriasis"}
+            onBookCondition={onOpenBookingModal}
+          />
+        </div>
       </section>
 
       <section className={styles.section}>

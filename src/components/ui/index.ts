@@ -62,6 +62,10 @@ export {
   type CourierAddressFormProps,
   type CourierAddressValue,
 } from "./CourierAddressForm";
+export {
+  CourierEstimatorCard,
+  type CourierEstimatorCardProps,
+} from "./CourierEstimatorCard";
 export { badgeVariantForCareType } from "@/data/diseaseTypes";
 export { Input, type InputLabelVariant, type InputProps } from "./Input";
 export {
@@ -86,6 +90,10 @@ export {
   type PrivacyAvatarProps,
   type PrivacyAvatarSize,
 } from "./PrivacyAvatar";
+export {
+  ProofNearCta,
+  type ProofNearCtaProps,
+} from "./ProofNearCta";
 export {
   RatingStars,
   type RatingStarsProps,

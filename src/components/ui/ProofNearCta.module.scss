@@ -1,0 +1,121 @@
+// =============================================================================
+// Homeokriti UI — ProofNearCta Social Proof Molecule Styles
+// Author: Mohit Sharma
+// Date: 2026-12-09
+// =============================================================================
+
+@use "../../styles/grid" as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface-default);
+  border: var(--border-width-thin) solid var(--border-brand);
+  box-shadow: var(--shadow-sm);
+}
+
+.compact {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface-subtle);
+  box-shadow: none;
+}
+
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.identityCluster {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.patientBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.initialsChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-brand-subtle);
+  border: var(--border-width-thin) solid var(--border-brand);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-brand-strong);
+  letter-spacing: 0.03em;
+}
+
+.patientLabel {
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ratingPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--status-success-bg);
+  border: var(--border-width-thin) solid var(--status-success-border);
+  color: var(--status-success-text);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.ratingIcon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--status-success);
+  flex-shrink: 0;
+}
+
+.quote {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.outcomeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-brand-strong);
+}

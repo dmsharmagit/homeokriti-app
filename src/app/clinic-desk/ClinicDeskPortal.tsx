@@ -58,6 +58,7 @@ import {
 } from "@/components/ui";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
 import { cn } from "@/lib/cn";
+import { estimateCourierByPincode } from "@/lib/courierEstimator";
 import {
   addDaysToIsoDate,
   buildRescheduledWhatsAppUrl,
@@ -220,6 +221,12 @@ function buildVerifiedVideoWhatsAppUrl(appt: AppointmentRecord): string {
     deliveryPincode: appt.delivery_pincode,
   });
 
+  const estimatedCourierCharge =
+    appt.estimated_courier_charge ??
+    (appt.delivery_pincode
+      ? (estimateCourierByPincode(appt.delivery_pincode)?.chargeRange ?? null)
+      : null);
+
   const verifiedFeeInr = appt.consultation_fee ?? getOnlineConsultationFee();
   const message = [
     `Namaste ${appt.patient_name},`,
@@ -230,7 +237,11 @@ function buildVerifiedVideoWhatsAppUrl(appt: AppointmentRecord): string {
       ? meetNote
       : `Clinic Location: ${CLINIC_CONFIG.address.shortDisplay}`,
     courierFormatted
-      ? `Medicine Courier Address: ${courierFormatted}`
+      ? `Medicine Courier Address: ${courierFormatted}${
+          estimatedCourierCharge
+            ? ` (Est. Courier 500g: ${estimatedCourierCharge})`
+            : ""
+        }`
       : null,
     "Please join 5 minutes before your scheduled slot.",
   ]
@@ -702,6 +713,10 @@ export function ClinicDeskPortal() {
           delivery_city: deliveryCity,
           delivery_state: deliveryState,
           delivery_pincode: deliveryPincode,
+          estimated_courier_charge:
+            payload.appointment.estimated_courier_charge ??
+            estimateCourierByPincode(deliveryPincode)?.chargeRange ??
+            editingAddressAppt.estimated_courier_charge,
           alternate_phone: normalizedAlt,
         });
       }
@@ -1482,6 +1497,21 @@ export function ClinicDeskPortal() {
                                 PIN {appt.delivery_pincode}
                               </Badge>
                             ) : null}
+                            {(() => {
+                              const estCourier =
+                                appt.estimated_courier_charge ??
+                                (appt.consultation_mode === "online-video" &&
+                                appt.delivery_pincode
+                                  ? (estimateCourierByPincode(
+                                      appt.delivery_pincode,
+                                    )?.chargeRange ?? null)
+                                  : null);
+                              return estCourier ? (
+                                <Badge variant="brand" size="sm">
+                                  Est. Courier: {estCourier}
+                                </Badge>
+                              ) : null;
+                            })()}
                             <Button
                               variant="ghost"
                               size="sm"

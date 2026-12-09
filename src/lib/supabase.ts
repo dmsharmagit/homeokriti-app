@@ -60,6 +60,7 @@ export interface AppointmentRecord {
   delivery_state: string | null;
   delivery_pincode: string | null;
   courier_charge_acknowledged: boolean;
+  estimated_courier_charge: string | null;
   rescheduled_count: number;
   meet_link: string | null;
   calendar_event_id: string | null;
@@ -103,6 +104,7 @@ export interface FallbackAppointmentMeta {
   deliveryState: string | null;
   deliveryPincode: string | null;
   courierChargeAcknowledged: boolean;
+  estimatedCourierCharge?: string | null;
   rescheduledCount: number;
 }
 
@@ -288,6 +290,10 @@ export function normalizeAppointmentRecord(
         extendedMeta?.courierChargeAcknowledged ??
         false,
     ),
+    estimated_courier_charge: pickOptionalText(
+      raw.estimated_courier_charge,
+      extendedMeta?.estimatedCourierCharge,
+    ),
     rescheduled_count: parsedRescheduledCount,
     meet_link: typeof raw.meet_link === "string" ? raw.meet_link : null,
     calendar_event_id:
@@ -425,6 +431,7 @@ function createInitialSeedAppointments(): AppointmentRecord[] {
       delivery_state: null,
       delivery_pincode: null,
       courier_charge_acknowledged: false,
+      estimated_courier_charge: null,
       rescheduled_count: 0,
       meet_link: null,
       calendar_event_id: "hk-cal-hk-2026-1042",
@@ -456,6 +463,7 @@ function createInitialSeedAppointments(): AppointmentRecord[] {
       delivery_state: "Haryana",
       delivery_pincode: "122003",
       courier_charge_acknowledged: true,
+      estimated_courier_charge: "₹40 – ₹50",
       rescheduled_count: 0,
       meet_link: "https://meet.google.com/lookup/hk-2026-1089",
       calendar_event_id: "hk-cal-hk-2026-1089",
@@ -487,6 +495,7 @@ function createInitialSeedAppointments(): AppointmentRecord[] {
       delivery_state: null,
       delivery_pincode: null,
       courier_charge_acknowledged: false,
+      estimated_courier_charge: null,
       rescheduled_count: 0,
       meet_link: null,
       calendar_event_id: "hk-cal-hk-2026-1124",
@@ -518,6 +527,7 @@ function createInitialSeedAppointments(): AppointmentRecord[] {
       delivery_state: "Delhi",
       delivery_pincode: "110048",
       courier_charge_acknowledged: true,
+      estimated_courier_charge: "₹40 – ₹50",
       rescheduled_count: 0,
       meet_link: "https://meet.google.com/lookup/hk-2026-1158",
       calendar_event_id: "hk-cal-hk-2026-1158",

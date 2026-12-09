@@ -42,6 +42,7 @@ export interface CalendarEventInput {
   deliveryState?: string | null;
   deliveryPincode?: string | null;
   courierChargeAcknowledged?: boolean;
+  estimatedCourierCharge?: string | null;
   rescheduledCount?: number;
   existingMeetLink?: string | null;
 }
@@ -202,7 +203,7 @@ function buildCalendarEventPayload(
       : null,
     courierFormatted ? `Medicine Courier Address: ${courierFormatted}` : null,
     courierFormatted
-      ? `Courier Charges: ${input.courierChargeAcknowledged ? "Extra (acknowledged by patient)" : "Extra"}`
+      ? `Courier Charges: ${input.courierChargeAcknowledged ? "Extra (acknowledged by patient)" : "Extra"}${input.estimatedCourierCharge ? ` · Estimated 500g Parcel: ${input.estimatedCourierCharge}` : ""}`
       : null,
     typeof input.rescheduledCount === "number" && input.rescheduledCount > 0
       ? `Rescheduled Count: ${input.rescheduledCount}`

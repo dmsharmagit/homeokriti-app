@@ -8,7 +8,10 @@ import { notFound } from "next/navigation";
 import {
   ConditionBookingCard,
   ConversionCTASection,
+  DEFAULT_DOCTOR_QUALIFICATION_BADGE,
   DiseaseJourneyView,
+  DoctorAuthorityBar,
+  StickyConditionCta,
 } from "@/components/sections";
 import { Breadcrumbs, ConditionCard, Reveal } from "@/components/ui";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
@@ -209,6 +212,19 @@ export default async function TreatmentDetailPage({
           ]}
         />
 
+        <DoctorAuthorityBar
+          conditionName={disease.name}
+          doctorName={siteSettings.doctorName}
+          doctorQualification={
+            siteSettings.doctorQualification ===
+            CLINIC_CONFIG.leadPhysician.credential
+              ? DEFAULT_DOCTOR_QUALIFICATION_BADGE
+              : siteSettings.doctorQualification
+          }
+          portraitSrc={siteSettings.doctorPortraitUrl}
+          portraitAlt={siteSettings.doctorPortraitAlt}
+        />
+
         <div className="hk-detail-layout">
           {/* Interactive Animated What -> Why -> Homeokriti Solution Journey */}
           <DiseaseJourneyView disease={disease} relatedStory={relatedStory} />
@@ -219,6 +235,9 @@ export default async function TreatmentDetailPage({
             conditionName={disease.name}
             category={disease.pillar}
             careType={disease.careType}
+            relatedStory={relatedStory}
+            whatsAppDigits={siteSettings.whatsappNumber}
+            phoneDisplay={siteSettings.phoneDisplay}
           />
         </div>
 
@@ -249,9 +268,16 @@ export default async function TreatmentDetailPage({
 
         <ConversionCTASection
           siteSettings={siteSettings}
-          whatsAppHref={siteSettings.whatsAppHref}
+          conditionName={disease.name}
         />
       </div>
+
+      <StickyConditionCta
+        conditionSlug={disease.slug}
+        conditionName={disease.name}
+        whatsAppDigits={siteSettings.whatsappNumber}
+        phoneDisplay={siteSettings.phoneDisplay}
+      />
     </main>
   );
 }

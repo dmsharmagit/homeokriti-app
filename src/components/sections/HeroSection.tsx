@@ -15,6 +15,7 @@ import {
   Badge,
   BotanicalBackdrop,
   ClinicalImage,
+  ProofNearCta,
   RatingStars,
   Reveal,
 } from "@/components/ui";
@@ -27,6 +28,7 @@ import {
   type HomePageData,
   type SiteSettingsData,
 } from "@/data/siteContent";
+import type { PatientTestimonial } from "@/data/testimonials";
 import { cn } from "@/lib/cn";
 import styles from "./HeroSection.module.scss";
 
@@ -37,6 +39,8 @@ export interface HeroSectionProps {
   homePage?: HomePageData;
   /** Optional global clinic settings from Sanity/fallback. */
   siteSettings?: SiteSettingsData;
+  /** Optional top recovery story rendered in ProofNearCta. */
+  featuredStory?: PatientTestimonial;
   /** Optional booking click override for standalone previews. */
   onBookConsultation?: () => void;
   className?: string;
@@ -46,6 +50,7 @@ export function HeroSection({
   diseaseCount = DISEASES.length,
   homePage = DEFAULT_HOME_PAGE,
   siteSettings,
+  featuredStory,
   onBookConsultation,
   className,
 }: HeroSectionProps) {
@@ -159,10 +164,14 @@ export function HeroSection({
               </div>
             </div>
 
-            <HomeHeroActions
-              onBookConsultation={onBookConsultation}
-              className={styles.heroActions}
-            />
+            <div className={styles.heroCtaCluster}>
+              <HomeHeroActions
+                onBookConsultation={onBookConsultation}
+                className={styles.heroActions}
+              />
+
+              <ProofNearCta story={featuredStory} />
+            </div>
 
             <div className={styles.heroMetaStrip}>
               <span className={styles.heroMetaItem}>

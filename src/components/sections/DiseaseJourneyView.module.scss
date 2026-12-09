@@ -50,6 +50,19 @@
   gap: var(--space-4);
 }
 
+.heroCtaCluster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.heroCtaButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .heroImageFrame {
   position: relative;
   width: 100%;

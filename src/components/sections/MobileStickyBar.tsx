@@ -1,14 +1,16 @@
 /**
  * Homeokriti Sections — Mobile Sticky Conversion Bar
  * Author: Mohit Sharma
- * Date: 2026-12-03
+ * Date: 2026-12-09
  */
 "use client";
 
 import { CalendarIcon, WhatsAppIcon } from "@/components/icons";
-import { Button } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
+import { trackWhatsAppClick } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
 import styles from "./MobileStickyBar.module.scss";
 
 export interface MobileStickyBarProps {
@@ -22,9 +24,14 @@ export interface MobileStickyBarProps {
 export function MobileStickyBar({
   preview = false,
   onBookClick,
-  whatsAppHref = CLINIC_CONFIG.whatsAppHref,
+  whatsAppHref,
   className,
 }: MobileStickyBarProps) {
+  const resolvedWhatsAppHref =
+    whatsAppHref && whatsAppHref !== CLINIC_CONFIG.whatsAppHref
+      ? whatsAppHref
+      : buildGeneralWhatsAppUrl();
+
   const barContent = (
     <div
       role="region"
@@ -43,21 +50,19 @@ export function MobileStickyBar({
         </Button>
       </div>
 
-      <a
-        href={whatsAppHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={styles.actionSlot}
-      >
-        <Button
+      <div className={styles.actionSlot}>
+        <ButtonLink
+          href={resolvedWhatsAppHref}
+          external
           variant="outline"
           size="md"
           fullWidth
           leadingIcon={<WhatsAppIcon size={16} />}
+          onClick={() => trackWhatsAppClick("mobile_sticky_bar")}
         >
           WhatsApp
-        </Button>
-      </a>
+        </ButtonLink>
+      </div>
     </div>
   );
 

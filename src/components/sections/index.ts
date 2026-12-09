@@ -47,6 +47,11 @@ export {
   type ShowcaseTestimonialCategory,
   type TestimonialCategory,
 } from "./DiseaseTestimonialsSection";
+export {
+  DEFAULT_DOCTOR_QUALIFICATION_BADGE,
+  DoctorAuthorityBar,
+  type DoctorAuthorityBarProps,
+} from "./DoctorAuthorityBar";
 export { Footer, type FooterProps } from "./Footer";
 export {
   HealingStorySection,
@@ -70,6 +75,10 @@ export {
   type NavbarProps,
   type NavItem,
 } from "./Navbar";
+export {
+  StickyConditionCta,
+  type StickyConditionCtaProps,
+} from "./StickyConditionCta";
 export {
   SupportiveCareShowcaseSection,
   type SupportiveCareShowcaseSectionProps,

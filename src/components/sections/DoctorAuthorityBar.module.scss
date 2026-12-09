@@ -1,0 +1,157 @@
+// =============================================================================
+// Homeokriti Sections — Above-the-Fold Doctor Authority & 3-Step Strip Styles
+// Author: Mohit Sharma
+// Date: 2026-12-09
+// =============================================================================
+
+@use "../../styles/grid" as *;
+
+.bar {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-2xl);
+  background-color: var(--bg-surface-default);
+  border: var(--border-width-thin) solid var(--border-brand);
+  box-shadow: var(--shadow-sm);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--accent-bar-height);
+    background: var(--gradient-gold-sheen);
+    z-index: 1;
+  }
+
+  @include md {
+    padding: var(--space-5) var(--space-6);
+  }
+
+  @include lg {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+}
+
+.doctorIdentity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.portraitFrame {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--space-14);
+  height: var(--space-14);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  border: var(--border-width-medium) solid var(--border-brand);
+  background-color: var(--bg-brand-subtle);
+  box-shadow: var(--shadow-sm);
+
+  @include md {
+    width: var(--space-16);
+    height: var(--space-16);
+  }
+}
+
+.portraitImg {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.doctorMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.doctorRole {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-muted);
+}
+
+.doctorName {
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  line-height: var(--leading-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+
+  @include md {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+}
+
+.stepsStrip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include md {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+
+.stepItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface-subtle);
+  border: var(--border-width-thin) solid var(--border-subtle);
+}
+
+.stepIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-7);
+  height: var(--space-7);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-brand-subtle);
+  border: var(--border-width-thin) solid var(--border-brand);
+  color: var(--text-brand);
+}
+
+.stepText {
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.stepConnector {
+  display: none;
+  color: var(--text-brand);
+  flex-shrink: 0;
+
+  @include md {
+    display: inline-flex;
+    align-items: center;
+  }
+}

@@ -8,6 +8,7 @@
 import {
   CalendarIcon,
   ClockIcon,
+  PhoneIcon,
   ShieldCheckIcon,
   VideoIcon,
   WhatsAppIcon,
@@ -21,7 +22,13 @@ import {
   type HomePageData,
   type SiteSettingsData,
 } from "@/data/siteContent";
+import { trackCallClick, trackWhatsAppClick } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import {
+  buildConditionWhatsAppUrl,
+  buildGeneralWhatsAppUrl,
+  buildTelHref,
+} from "@/lib/whatsapp";
 import styles from "./ConversionCTASection.module.scss";
 
 export interface ConversionCTASectionProps {
@@ -29,6 +36,8 @@ export interface ConversionCTASectionProps {
   onBookConsultation?: () => void;
   /** WhatsApp consultation URL. */
   whatsAppHref?: string;
+  /** Optional condition name for condition-specific WhatsApp copy & analytics. */
+  conditionName?: string;
   /** Optional Homepage CMS content from Sanity/fallback. */
   homePage?: HomePageData;
   /** Optional global clinic settings from Sanity/fallback. */
@@ -39,13 +48,20 @@ export interface ConversionCTASectionProps {
 export function ConversionCTASection({
   onBookConsultation,
   whatsAppHref,
+  conditionName,
   homePage = DEFAULT_HOME_PAGE,
   siteSettings,
   className,
 }: ConversionCTASectionProps) {
   const booking = useOptionalBooking();
-  const resolvedWhatsAppHref =
-    whatsAppHref ?? siteSettings?.whatsAppHref ?? CLINIC_CONFIG.whatsAppHref;
+  const resolvedWhatsAppHref = conditionName
+    ? buildConditionWhatsAppUrl(conditionName, siteSettings?.whatsappNumber)
+    : whatsAppHref && whatsAppHref !== CLINIC_CONFIG.whatsAppHref
+      ? whatsAppHref
+      : buildGeneralWhatsAppUrl(undefined, siteSettings?.whatsappNumber);
+  const phoneDisplay =
+    siteSettings?.phoneDisplay ?? CLINIC_CONFIG.phoneDisplay;
+  const telHref = buildTelHref(siteSettings?.whatsappNumber ?? phoneDisplay);
   const ctaHeadline = homePage.ctaHeadline || DEFAULT_HOME_PAGE.ctaHeadline;
   const ctaSubtext = homePage.ctaSubtext || DEFAULT_CTA_SUBTEXT;
   const isDefaultSubtext = ctaSubtext === DEFAULT_CTA_SUBTEXT;
@@ -136,8 +152,22 @@ export function ConversionCTASection({
                 fullWidth
                 leadingIcon={<WhatsAppIcon size={18} />}
                 className={styles.whatsappLink}
+                onClick={() =>
+                  trackWhatsAppClick("conversion_cta", conditionName)
+                }
               >
                 Chat on WhatsApp
+              </ButtonLink>
+
+              <ButtonLink
+                href={telHref}
+                variant="ghost"
+                size="sm"
+                fullWidth
+                leadingIcon={<PhoneIcon size={16} />}
+                onClick={() => trackCallClick("conversion_cta")}
+              >
+                Call Clinic ({phoneDisplay})
               </ButtonLink>
             </div>
           </div>

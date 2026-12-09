@@ -103,6 +103,7 @@ create table if not exists public.appointments (
     delivery_pincode is null or delivery_pincode ~ '^[1-9][0-9]{5}$'
   ),
   courier_charge_acknowledged boolean not null default false,
+  estimated_courier_charge text,
   rescheduled_count integer not null default 0 check (rescheduled_count >= 0),
   meet_link text,
   calendar_event_id text,
@@ -221,6 +222,7 @@ alter table public.appointments
   add column if not exists delivery_state text,
   add column if not exists delivery_pincode text,
   add column if not exists courier_charge_acknowledged boolean not null default false,
+  add column if not exists estimated_courier_charge text,
   add column if not exists rescheduled_count integer not null default 0;
 
 alter table public.appointments
@@ -310,3 +312,7 @@ alter table public.appointments
 create unique index if not exists appointments_unique_active_slot_idx
   on public.appointments (doctor_id, appointment_date, time_slot)
   where status != 'cancelled';
+
+-- Estimated 500g medicine courier charge band (added 2026-12-09)
+alter table public.appointments
+  add column if not exists estimated_courier_charge text;

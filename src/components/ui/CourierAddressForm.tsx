@@ -5,7 +5,7 @@
  */
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   AlertCircleIcon,
   MapPinIcon,
@@ -13,11 +13,16 @@ import {
 } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import {
+  estimateCourierByPincode,
+  lookupIndianPincode,
+} from "@/lib/courierEstimator";
+import {
   INDIAN_STATES_AND_UTS,
   normalizeIndianPincode,
 } from "@/lib/slots";
 import { AlertBanner } from "./AlertBanner";
 import { Badge } from "./Badge";
+import { CourierEstimatorCard } from "./CourierEstimatorCard";
 import { Input } from "./Input";
 import { Select, type SelectOption } from "./Select";
 import styles from "./CourierAddressForm.module.scss";
@@ -119,6 +124,8 @@ export interface CourierAddressFormProps {
   singleLineAddress?: boolean;
   /** Hides the extra-courier-charges AlertBanner and acknowledgement checkbox (e.g., inside /clinic-desk edit drawer). */
   hideAcknowledgement?: boolean;
+  /** Controls visibility of the PIN-code CourierEstimatorCard (defaults to true). */
+  showEstimator?: boolean;
   /** Disables all controls while saving. */
   disabled?: boolean;
   /** Optional custom heading override. */
@@ -134,6 +141,7 @@ export function CourierAddressForm({
   errors,
   singleLineAddress = false,
   hideAcknowledgement = false,
+  showEstimator = true,
   disabled = false,
   title = "Medicine Courier Delivery Address",
   subtitle = "Sealed constitutional remedies are dispatched to your doorstep across India.",
@@ -141,6 +149,106 @@ export function CourierAddressForm({
 }: CourierAddressFormProps) {
   const ackCheckboxId = useId();
   const ackErrorId = `${ackCheckboxId}-error`;
+  const normalizedPincode = normalizeIndianPincode(value.pincode);
+  const courierEstimate = estimateCourierByPincode(value.pincode);
+
+  const [isLookingUpPincode, setIsLookingUpPincode] = useState(false);
+  const [lookupStatusNote, setLookupStatusNote] = useState<string | null>(null);
+
+  const valueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const resolvedPinRef = useRef<string | null>(
+    value.city.trim() && value.state.trim() ? normalizedPincode : null,
+  );
+
+  useEffect(() => {
+    valueRef.current = value;
+    onChangeRef.current = onChange;
+  });
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!normalizedPincode || resolvedPinRef.current === normalizedPincode) {
+      return;
+    }
+
+    const controller = new AbortController();
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = controller;
+
+    void lookupIndianPincode(normalizedPincode, controller.signal).then(
+      (result) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        resolvedPinRef.current = normalizedPincode;
+        setIsLookingUpPincode(false);
+
+        const latestValue = valueRef.current;
+        if (normalizeIndianPincode(latestValue.pincode) !== normalizedPincode) {
+          return;
+        }
+
+        if (!result) {
+          return;
+        }
+
+        const nextCity = result.city || latestValue.city;
+        const nextState = result.state || latestValue.state;
+
+        if (nextCity !== latestValue.city || nextState !== latestValue.state) {
+          onChangeRef.current({
+            ...latestValue,
+            city: nextCity,
+            state: nextState,
+          });
+        }
+
+        const detectedLabel = [result.city, result.state]
+          .filter(Boolean)
+          .join(", ");
+        if (detectedLabel) {
+          setLookupStatusNote(
+            `Detected ${detectedLabel} · City & State remain editable`,
+          );
+        }
+      },
+    );
+
+    return () => {
+      controller.abort();
+    };
+  }, [normalizedPincode]);
+
+  const handlePincodeChange = (rawInput: string) => {
+    const sanitized = rawInput.replace(/\D/g, "").slice(0, 6);
+    const nextValue = {
+      ...value,
+      pincode: sanitized,
+    };
+    valueRef.current = nextValue;
+    onChange(nextValue);
+
+    const nextValidPin = normalizeIndianPincode(sanitized);
+    if (!nextValidPin) {
+      resolvedPinRef.current = null;
+      abortControllerRef.current?.abort();
+      setIsLookingUpPincode(false);
+      setLookupStatusNote(null);
+      return;
+    }
+
+    if (resolvedPinRef.current !== nextValidPin) {
+      setIsLookingUpPincode(true);
+      setLookupStatusNote(null);
+    }
+  };
 
   const stateOptions: SelectOption[] = (() => {
     const trimmedState = value.state.trim();
@@ -268,16 +376,26 @@ export function CourierAddressForm({
           maxLength={6}
           placeholder="e.g., 121005"
           value={value.pincode}
-          onChange={(event) => {
-            const sanitized = event.target.value
-              .replace(/\D/g, "")
-              .slice(0, 6);
-            updateField("pincode", sanitized);
-          }}
+          onChange={(event) => handlePincodeChange(event.target.value)}
           error={errors?.pincode}
-          helperText="Strict 6-digit Indian postal PIN code"
+          helperText={
+            isLookingUpPincode
+              ? "Looking up city & state from India Post…"
+              : (lookupStatusNote ??
+                "6-digit Indian postal PIN code — auto-fills city, state & courier zone")
+          }
         />
       </div>
+
+      {showEstimator && courierEstimate ? (
+        <CourierEstimatorCard
+          estimate={courierEstimate}
+          city={value.city}
+          state={value.state}
+          isLookingUp={isLookingUpPincode}
+          compact={singleLineAddress}
+        />
+      ) : null}
 
       {!hideAcknowledgement ? (
         <>

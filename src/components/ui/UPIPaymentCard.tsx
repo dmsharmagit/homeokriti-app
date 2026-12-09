@@ -21,6 +21,7 @@ import {
   buildUpiPaymentUri,
   getOnlineConsultationFee,
 } from "@/lib/slots";
+import { trackWhatsAppClick } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { AlertBanner } from "./AlertBanner";
 import { Badge } from "./Badge";
@@ -284,6 +285,9 @@ export function UpiQrPaymentCard({
               target="_blank"
               rel="noopener noreferrer"
               className={styles.internationalLink}
+              onClick={() =>
+                trackWhatsAppClick("upi_payment_card_international")
+              }
             >
               Consulting from outside India? Book via International Transfer on
               WhatsApp

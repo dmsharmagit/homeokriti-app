@@ -18,7 +18,9 @@ import {
 } from "@/components/icons";
 import { AlertBanner, Badge, BrandLogo, Button, Modal } from "@/components/ui";
 import { CLINIC_CONFIG } from "@/data/clinicConfig";
+import { trackCallClick } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import { buildTelHref } from "@/lib/whatsapp";
 import styles from "./Footer.module.scss";
 
 const QUICK_TREATMENTS = [
@@ -50,6 +52,8 @@ export interface FooterProps {
   clinicAddressShort?: string;
   /** Optional phone display override. */
   phoneDisplay?: string;
+  /** Optional WhatsApp / helpline digits for tel: formatting. */
+  whatsappNumber?: string;
   className?: string;
 }
 
@@ -62,10 +66,12 @@ export function Footer({
   clinicAddress = CLINIC_CONFIG.address.fullDisplay,
   clinicAddressShort = CLINIC_CONFIG.address.shortDisplay,
   phoneDisplay = CLINIC_CONFIG.phoneDisplay,
+  whatsappNumber,
   className,
 }: FooterProps) {
   const [isMapOpen, setIsMapOpen] = useState(false);
   const handleCloseMap = useCallback(() => setIsMapOpen(false), []);
+  const telHref = buildTelHref(whatsappNumber ?? phoneDisplay);
 
   return (
     <footer className={cn(styles.footer, className)}>
@@ -154,7 +160,13 @@ export function Footer({
               <span className={styles.contactIcon} aria-hidden="true">
                 <PhoneIcon size={18} />
               </span>
-              <p>{phoneDisplay}</p>
+              <a
+                href={telHref}
+                className={styles.footerLink}
+                onClick={() => trackCallClick("footer")}
+              >
+                {phoneDisplay}
+              </a>
             </div>
 
             <div>

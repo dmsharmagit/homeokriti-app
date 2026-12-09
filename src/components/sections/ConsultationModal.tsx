@@ -15,6 +15,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -46,6 +47,7 @@ import {
   EMPTY_COURIER_ADDRESS,
   Input,
   Modal,
+  ProofNearCta,
   Select,
   Skeleton,
   Stepper,
@@ -67,7 +69,9 @@ import { CLINIC_CONFIG } from "@/data/clinicConfig";
 import { DISEASES } from "@/data/diseases";
 import type { DiseaseCondition } from "@/data/diseaseTypes";
 import type { SiteSettingsData } from "@/data/siteContent";
+import { trackBookingEvent, trackWhatsAppClick } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import { estimateCourierByPincode } from "@/lib/courierEstimator";
 import {
   addDaysToIsoDate,
   buildAddressCorrectionWhatsAppUrl,
@@ -193,6 +197,7 @@ interface ConsultationModalFooterProps {
   confirmedStepIndex: number;
   isSubmitting: boolean;
   confirmedBooking: ConfirmedBookingState | null;
+  selectedDisease?: DiseaseCondition;
   onBack: () => void;
   onClose: () => void;
   onNext: () => void;
@@ -205,6 +210,7 @@ function ConsultationModalFooter({
   confirmedStepIndex,
   isSubmitting,
   confirmedBooking,
+  selectedDisease,
   onBack,
   onClose,
   onNext,
@@ -230,37 +236,49 @@ function ConsultationModalFooter({
             : "Confirm Video Slot";
 
   return (
-    <div className={styles.footerGroup}>
-      {step > 0 && !isConfirmedStep ? (
-        <Button variant="ghost" disabled={isSubmitting} onClick={onBack}>
-          Back
-        </Button>
-      ) : (
-        <Button variant="ghost" onClick={onClose}>
-          {isConfirmedStep ? "Done & Close" : "Cancel"}
-        </Button>
-      )}
+    <div className={styles.footerStack}>
+      <div className={styles.footerGroup}>
+        {step > 0 && !isConfirmedStep ? (
+          <Button variant="ghost" disabled={isSubmitting} onClick={onBack}>
+            Back
+          </Button>
+        ) : (
+          <Button variant="ghost" onClick={onClose}>
+            {isConfirmedStep ? "Done & Close" : "Cancel"}
+          </Button>
+        )}
+
+        {!isConfirmedStep ? (
+          <Button
+            variant="primary"
+            isLoading={isFinalActionStep && isSubmitting}
+            leadingIcon={
+              isPaymentStep ? <QrCodeIcon size={16} /> : <CalendarIcon size={16} />
+            }
+            onClick={onNext}
+          >
+            {primaryLabel}
+          </Button>
+        ) : confirmedBooking ? (
+          <ButtonLink
+            href={confirmedBooking.whatsAppUrl}
+            external
+            variant="primary"
+            leadingIcon={<WhatsAppIcon size={16} />}
+            onClick={() =>
+              trackWhatsAppClick(
+                "booking_modal_confirmation",
+                confirmedBooking.appointment.concern_name,
+              )
+            }
+          >
+            Send Confirmation on WhatsApp
+          </ButtonLink>
+        ) : null}
+      </div>
 
       {!isConfirmedStep ? (
-        <Button
-          variant="primary"
-          isLoading={isFinalActionStep && isSubmitting}
-          leadingIcon={
-            isPaymentStep ? <QrCodeIcon size={16} /> : <CalendarIcon size={16} />
-          }
-          onClick={onNext}
-        >
-          {primaryLabel}
-        </Button>
-      ) : confirmedBooking ? (
-        <ButtonLink
-          href={confirmedBooking.whatsAppUrl}
-          external
-          variant="primary"
-          leadingIcon={<WhatsAppIcon size={16} />}
-        >
-          Send Confirmation on WhatsApp
-        </ButtonLink>
+        <ProofNearCta disease={selectedDisease} compact />
       ) : null}
     </div>
   );
@@ -1002,12 +1020,18 @@ function BookingConfirmedStep({
     deliveryPincode: appointment.delivery_pincode,
   });
 
+  const savedEstimateRange =
+    appointment.estimated_courier_charge ??
+    estimateCourierByPincode(appointment.delivery_pincode ?? "")?.chargeRange ??
+    null;
+
   const addressCorrectionUrl = savedAddressText
     ? buildAddressCorrectionWhatsAppUrl({
         bookingReference: confirmedBooking.bookingReference,
         patientName: appointment.patient_name,
         patientPhone: appointment.patient_phone,
         currentAddress: savedAddressText,
+        estimatedCourierCharge: savedEstimateRange,
         whatsAppDigits,
         clinicBrandName,
       })
@@ -1139,15 +1163,28 @@ function BookingConfirmedStep({
               <TruckIcon size={16} />
               <span>Saved Medicine Courier Address</span>
             </span>
-            <Badge variant="info" size="sm">
-              PIN {appointment.delivery_pincode}
-            </Badge>
+            <div className={styles.courierSummaryBadges}>
+              <Badge variant="info" size="sm">
+                PIN {appointment.delivery_pincode}
+              </Badge>
+              {savedEstimateRange ? (
+                <Badge variant="brand" size="sm">
+                  Est. Courier: {savedEstimateRange}
+                </Badge>
+              ) : null}
+            </div>
           </div>
 
           <p className={styles.courierAddressText}>{savedAddressText}</p>
           <p className={styles.courierChargeNote}>
-            Courier charges are extra (calculated separately based on PIN code
-            &amp; medicine parcel weight).
+            {savedEstimateRange ? (
+              <>
+                <strong>Estimated Courier (500g parcel):</strong>{" "}
+                {savedEstimateRange} ·{" "}
+              </>
+            ) : null}
+            Courier charges depend on exact prescribed parcel weight and are
+            billed separately from the consultation fee.
           </p>
 
           {addressCorrectionUrl ? (
@@ -1160,6 +1197,12 @@ function BookingConfirmedStep({
                 fullWidth
                 leadingIcon={<WhatsAppIcon size={16} />}
                 trailingIcon={<EditIcon size={14} />}
+                onClick={() =>
+                  trackWhatsAppClick(
+                    "booking_modal_address_correction",
+                    appointment.concern_name,
+                  )
+                }
               >
                 Wrong Address? Request Address Correction on WhatsApp
               </ButtonLink>
@@ -1314,6 +1357,20 @@ export function ConsultationModal({
     const match = conditionOptions.find((opt) => opt.value === condition);
     return match?.label ?? "General Constitutional Evaluation";
   }, [condition, conditionOptions]);
+
+  const trackedStartModesRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!isOpen) {
+      trackedStartModesRef.current.clear();
+      return;
+    }
+    const initialMode = visitMode === "video" ? "online-video" : "in-clinic";
+    if (trackedStartModesRef.current.size === 0) {
+      trackedStartModesRef.current.add(initialMode);
+      trackBookingEvent("started", initialMode, selectedConditionLabel);
+    }
+  }, [isOpen, visitMode, selectedConditionLabel]);
 
   const selectedProgramLabel =
     CONSULTATION_TYPE_OPTIONS.find((opt) => opt.value === consultationType)
@@ -1502,6 +1559,14 @@ export function ConsultationModal({
     [composedDeliveryLine, courierAddress],
   );
 
+  const courierEstimate = useMemo(
+    () =>
+      visitMode === "video"
+        ? estimateCourierByPincode(courierAddress.pincode)
+        : null,
+    [courierAddress.pincode, visitMode],
+  );
+
   const paymentScreenshotWhatsAppUrl = useMemo(() => {
     return buildPaymentScreenshotWhatsAppUrl({
       patientName: patientName.trim() || "Patient",
@@ -1513,6 +1578,7 @@ export function ConsultationModal({
       upiId: upiConfig.upiId,
       referenceNote: tempUpiReference,
       deliveryAddress: formattedCourierPreview,
+      estimatedCourierCharge: courierEstimate?.chargeRange ?? null,
       whatsAppDigits: activeWhatsAppDigits,
       clinicBrandName: activeClinicName,
       doctorDisplayTitle: activeDoctorDisplayTitle,
@@ -1523,6 +1589,7 @@ export function ConsultationModal({
     activeFeeInr,
     activeWhatsAppDigits,
     appointmentDate,
+    courierEstimate,
     formattedCourierPreview,
     patientName,
     phone,
@@ -1683,6 +1750,10 @@ export function ConsultationModal({
               visitMode === "video"
                 ? normalizeIndianPincode(courierAddress.pincode)
                 : null,
+            estimatedCourierCharge:
+              visitMode === "video"
+                ? (courierEstimate?.chargeRange ?? null)
+                : null,
             courierChargeAcknowledged:
               visitMode === "video"
                 ? courierAddress.courierChargeAcknowledged
@@ -1747,6 +1818,13 @@ export function ConsultationModal({
           saveBrowserDemoAppointment(confirmed.appointment);
         }
 
+        trackBookingEvent(
+          "completed",
+          confirmed.appointment.consultation_mode,
+          confirmed.appointment.concern_name,
+          confirmed.bookingReference,
+        );
+
         setConfirmedBooking(confirmed);
         setStep(confirmedStepIndex);
 
@@ -1775,6 +1853,7 @@ export function ConsultationModal({
       condition,
       confirmedStepIndex,
       courierAddress,
+      courierEstimate,
       patientAge,
       patientGender,
       patientName,
@@ -1789,11 +1868,12 @@ export function ConsultationModal({
   );
 
   const handleBookInternational = useCallback(() => {
+    trackWhatsAppClick("booking_modal_international", selectedConditionLabel);
     void handleSubmitAppointment({
       allowWithoutUtr: true,
       openInternational: true,
     });
-  }, [handleSubmitAppointment]);
+  }, [handleSubmitAppointment, selectedConditionLabel]);
 
   const handleNext = useCallback(() => {
     if (step === 0) {
@@ -1825,6 +1905,10 @@ export function ConsultationModal({
         return;
       }
       if (visitMode === "video") {
+        if (!trackedStartModesRef.current.has("online-video")) {
+          trackedStartModesRef.current.add("online-video");
+          trackBookingEvent("started", "online-video", selectedConditionLabel);
+        }
         setSubmitError("");
         setStep(3);
         return;
@@ -1839,6 +1923,7 @@ export function ConsultationModal({
   }, [
     appointmentDate,
     handleSubmitAppointment,
+    selectedConditionLabel,
     selectedSlot,
     step,
     todayIst,
@@ -1877,6 +1962,7 @@ export function ConsultationModal({
           confirmedStepIndex={confirmedStepIndex}
           isSubmitting={isSubmitting}
           confirmedBooking={confirmedBooking}
+          selectedDisease={selectedDisease}
           onBack={handleBack}
           onClose={handleClose}
           onNext={handleNext}
@@ -1972,6 +2058,10 @@ export function ConsultationModal({
             setValidationError("");
           }}
           onScreenshotWhatsAppClick={() => {
+            trackWhatsAppClick(
+              "booking_modal_payment_screenshot",
+              selectedConditionLabel,
+            );
             setScreenshotConfirmed(true);
             setValidationError("");
           }}

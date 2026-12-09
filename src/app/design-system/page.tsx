@@ -15,7 +15,7 @@ import { DesignSystemShowcase } from "./DesignSystemShowcase";
 
 export const metadata: Metadata = {
   title: "Design System & Living Component Library",
-  description: `Internal living component library of Homeokriti Botanical Teal tokens, shared layout primitives, BotanicalBackdrop variants, DiseaseJourneyView interactive roadmap, DiseaseTestimonialsSection spotlight, Why Homeokriti differentiators, and clinical sections.`,
+  description: `Internal living component library of Homeokriti Botanical Teal tokens, shared layout primitives, BotanicalBackdrop variants, ProofNearCta social proof molecule, DoctorAuthorityBar 3-step strip, StickyConditionCta, DiseaseJourneyView interactive roadmap, DiseaseTestimonialsSection spotlight, and clinical sections.`,
   alternates: {
     canonical: `${CLINIC_CONFIG.siteUrl}/design-system`,
   },
